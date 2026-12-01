@@ -95,5 +95,5 @@ for (const spec of cases) {
     groundTruth: spec.tags === 'none' ? { ...sample.groundTruth, taggedPublicationTitle: null, taggedByline: null, readingOrder: null } : sample.groundTruth,
     expectedProperties: { ...sample.expectedProperties, graphics: 'meaningful figure', figureAlt: !spec.unlabelledOverview && !spec.missingAlt && spec.tags !== 'none', ...(spec.unlabelledOverview ? { unlabelledChartPage: 1, decorativeArtifactsExcluded: true } : {}), declaredLanguage: spec.missingLanguage ? null : 'en-GB' } });
 }
-await writeFile(`${output}manifest.json`, JSON.stringify({ schemaVersion: 1, description: 'Six fictional reports exploring metadata, tags, alternate text, decoration and embedded files. Authored examples, not conformance certificates.', samples }, null, 2) + '\n');
+await writeFile(`${output}manifest.json`, JSON.stringify({ schemaVersion: 1, description: 'Variants of one fictional annual report exploring document details, tags, reading order, charts, decoration, links, bookmarks and embedded files. Authored examples, not conformance certificates.', samples }, null, 2) + '\n');
 console.log(`Generated ${samples.length} matched sample PDFs.`);

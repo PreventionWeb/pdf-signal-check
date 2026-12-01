@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Six fictional reports exploring metadata, tags, alternate text, decoration and embedded files. Authored examples, not conformance certificates.",
+  "description": "Variants of one fictional annual report exploring document details, tags, reading order, charts, decoration, links, bookmarks and embedded files. Authored examples, not conformance certificates.",
   "samples": [
     {
       "id": "well-prepared",
