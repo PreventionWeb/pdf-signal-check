@@ -13,6 +13,8 @@ it('puts the bundled Partly prepared comparison in the concise PDF Check item fr
   vi.stubGlobal('FontFace', class { async load() { return this; } });
   vi.stubGlobal('document', { fonts: { add() {}, delete() {} } });
   const report=await analyzePdf(new Uint8Array(await readFile(new URL('../public/samples/partly-prepared.pdf',import.meta.url))));
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  expect(report.appVersion).toBe(version);
   const captured=captureSnapshot({report,file:null});
   report.readingOrder.findings=[];
   report.pages[1].logicalBlocks.reverse();
@@ -21,6 +23,7 @@ it('puts the bundled Partly prepared comparison in the concise PDF Check item fr
   const task=pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
   const reader=await task.promise;
   try{
+    expect((await reader.getMetadata()).info.Creator).toBe(`PDF Signal Check ${version}`);
     const pages=[];
     for(let n=1;n<=reader.numPages;n++)pages.push((await(await reader.getPage(n)).getTextContent()).items.map(item=>item.str).join(' ').replace(/\s+/g,' '));
     const evidencePage=pages.find(text=>text.includes('order in the PDF’s tags: steps 3, 4, 1, 2.'));
@@ -46,6 +49,7 @@ it('exports real marked content whose ownership and order survive serialization 
   for (const includeTechnical of [false, true]) {
     const blob = await createPdfReport(snapshot(), { fontBytes, includeTechnical });
     const pdf = await PDFDocument.load(await blob.arrayBuffer());
+    expect(pdf.getCreator()).toBe('PDF Signal Check test');
     expect(pdf.catalog.lookup(PDFName.of('Lang')).decodeText()).toBe('en');
     expect(pdf.catalog.lookup(PDFName.of('MarkInfo')).get(PDFName.of('Marked')).asBoolean()).toBe(true);
     const root = pdf.catalog.lookup(PDFName.of('StructTreeRoot'));

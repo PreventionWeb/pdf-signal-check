@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../build-info.js';
 import { inspectFigureAlternatives } from './figures.js';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { PDFDocument, PDFName } from 'pdf-lib';
@@ -28,7 +29,7 @@ export function finalize(report) {
 export async function analyzePdf(input, options = {}) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   const limits = { ...LIMITS, ...options };
-  const report = { schemaVersion: 1, appVersion: '0.8.0', profile: PROFILE, analyzedAt: new Date().toISOString(),
+  const report = { schemaVersion: 1, appVersion: APP_VERSION, profile: PROFILE, analyzedAt: new Date().toISOString(),
     file: { name: options.fileName || 'document.pdf', bytes: bytes.byteLength, pages: null },
     analysisComplete: false, accepted: false, metadata: {}, metadataConsistency: { status: 'uncertain', candidates: [] },
     semantic: null, attachments: {status:'not-assessed',inventoryComplete:false,files:[],orphanStreams:[],warnings:[],payloadsAnalyzed:false,reason:'Document parsing did not complete; attachment inventory not assessed.'}, authorConsistency: { status: 'uncertain', reason: 'Analysis not completed.', evidence: [] },

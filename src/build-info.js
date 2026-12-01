@@ -1,3 +1,7 @@
+import manifest from '../package.json' with { type: 'json' };
+
+export const APP_VERSION = manifest.version;
+
 // Vite captures the timestamp once per build or development-server start.
 export const BUILD_TIMESTAMP = typeof __BUILD_TIMESTAMP__ === 'string' ? __BUILD_TIMESTAMP__ : null;
 export function buildLabel(timestamp = BUILD_TIMESTAMP) {
