@@ -26,6 +26,9 @@ it('puts the bundled Partly prepared comparison in the concise PDF Check item fr
     expect((await reader.getMetadata()).info.Creator).toBe(`PDF Signal Check ${version}`);
     const pages=[];
     for(let n=1;n<=reader.numPages;n++)pages.push((await(await reader.getPage(n)).getTextContent()).items.map(item=>item.str).join(' ').replace(/\s+/g,' '));
+    const text = pages.join(' ');
+    expect(text).toContain('1 thing to fix, 3 to check');
+    expect(text.split('Optional: make it travel further')[1]).toContain('Add publishing details');
     const evidencePage=pages.find(text=>text.includes('order in the PDF’s tags: steps 3, 4, 1, 2.'));
     expect(evidencePage).toContain('Text may be read in the wrong order');
     expect(evidencePage).toContain('Page 2, order the text is drawn: steps 1, 2, 3, 4.');
