@@ -6,6 +6,8 @@ Updates to PDF Signal Check, newest first. Entries use dates rather than release
 
 Missing publishing details now appear under Make it travel further and are excluded from fix and check totals in the review, batch summary and concise PDF.
 
+Corrected the sample catalog description to cover all eight versions of the fictional annual report.
+
 New analyses record the application version shown in the footer. JSON reports and PDF Creator metadata carry that version when exported.
 
 ## 2026-11-17
