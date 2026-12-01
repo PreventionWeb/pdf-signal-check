@@ -22,6 +22,8 @@ export async function createPdfReport(snapshot,{signal,crops=[],fontBytes,includ
   throwIfAborted(signal);const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);const bytes=fontBytes || await loadReportFont(signal);const font=await pdf.embedFont(bytes,{subset:true});const supported=new Set(font.getCharacterSet());let rasterCount=0,page,y,runningHeader='Fix list';const removeFont=await browserFont(bytes);
   const structure=createReportStructure(pdf);
   const report=snapshot.report,width=595,height=842,margin=44,content=width-margin*2;
+  const version = report.appVersion;
+  const creator = version ? `${PRODUCT_NAME} ${version}` : PRODUCT_NAME;
   const newPage=()=>{page=pdf.addPage([width,height]);y=height-48;structure.artifact(page,()=>page.drawText(`${PRODUCT_NAME} | ${runningHeader}`,{x:margin,y,size:10,font,color:pdfColor(palette.interactive)}));y-=28;};
   const ensure=h=>{if(y-h<52)newPage();};
   const write=async(text,{size=10.5,color=pdfColor(palette.text),gap=7,role='P',parent}={})=>{
@@ -73,7 +75,7 @@ export async function createPdfReport(snapshot,{signal,crops=[],fontBytes,includ
     await write(`Assessment: ${report.analyzedAt || 'Not recorded'} | Export captured: ${snapshot.capturedAt}`);
     await write(`Original bytes: ${snapshot.source.bytes ?? 'Not recorded'} | Pages: ${report.file.pages ?? 'Not recorded'}`);
     await write(`SHA-256: ${snapshot.source.sha256 || 'Unavailable'}`,{size:9});
-    await write(`App ${report.appVersion} | Schema ${report.schemaVersion} | Text profile ${report.profile}`);
+    await write(`App ${version || 'version not recorded'} | Schema ${report.schemaVersion} | Text profile ${report.profile}`);
     await heading(profileReceipt(report));
     for (const reason of profileReasons(report)) await write(reason);
     await write('This is a receipt about the captured input, not a repaired PDF or certificate. A profile pass does not establish overall AI readiness, correct reading order, authorship, or accurate downstream AI output.');
@@ -118,7 +120,7 @@ export async function createPdfReport(snapshot,{signal,crops=[],fontBytes,includ
     }
     const pages=pdf.getPages();pages.forEach((p,i)=>structure.artifact(p,()=>p.drawText(`Page ${i+1} / ${pages.length} | Captured ${snapshot.capturedAt.slice(0,10)}`,{x:margin,y:25,size:8,font,color:pdfColor(palette.muted)})));
     structure.finish();
-    pdf.setTitle(`${PRODUCT_NAME} - ${includeTechnical?'full report':'fix list'} for ${snapshot.source.name}`);pdf.setSubject(includeTechnical?'Fix list and technical evidence; original source unchanged':'Source-document repair handoff; original source unchanged');pdf.setCreator(`${PRODUCT_NAME} ${report.appVersion}`);throwIfAborted(signal);return new Blob([await pdf.save()],{type:'application/pdf'});
+    pdf.setTitle(`${PRODUCT_NAME} - ${includeTechnical?'full report':'fix list'} for ${snapshot.source.name}`);pdf.setSubject(includeTechnical?'Fix list and technical evidence; original source unchanged':'Source-document repair handoff; original source unchanged');pdf.setCreator(creator);throwIfAborted(signal);return new Blob([await pdf.save()],{type:'application/pdf'});
   } finally {removeFont();}
 }
 export async function createSummaryPng(snapshot,{signal,fontBytes}={}) {
