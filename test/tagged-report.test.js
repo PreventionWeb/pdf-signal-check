@@ -41,6 +41,27 @@ const snapshot = () => captureSnapshot({ report: {
   checks: [{ id: 'language', status: 'fail', summary: 'Missing language' }],
 }, file: null });
 
+it('exports historical snapshots with no recorded app version', async () => {
+  vi.stubGlobal('FontFace', class { async load() { return this; } });
+  vi.stubGlobal('document', { fonts: { add() {}, delete() {} } });
+  const captured = snapshot();
+  delete captured.report.appVersion;
+  const fontBytes = await readFile(new URL('../public/fonts/NotoSans-Regular.ttf', import.meta.url));
+  const blob = await createPdfReport(captured, { fontBytes, includeTechnical: true });
+  const task = pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
+  try {
+    const reader = await task.promise;
+    expect((await reader.getMetadata()).info.Creator).toBe('PDF Signal Check');
+    const pages = [];
+    for (let n = 1; n <= reader.numPages; n++) {
+      const content = await (await reader.getPage(n)).getTextContent();
+      pages.push(content.items.map(item => item.str).join(' '));
+    }
+    expect(pages.join(' ')).toContain('App version not recorded | Schema 1 | Text profile text-actionability-0.3');
+    expect(captured.report).not.toHaveProperty('appVersion');
+  } finally { await task.destroy(); }
+});
+
 it('exports real marked content whose ownership and order survive serialization in both report variants', async () => {
   vi.stubGlobal('FontFace', class { async load() { return this; } });
   vi.stubGlobal('document', { fonts: { add() {}, delete() {} } });
