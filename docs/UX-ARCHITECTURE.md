@@ -66,9 +66,9 @@ The same words and numbers describe an item everywhere it appears: list entry, p
 
 The Overview shows Lighthouse-style 0–100 gauges (red below 50, amber below 90, green from 90). **Overall**, the mean of **People**, **AI and search** and **Consistency**, leads the card with a band word (Good / Needs work / Poor) and a note on how many checks could be decided; the three categories and the **Travels further** bonus share one even four-column row (two columns under 420 px). The bonus never enters the overall and is drawn in one neutral colour behind a dashed rule whatever its value, so a zero reads as a bar to strive for rather than a defect. Each category is a weighted share of its checks that passed (`src/review/scores.js`). Checks the tool couldn’t decide are left out and reported (“Uses 15 of 20 checks”), so uncertainty never moves a score. The product owner chose *checks* (October 2026) as the plainer word, accepting that the technical record also counts the profile’s required checks. A “How the scores are worked out” disclosure lists every check with Passed / Partly / Not passed / Not checked. The copy says scores are not an accessibility certificate. Weights are hand-set product judgements, not calibrated measurements.
 
-### Publishing details as a fix (October 2026)
+### Publishing details for reuse
 
-A PDF with no saved publisher or publication date gets “Add publishing details” in **Fix**, ranked after the structural fixes (review priority `important`, between Critical and Warning). The product owner treats it as a fix because catalogues, search and AI tools otherwise have to guess who issued a report and which edition it is. The card says that PDF/UA does not require these details. A missing licence or identifier alone, or no attached schema.org description, stays in Make it travel further.
+Missing publisher, publication date, licence, identifier or an attached description belongs in Make it travel further. These suggestions help readers identify and cite the report and are excluded from Fix and Check totals.
 
 ### Page pins and reading order
 

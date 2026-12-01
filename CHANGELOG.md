@@ -2,6 +2,10 @@
 
 Updates to PDF Signal Check, newest first. Entries use dates rather than release versions and describe changes merged to `main`. The initial entry groups the work delivered with the first preview.
 
+## 2026-12-01
+
+Missing publishing details now appear under Make it travel further and are excluded from fix and check totals in the review, batch summary and concise PDF.
+
 ## 2026-11-17
 
 The concise PDF fix list now includes the affected page and the recovered tag and drawing sequences for supported reading-order concerns. It preserves manual-review uncertainty, identifies unavailable or omitted comparison evidence, and keeps sequence review text-only because a single crop cannot show the order.
