@@ -8,6 +8,8 @@ it('offers each catalogued PDF exactly once and ships every choice', async () =>
   const ids = choices.map(choice => choice.id).sort();
   expect(ids).toHaveLength(8);
   expect(new Set(ids).size).toBe(ids.length);
+  const titlesById = samples => Object.fromEntries(samples.map(({ id, title }) => [id, title]));
+  expect(titlesById(choices)).toEqual(titlesById(manifest.samples));
   expect(manifest.samples.map(sample => sample.id).sort()).toEqual(ids);
   for (const sample of manifest.samples) expect(sample.file).toBe(sample.id + '.pdf');
   expect((await readdir(directory)).filter(file => file.endsWith('.pdf')).sort())
