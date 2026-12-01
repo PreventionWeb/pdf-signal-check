@@ -525,10 +525,12 @@ function travelTask(finding) {
   }
   if (path === 'machineMetadata' && finding.category === 'opportunity') {
     const missing = (c.missingPublication || []).map(field => PUBLICATION_DETAILS[field]).filter(Boolean);
+    const attachmentAction = 'Ask your web or publishing team to attach a description of the report in JSON-LD using the schema.org vocabulary.';
     return task(missing.length ? 'Add publishing details' : 'Attach a description for reuse',
       missing.length ? `The PDF’s saved properties don’t say ${listed(missing)}${c.structuredData ? '' : ', and no description for reuse is attached'}. These details can help people and tools identify, cite and reuse the report.`
         : 'The publishing details are saved, but no description in a standard format, such as schema.org JSON-LD, is attached. A publishing system that supports it can reuse that information.',
-      'Add the publisher, licence, publication date and identifier in the source document’s properties or your publishing system, then export again. Your web or publishing team can also attach a schema.org description (a JSON-LD file).',
+      missing.length ? `In the source document’s properties or your publishing system, record ${listed(missing)}, then export again.${c.structuredData ? '' : ' ' + attachmentAction}`
+        : attachmentAction,
       'Clear publishing details help distinguish reports and editions. An attached description does not guarantee search visibility or correct AI use. This tool checks for declarations, not whether their contents are correct.');
   }
   if (path === 'figureData' && finding.category === 'opportunity') {
