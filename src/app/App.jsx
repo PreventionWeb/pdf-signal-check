@@ -1,4 +1,4 @@
-import { BUILD_TIMESTAMP, buildLabel } from "../build-info.js";
+import { APP_VERSION, BUILD_TIMESTAMP, buildLabel } from "../build-info.js";
 import { SiteNavigation } from "./SiteNavigation.jsx";
 import { formatBytes } from "../ui/progress.js";
 import { ProcessingPanel } from "./ProcessingPanel.jsx";
@@ -230,7 +230,7 @@ export function App() {
               <p className="mg-footer-bar__text">
                 {PRODUCT_NAME}
               </p>
-              <p className="mg-footer-bar__text">Processed on your device. <a href="https://github.com/PreventionWeb/pdf-signal-check/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" title="View changelog"><time dateTime={BUILD_TIMESTAMP || undefined}>{buildLabel()}</time></a></p>
+              <p className="mg-footer-bar__text">Processed on your device. <a href="https://github.com/PreventionWeb/pdf-signal-check/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" title="View changelog"><time dateTime={BUILD_TIMESTAMP || undefined}>{buildLabel()}</time> · v{APP_VERSION}</a></p>
               <div className="mg-footer-bar__links">
                 <a href="#ai-info-dialog" id="about-ai" ref={openerRef} onClick={e => { e.preventDefault(); privacyRef.current?.open(e.currentTarget); }}>About AI &amp; privacy</a>
                 <a
