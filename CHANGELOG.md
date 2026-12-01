@@ -6,6 +6,8 @@ Updates to PDF Signal Check, newest first. Entries use dates rather than release
 
 Corrected the sample catalog description to cover all eight versions of the fictional annual report.
 
+New analyses record the application version shown in the footer. JSON reports and PDF Creator metadata carry that version when exported.
+
 ## 2026-11-17
 
 The concise PDF fix list now includes the affected page and the recovered tag and drawing sequences for supported reading-order concerns. It preserves manual-review uncertainty, identifies unavailable or omitted comparison evidence, and keeps sequence review text-only because a single crop cannot show the order.
