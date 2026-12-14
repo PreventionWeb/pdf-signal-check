@@ -1,17 +1,20 @@
+import { openingColumn } from './summary-layout.js';
 import { originalPassages } from '../engine/topic-retrieval.js';
 import { claimLimit, claimToken, normalizeTerm, withRaisedLinks } from './claim-evidence.js';
 
 const paragraphLimit = 4096;
-const heading = /^(?:executive summary|summary|key findings|highlights|abstract)\s*:?$/i;
+const heading = /^(?:\d{1,2}\.\s+)?(?:executive summary|summary|key findings|highlights|abstract)\s*:?$/i;
 
 // Invite review based on what a reader could misunderstand, never on a
 // predicted error. Prefer a specific question over a generic number check.
 function cue(text) {
+  if (/\b(?:report|volume|chapter|section)\b.{0,100}\bwill (?:provide|present|discuss|describe|cover)\b/i.test(text))
+    return [0, 'Does this description match the planned scope?'];
   if (/\b(?:caused|led to|resulted in|due to|because of|prevented)\b/i.test(text))
     return [5, 'Does the evidence show a cause, or only a link?'];
   if (/\b(?:more|less|fewer|higher|lower|longer|shorter)\b.{0,80}\bthan\b|\b(?:increased|decreased|fell|rose|grew|declined|doubled)\b/i.test(text))
     return [5, 'Check the direction of change, the groups and the starting point.'];
-  if (/\b(?:all|every|none|everyone|nobody|only|always|never)\b/i.test(text))
+  if (/\b(?:all|every|none|everyone|nobody|only|always|never)\b(?!-)/i.test(text))
     return [4, 'Does the evidence cover the whole group described here?'];
   if (/\b(?:will|projected|forecast|estimated|predicted|expected|could|may have)\b/i.test(text))
     return [4, 'Is this an observed result, an estimate or a forecast?'];
@@ -19,7 +22,7 @@ function cue(text) {
     return [5, 'Check the period and who or what was counted in the total.'];
   if (/\b(?:paid|approved|received|delivered|allocated|pledged|distributed|committed)\b/i.test(text))
     return [4, 'Check what was promised, approved or actually delivered.'];
-  if (/\d/.test(text))
+  if (/\d/.test(text.replace(/\b(?:19|20)\d\d\b/g, "")))
     return [2, 'Check the number, unit and date against the source.'];
   return [0, 'Does the rest of the report support this statement?'];
 }
@@ -56,7 +59,7 @@ function passages(item) {
   for (const match of text.matchAll(/[.!?][”’"']?(?= [A-Z]|$)/g)) {
     const end = match.index + match[0].length;
     const sentence = text.slice(start, end);
-    if (/\b(?:[A-Z]|Dr|Fig|Mr|Mrs|Ms|No|St|vs|etc)\.$/.test(sentence)) continue;
+    if (/\b(?:[A-Z]|[ap]\.m|Dr|Fig|Mr|Mrs|Ms|No|St|vs|etc)\.$/.test(sentence)) continue;
     if (sentence.length <= claimLimit && /^[A-Z0-9]/.test(sentence)) {
       const blockIds = lines.filter(line => line.start < end && line.end > start).map(line => line.id);
       found.push({ ...source, text: sentence, blockIds, key: [source.key, start] });
@@ -70,7 +73,12 @@ export function summaryChoices(report) {
   const choices = [], sentences = [];
   if (report.pages.length < 2) return choices;
   for (const page of report.pages) {
-    const blocks = page.blocks || [];
+    let blocks = page.blocks || [];
+    if (!blocks.some(b => b.role)) {
+      const index = blocks.findIndex(b => heading.test(b.text?.trim()));
+      if (index < 0) continue;
+      blocks = openingColumn(blocks, index);
+    }
     if (!blocks.some((_, i) => summaryStart(blocks, i))) continue;
     const owners = new Map((page.logicalBlocks || []).filter(b => b.key && b.node).map(b => [b.key, b.node]));
     // A missing sentence terminator is acceptable only for a whole list
@@ -80,7 +88,7 @@ export function summaryChoices(report) {
       const node = owners.get(block.key);
       if (node && block.role === 'LBody' && block.text?.trim()) bulletLines.set(node, (bulletLines.get(node) || 0) + 1);
     }
-    let section, current, owner, subheading = false, bodyHeight;
+    let section, current, owner, bodyHeight;
     const finish = () => {
       if (!current) return;
       if (current.bullet && current.lines.length !== bulletLines.get(owner)) {
@@ -109,9 +117,7 @@ export function summaryChoices(report) {
         if (start) {
           section = start;
           bodyHeight = null;
-          subheading = false;
         } else if ((Number(block.role.slice(1)) || 1) <= section?.depth) section = null;
-        else subheading = true;
         continue;
       }
       if (!section) continue;
@@ -120,7 +126,7 @@ export function summaryChoices(report) {
         section = null;
         continue;
       }
-      if ((block.role === 'LBody' || (!subheading && block.role === 'P')) && block.key && block.id != null) {
+      if ((block.role === 'LBody' || block.role === 'P') && block.key && block.id != null) {
         bodyHeight ??= block.height;
         owner = group;
         current ??= { page: page.number, key: block.key, lines: [], text: '',
@@ -135,7 +141,11 @@ export function summaryChoices(report) {
     finish();
   }
   // Prefer complete items over repeated retellings in a longer summary.
-  const selected = choices.some(item => item.priority) ? choices : [...sentences, ...choices].slice(0, 12);
+  const selected = choices.filter(item => item.priority);
+  const pages = new Set(selected.map(item => item.page));
+  const extra = sentences.filter(item => item.priority && (!pages.size || pages.has(item.page)));
+  selected.push(...extra, ...choices.filter(item => !item.priority), ...sentences.filter(item => !item.priority));
+  selected.length = Math.min(12, selected.length);
   return selected.map(choice => withRaisedLinks(report, choice));
 }
 

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { crossingParagraph, finishExcerpt } from '../src/review/summary-layout.js';
 import { editorSearch, contrastHint } from '../src/review/editor-search.js';
 import { inspectConsistency } from '../src/engine/consistency.js';
 import { designerHandoff } from '../src/export/designer-handoff.js';
@@ -76,4 +77,26 @@ test('summary comparisons lead with distinct source statements and retain wider 
   expect(matches.slice(0, 2).map(p => p.text)).toEqual(expect.arrayContaining([prior, current]));
   expect(matches.filter(p => p.widerContext)).toEqual([matches.at(-1)]);
   expect(matches.at(-1).text).toContain(prior + ' ' + current);
+});
+
+test('recovers a split numerical paragraph without crossing a chart or column', () => {
+  const blocks = ['Unrelated text.', 'The survey counted 38 people in', 'one town and 72 in another.', 'Other results.']
+    .map((text,id) => ({id, text, height:10, quad:[[20, [600,570,557,200][id]]]}));
+  const recover = () => crossingParagraph({number: 2, blocks}, {blockIds:[0,1]}, {blockIds:[2,3]}, s => /38|72/.test(s));
+  expect(recover()).toEqual({page:2, blockIds:[1,2], text:'The survey counted 38 people in one town and 72 in another.'});
+  blocks[2].quad = [[200,557]];
+  expect(recover()).toBeNull();
+  blocks[2].quad = [[20,400]];
+  expect(recover()).toBeNull();
+});
+
+test('keeps the denominator and final qualification in the excerpt and original highlight', () => {
+  const report = page(1, 'Full figures were available for 115', 'of the 171 participants', 'in the sample.', 'Unrelated sentence.');
+  report.blocks.forEach((b, i) => Object.assign(b, { height: 10, quad: [[20, 200 - 12 * i]] }));
+  const hit = {page: 1, blockIds: [0], text: report.blocks[0].text};
+  expect(finishExcerpt(report, hit)).toMatchObject({
+    blockIds: [0,1,2], text: 'Full figures were available for 115 of the 171 participants in the sample.',
+  });
+  report.blocks[1].role = 'TD';
+  expect(finishExcerpt(report, hit)).toBe(hit);
 });

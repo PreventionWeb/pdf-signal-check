@@ -126,3 +126,29 @@ test('does not present half of a list item split by a link as a whole finding', 
   const logicalBlocks = [{key: '1', node: 5}, {key: '3', node: 5}];
   expect(summaryChoices({pages: [{number: 1, blocks, logicalBlocks}, pages[1]]})).toEqual([]);
 });
+
+test('keeps prose under nested headings but stops at a peer section', () => {
+  const blocks = [block(0, 'Executive summary', 'H1'), block(1, 'Participation', 'H2'),
+    block(2, summary), block(3, 'Chapter one', 'H1'), block(4, prior)];
+  expect(summaryChoices({pages: [{number: 1, blocks}, pages[1]]}).map(s => s.text)).toEqual([summary]);
+});
+
+const line = (id, text, x, y, height = 10) => ({id, text, height, quad: [[x,y],[x+50,y],[x+50,y+height],[x,y+height]]});
+const guided = blocks => summaryProgress(summaryChoices({pages: [{number: 1, blocks}, pages[1]]})).rows.map(r => r.source);
+
+test('uses aligned untagged lines under a numbered heading and stops at another column', () => {
+  const title = line(0, '1. Executive summary', 20, 600, 16);
+  const body = [line(1, 'By October, the programme', 20, 575), line(2, 'reached 310 families.', 20, 562),
+    line(3, prior, 220, 550)];
+  expect(guided([title, ...body])).toMatchObject([{text:'By October, the programme reached 310 families.', blockIds:[1,2]}]);
+  expect(guided([{...title, height:10}, ...body])).toEqual([]);
+  expect(guided([title, line(1, '15', 180, 600), ...body])).toEqual([]);
+  expect(guided([title, line(1, summary, 20, 420)])).toEqual([]);
+});
+
+test('rejects an interrupted count but allows a reference after a complete sentence', () => {
+  const blocks = [line(0, 'Abstract', 20, 600, 18), line(1, 'The region had 32', 20, 575),
+    line(2, '2', 70, 579, 6), line(3, 'floods during the year.', 85, 575),
+    line(4, current, 20, 551), line(5, '1', 70, 555, 6)];
+  expect(guided(blocks).map(s => s.text)).toEqual([current]);
+});

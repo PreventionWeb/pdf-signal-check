@@ -1,3 +1,4 @@
+import { crossingParagraph, finishExcerpt } from './summary-layout.js';
 import { wording } from '../engine/wording.js';
 import { claimToken, findClaimEvidence, normalizeTerm } from './claim-evidence.js';
 import { findRelatedPassages } from './summary-evidence.js';
@@ -112,12 +113,13 @@ export function editorSearch(report, input, source = null, includeRelated = true
   const matches = [];
   const seen = new Set();
   for (let i = 0; i < 4; i++) {
-    for (const passage of [exact.matches[i], related?.matches?.[i]]) {
-      if (!passage) continue;
+    for (const hit of [exact.matches[i], related?.matches?.[i]]) {
+      if (!hit) continue;
+      const page = scope.pages.find(p => p.number === hit.page);
+      const passage = source ? finishExcerpt(page, hit) : hit;
       const key = JSON.stringify([passage.page, passage.blockIds, passage.text]);
       if (seen.has(key)) continue;
       seen.add(key);
-      const page = scope.pages.find(p => p.number === passage.page);
       const context = nearby(page, passage);
       matches.push({ ...passage, passageIndex: matches.length, context, contrast: contrastHint(query, passage.text) });
     }
@@ -125,13 +127,31 @@ export function editorSearch(report, input, source = null, includeRelated = true
   // Put a comparison prompt first, then prefer an excerpt that carries a
   // requested figure rather than just the reporting year.
   const numbers = exact.terms.filter(term => /^\d/.test(term) && !/^(?:19|20)\d\d$/.test(term));
-  const priority = p => p.contrast ? 2 : Number((p.text.match(claimToken) || []).some(t => numbers.includes(normalizeTerm(t))));
+  const carriesNumber = text => (text.match(claimToken) || []).some(t => numbers.includes(normalizeTerm(t)));
+  const priority = p => p.contrast ? 2 : Number(carriesNumber(p.text));
   // A broad lexical window can contain several independent findings. Keep
   // it as context after the complete, individually selectable statements.
   const broad = new Set(source ? matches.filter(window => !window.contrast && matches.some(p =>
     p.page === window.page && p.blockIds.length < window.blockIds.length &&
     p.blockIds.every(id => window.blockIds.includes(id)) && /[.!?]$/.test(p.text) &&
     window.text.includes(p.text) && priority(p) >= priority(window))) : []);
+  if (source && numbers.length) {
+    // Offer at most one focused paragraph. Retain the original windows for
+    // context and never collapse a separate wording warning.
+    const candidates = matches.filter(p => !p.contrast && carriesNumber(p.text));
+    outer: for (const before of candidates) {
+      const page = scope.pages.find(p => p.number === before.page);
+      for (const after of candidates) {
+        if (before === after || before.page !== after.page) continue;
+        const joined = crossingParagraph(page, before, after, carriesNumber);
+        if (!joined || matches.some(p => p.page === joined.page && p.text === joined.text)) continue;
+        broad.add(before);
+        broad.add(after);
+        matches.unshift({ ...joined, passageIndex: matches.length, contrast: contrastHint(query, joined.text) });
+        break outer;
+      }
+    }
+  }
   matches.sort((a, b) => Number(broad.has(a)) - Number(broad.has(b)) || priority(b) - priority(a));
   for (const passage of broad) passage.widerContext = true;
   return { query, source, terms: exact.terms, related: includeRelated, matches, count: matches.length };
