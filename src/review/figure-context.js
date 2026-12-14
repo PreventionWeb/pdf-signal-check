@@ -15,6 +15,40 @@ function local(text, number) {
   return { left, right, scale: scale.exec(after)?.[1].toLowerCase() };
 }
 
+// Compare decimal strings exactly, without rounding away a small discrepancy.
+// Limit this cue to a single unsigned amount with an explicit shared unit.
+function scaledAmount(text, number) {
+  if (number.percent || /[−+–$€£¥-]\s*$/.test(text.slice(0, number.index))) return;
+  const after = text.slice(number.index + number.raw.length);
+  const name = scale.exec(after);
+  if (!name) return;
+  const unit = /^\s+([a-z]+)\b/i.exec(after.slice(name[0].length))?.[1].toLowerCase();
+  if (!unit) return;
+  const power = { thousand:3, million:6, billion:9, trillion:12 }[name[1].toLowerCase()];
+  const [whole, fraction = ''] = number.value.split('.');
+  const digits = (whole + fraction).replace(/^0+/, '');
+  if (!digits) return;
+  return { unit, amount: digits.replace(/0+$/, '') + 'e' + (digits.length + power - fraction.length),
+    label: number.label + ' ' + name[1] };
+}
+
+export function equivalentScale(query, wanted, best) {
+  if (wanted.length !== 1 || best.found.length !== 1 || best.overlap < 2) return null;
+  const a = scaledAmount(query, wanted[0]);
+  const b = scaledAmount(best.sentence, best.found[0]);
+  if (a && b && a.unit === b.unit && a.amount === b.amount) return {
+    title: 'Same amount after conversion',
+    detail: `${a.label} equals ${b.label}. Check that the unit, group and period also match.`,
+  };
+}
+
+function differentCoverage(claim, match, query, sentence, found) {
+  if (!claim.percent || !/\b(?:across the|nationwide|coastwide|overall|countrywide|nationally)\b/i.test(query)) return false;
+  const broad = /^\s*(?:%|per\s*cent)\s+(?:nationwide|coastwide|overall|countrywide|nationally)\b/i;
+  return found.some(other => other !== match && other.percent &&
+    broad.test(sentence.slice(other.index + other.raw.length)));
+}
+
 function attachedYear(text, number) {
   const before = text.slice(0, number.index);
   const after = text.slice(number.index + number.raw.length);
@@ -55,9 +89,10 @@ export function figureContext(query, wanted, years, best) {
       title: 'Check the edition',
       detail: `Is ${label} an earlier figure? Confirm the current value before publishing.`,
     };
-    if (whole.test(query) && found.some(f => +f.value > +claim.value && f.percent === claim.percent) &&
+    const subset = whole.test(query) && found.some(f => +f.value > +claim.value && f.percent === claim.percent) &&
         /\b(?:alone|only|out of|including|subset|accounted for)\b/i.test(sentence) &&
-        !/\b(?:alone|only|out of|subset)\b/i.test(query)) return {
+        !/\b(?:alone|only|out of|subset)\b/i.test(query);
+    if (subset || differentCoverage(claim, match, query, sentence, found)) return {
       title: 'Check the group',
       detail: `Does ${label} describe a smaller group or the whole population in the claim?`,
     };

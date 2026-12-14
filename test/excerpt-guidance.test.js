@@ -66,3 +66,20 @@ test('offers a clean prose quote while retaining chart-only search terms and ori
   expect(matches.some(m => m.widerContext && m.text.endsWith('19 0 25'))).toBe(true);
   expect(search('The project opened 25 village clinics.')[0].text).toContain('25');
 });
+
+test('compares equivalent decimal scales exactly and keeps units and signs distinct', () => {
+  const cue = amount => excerptGuidance('Transit repairs cost 3.2 million dollars.', 'Transit repairs cost ' + amount + '.').title;
+  expect(cue('0.00320 billion dollars')).toBe('Same amount after conversion');
+  expect(cue('3,200 thousand dollars')).toBe('Same amount after conversion');
+  for (const other of ['0.003201 billion dollars', '0.0032 billion euros', '-0.0032 billion dollars']) {
+    expect(cue(other)).toBe('Different figures');
+  }
+});
+
+test('a nationwide percentage can be lower than the regional rate', () => {
+  const evidence = 'Alerts reached 82% of residents in towns and 63% nationwide.';
+  const hint = text => excerptGuidance(text, evidence).title;
+  expect(hint('Alerts reached 82% of residents nationwide.')).toBe('Check the group');
+  expect(hint('Alerts reached 63% of residents nationwide.')).not.toBe('Check the group');
+  expect(hint('In towns alerts reached 82% of residents.')).not.toBe('Check the group');
+});
