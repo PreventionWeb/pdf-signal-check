@@ -3,7 +3,7 @@ import { EvidenceCropService } from "../evidence/crops.js";
 import { Button } from "../ui/react.jsx";
 import { SegmentedControl } from "@undrr/undrr-mangrove/components/SegmentedControl.js";
 import { fixCard } from "./workspace.js";
-import { highlightScrollOffset, mostVisiblePage } from "./page-pin-layout.js";
+import { excerptZoom, highlightScrollOffset, mostVisiblePage } from "./page-pin-layout.js";
 import { pagePins } from "./page-pins.js";
 import { GutterMarkers } from './PagePinMarkers.jsx';
 import { readingOrderPlacement } from "../evidence/reading-order-placement.js";
@@ -146,12 +146,20 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     return () => observer.disconnect();
   }, [shown, pages.length]);
   const [pageInput, setPageInput] = useState("");
-  const total = (report.pages || []).length, zoom = ZOOMS[zoomIndex];
+  const [enlarge, setEnlarge] = useState(false);
+  const excerpt = (special === "claims" || special === "summary") && mode === "issues" && !!focus?.quads?.length;
+  const enlarged = excerpt && enlarge;
+  const [fitZoom, setFitZoom] = useState(1);
+  const total = (report.pages || []).length;
+  const zoom = enlarged ? fitZoom : ZOOMS[zoomIndex];
+  const smaller = ZOOMS.findLastIndex(value => value < zoom);
+  const larger = ZOOMS.findIndex(value => value > zoom);
   // Every preceding sheet resizes too. Keep the same point under the
   // viewport centre, even when the editor has scrolled away from a highlight.
   const zoomAnchor = useRef(null);
   const changeZoom = index => {
-    if (index === zoomIndex) return;
+    if (ZOOMS[index] === zoom && !enlarged) return;
+    setEnlarge(false);
     const sheet = pageRefs.current.get(current)?.querySelector(".page-pins-sheet");
     const toolbar = workspaceNode.current?.querySelector(".viewer-toolbar");
     if (sheet && toolbar) {
@@ -176,7 +184,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     const rect = sheet.getBoundingClientRect();
     sheet.parentElement.scrollLeft += rect.left + rect.width * u - x;
     window.scrollTo({ top: window.scrollY + rect.top + rect.height * v - y, behavior: "instant" });
-  }, [zoomIndex]);
+  }, [zoom]);
   const position = pages.findIndex(item => item.page === current);
   const toolbar = <div className="viewer-toolbar" role="toolbar" aria-label="Page viewer">
     <div className="viewer-group viewer-pages">
@@ -188,10 +196,13 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     </div>
     <SegmentedControl legend="Show on the pages" hideLegend name="viewer-mode" size="small" value={mode} onChange={event => setMode(event.target.value)}
       options={[{ value: "issues", label: "Issues" }, { value: "order", label: "Reading order", disabled: !hasOrder }, { value: "none", label: "Page only" }]} />
+    {excerpt && <button type="button" className="viewer-button" onClick={() => setEnlarge(!enlarge)}>
+      {enlarged ? "Restore view" : "Enlarge excerpt"}
+    </button>}
     <div className="viewer-group viewer-zoom">
-      <button type="button" className="viewer-button" aria-label="Zoom out" disabled={zoomIndex === 0} onClick={() => changeZoom(zoomIndex - 1)}>−</button>
+      <button type="button" className="viewer-button" aria-label="Zoom out" disabled={smaller < 0} onClick={() => changeZoom(smaller)}>−</button>
       <button type="button" className="viewer-button viewer-zoom-value" aria-label={`Zoom ${Math.round(zoom * 100)}%, reset to fit width`} onClick={() => changeZoom(0)}>{zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}</button>
-      <button type="button" className="viewer-button" aria-label="Zoom in" disabled={zoomIndex === ZOOMS.length - 1} onClick={() => changeZoom(zoomIndex + 1)}>+</button>
+      <button type="button" className="viewer-button" aria-label="Zoom in" disabled={larger < 0} onClick={() => changeZoom(larger)}>+</button>
     </div>
   </div>;
   // Legend selection also brings the item's page into view; on narrow screens the detail comes first instead.
@@ -272,7 +283,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
       {toolbar}
       {!hasOrder && <p className="model-note viewer-note">Reading order isn’t available: this PDF has no tags, so screen readers and AI tools have no reading order to follow. Adding tags (the first fix) gives it one.</p>}
       {mode === "order" && <p className="model-note viewer-note">Blue numbers show the order in the PDF’s tags. Screen readers may follow this order. Compare it with the order you expect.</p>}
-      {pages.slice(0, shown).map(({ page, ratio, pins, order }) => <PinnedPage ratio={ratio} key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom}
+      {pages.slice(0, shown).map(({ page, ratio, pins, order }) => <PinnedPage ratio={ratio} key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom} enlarged={enlarged} setFitZoom={setFitZoom}
         focus={mode === "issues" && focus?.target?.overlay !== "order" && focus?.page === page ? focus : null} orderText={mode === "order" ? (report.pages[page - 1]?.logicalBlocks || []).map(block => block.text).filter(Boolean) : null}
         onSelect={number => onSelect(byNumber(number).item, mobile())} describe={number => byNumber(number)?.summary}
         pageRef={element => element ? pageRefs.current.set(page, element) : pageRefs.current.delete(page)} />)}
@@ -345,7 +356,7 @@ function TippedPin({ entry, selected, onSelect }) {
   </span>;
 }
 const brief = text => { const value = String(text || "").trim(); if (value.length <= 160) return value; const cut = value.slice(0, 159); return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120))}…`; };
-function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pageRef, describe = () => null, zoom = 1, focus = null, orderText = null }) {
+function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pageRef, describe = () => null, zoom = 1, enlarged = false, setFitZoom, focus = null, orderText = null }) {
   const element = useRef(null);
   const sheetNode = useRef(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -400,14 +411,30 @@ function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pag
   // Once the highlight is drawn, place it at about 40% of the visible height below the sticky toolbar.
   // A box taller than the space starts just below the toolbar.
   const focusRef = useRef(null);
+  useLayoutEffect(() => {
+    if (!enlarged || !focusBox) return;
+    // Observe the available width, independent of the zoomed sheet.
+    const pane = sheetNode.current.parentElement;
+    const observer = new ResizeObserver(([entry]) => {
+      setFitZoom(excerptZoom(focusBox.width, entry.contentRect.width, pane.clientWidth));
+    });
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [enlarged, focusBox?.width, setFitZoom]);
   useEffect(() => {
     const rect = focusRef.current?.getBoundingClientRect();
     if (!rect) return;
+    if (enlarged) {
+      // Keep short lines centred, or start at the left edge of a long line.
+      const pane = sheetNode.current.parentElement;
+      const inset = Math.max(12, (pane.clientWidth - rect.width) / 2);
+      pane.scrollLeft += rect.left - pane.getBoundingClientRect().left - inset;
+    }
     if (mobile()) element.current?.focus({ preventScroll: true });
     const toolbarHeight = document.querySelector(".viewer-toolbar")?.getBoundingClientRect().height ?? 0;
     const offset = highlightScrollOffset(rect, toolbarHeight, window.innerHeight - (mobile() ? 68 : 0));
     if (Math.abs(offset) > 24) window.scrollTo({ top: window.scrollY + offset, behavior: "smooth" });
-  }, [focus?.key, focusBox?.x, focusBox?.y]);
+  }, [focus?.key, focusBox?.x, focusBox?.y, enlarged, enlarged && zoom]);
   return <section className="page-pins-page" tabIndex={-1} ref={node => { element.current = node; pageRef(node); }} aria-label={`Page ${page}`}>
     <div className="page-pins-page-header"><h3>Page {page}</h3></div>
     {focusBox && focus.info?.statement && <p className="heading-review-excerpt" role="note">“{focus.info.statement}”</p>}

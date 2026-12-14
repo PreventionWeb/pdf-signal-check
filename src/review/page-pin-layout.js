@@ -52,3 +52,11 @@ export function highlightScrollOffset(rect, toolbarHeight, availableHeight) {
   const room = availableHeight - top - 24;
   return rect.height >= room ? rect.top - top : rect.top + rect.height / 2 - (top + room * 0.4);
 }
+
+// Reserve the outline and a little breathing room on both ends of a line.
+// Fit the highlighted text, including on pages with a separate pin gutter.
+export function excerptZoom(fraction, sheetWidth, paneWidth) {
+  const width = fraction * sheetWidth;
+  if (!(width > 0) || !(paneWidth > 0)) return 1;
+  return Math.max(1, Math.min(2, Math.floor(100 * (paneWidth - 42) / width) / 100));
+}

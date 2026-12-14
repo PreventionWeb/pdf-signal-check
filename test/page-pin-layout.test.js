@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { highlightScrollOffset, layoutPinMarkers, mostVisiblePage } from '../src/review/page-pin-layout.js';
+import { excerptZoom, highlightScrollOffset, layoutPinMarkers, mostVisiblePage } from '../src/review/page-pin-layout.js';
 const layout = (ys, height = 800) => layoutPinMarkers(ys.map((_, i) => ({ number: i + 1 })), ys.map(y => ({ x: .2, y })), height);
 function separated(markers, height) {
   markers.forEach((marker, i) => {
@@ -50,4 +50,13 @@ it('brings distant evidence between the sticky toolbar and the phone issue bar',
     expect(movedTop).toBeGreaterThan(96);
     expect(movedTop + Math.min(height, 600)).toBeLessThan(776);
   }
+});
+
+it('fits long highlights inside the viewer while enlarging narrow columns up to twice their size', () => {
+  const scale = excerptZoom(.65, 400, 400);
+  expect(scale).toBeGreaterThan(1.25);
+  expect(scale * 260 + 42).toBeLessThanOrEqual(400);
+  expect(excerptZoom(.38, 322, 370)).toBe(2);
+  expect(excerptZoom(1, 320, 320)).toBe(1);
+  expect(excerptZoom(0, 0, 0)).toBe(1);
 });
