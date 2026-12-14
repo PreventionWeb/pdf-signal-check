@@ -1,4 +1,30 @@
 import { createAssetFetch } from './asset-fetch.js';
+// Concurrent files share one bar. Keep all receipt data, but only display one
+// transfer at a time and avoid sending the UI a message for every network chunk.
+function assetProgress(assets, emit) {
+  let active = null, lastUpdate = 0;
+  return p => {
+    if (p.status === 'done') {
+      if (active === p.file) active = null;
+      return;
+    }
+    if (p.status === 'initiate' && !assets.size) {
+      emit({type:'progress',message:`Waiting for model file ${p.file}…`,progress:{stage:'asset-download',state:'started',asset:p.file,completed:null,total:null,unit:'bytes'}});
+    }
+    if (p.status !== 'progress') return;
+    const completed = Number.isFinite(p.loaded) ? p.loaded : null;
+    const total = Number.isFinite(p.total) && p.total > 0 ? p.total : null;
+    assets.set(p.file, {asset:p.file, reportedBytes:completed, totalBytes:total});
+    if (active !== null && active !== p.file) return;
+    const now = performance.now();
+    const finished = total !== null && completed >= total;
+    if (active === p.file && !finished && now - lastUpdate < 80) return;
+    lastUpdate = now;
+    active = finished ? null : p.file;
+    emit({type:'progress',message:`Loading asset ${p.file}.`,progress:{stage:'asset-download',state:'progress',asset:p.file,completed,total,unit:'bytes',scope:'current asset only'}});
+  };
+}
+
 /** One serially owned encoder; callers serialize jobs and terminate their worker to cancel. */
 export class EmbeddingRunner {
   async ensure(model, emit = () => {}) {
@@ -13,13 +39,7 @@ export class EmbeddingRunner {
       this.assetFetchInstalled = true;
     }
     this.extractor=await this.runtime.pipeline('feature-extraction',model.id,{revision:model.revision,dtype:model.dtype,device:model.device,
-      progress_callback:p=>{
-        if(p.status==='initiate') { emit({type:'progress',message:`Waiting for model file ${p.file}…`,progress:{stage:'asset-download',state:'started',asset:p.file,completed:null,total:null,unit:'bytes'}}); return; }
-        if(p.status!=='progress')return;
-        const completed=Number.isFinite(p.loaded)?p.loaded:null,total=Number.isFinite(p.total)&&p.total>0?p.total:null;
-        assets.set(p.file,{asset:p.file,reportedBytes:completed,totalBytes:total});
-        emit({type:'progress',message:`Loading asset ${p.file}.`,progress:{stage:'asset-download',state:'progress',asset:p.file,completed,total,unit:'bytes',scope:'current asset only'}});
-      }});
+      progress_callback:assetProgress(assets, emit)});
     } catch(error) {const failure=error instanceof Error?error:new Error(String(error));failure.stage='model-init';failure.code ||= 'MODEL_INIT_FAILED';throw failure;}
     this.loadedKey=model.key;
     const receipt={loadAndInitMs:performance.now()-started,state:'new-encoder',assetSource:'unknown-network-or-cache',assets:[...assets.values()]};

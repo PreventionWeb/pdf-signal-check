@@ -82,7 +82,9 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .upload-card:has(input:disabled) .upload-button { opacity: .5; cursor: not-allowed; }
 @media (min-width: 900px) { .upload-card.mg-card-book__hc:has(.mg-card__visual) { grid-template-columns: 200px 1fr; } }
 
-/* Mangrove ProgressBar owns the track, fill and motion; the app only spaces it. */
+/* Repeated width transitions can leave the native fill blank during fast downloads.
+   Keep the theme's scanning animation when the total is unknown. */
+.calibration-panel .mg-progress-bar__native[value]::-webkit-progress-value { transition: none; }
 .mg-progress-bar { margin-block: 16px; }
 
 .metadata-dl {
