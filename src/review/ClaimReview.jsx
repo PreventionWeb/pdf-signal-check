@@ -1,11 +1,13 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Textarea } from '@undrr/undrr-mangrove/components/Textarea.js';
-import { Button, Checkbox } from '../ui/react.jsx';
+import { Button, Checkbox, Select } from '../ui/react.jsx';
 import { claimQuestion } from '../export/claim-question.js';
 import { downloadBlob } from '../export/download.js';
 import { safeFilename } from '../export/snapshot.js';
 import { claimToken, normalizeTerm, findClaimEvidence, relatedStatements } from './claim-evidence.js';
 import { summaryChoices, findRelatedPassages } from './summary-evidence.js';
+import { actions, orderedDecisions } from '../export/designer-handoff.js';
+import { ClaimDecisions } from './ClaimDecisions.jsx';
 import { ShowOnPage } from './places.jsx';
 
 function Passage({ target, terms = [], onInspect, number, compare = false, children }) {
@@ -19,19 +21,61 @@ function Passage({ target, terms = [], onInspect, number, compare = false, child
   </section>;
 }
 
-export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow }) {
+export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow, decisions = [], setDecisions }) {
   const [input, setInput] = useState('');
   const choices = useMemo(() => summaryChoices(report), [report]);
   const [related, setRelated] = useState(false);
   const [source, setSource] = useState(null);
   const [result, setResult] = useState(null);
   const [selected, setSelected] = useState([]);
-  const [question, setQuestion] = useState('');
+  const [notes, setNotes] = useState({});
+  const [action, setAction] = useState('hold');
+  const question = notes[action] || '';
+  const [target, setTarget] = useState('');
+  const [editing, setEditing] = useState(null);
+  const [notice, setNotice] = useState('');
   const status = useRef(null);
   const form = useRef(null);
   const pairs = relatedStatements(report);
   const [error, setError] = useState('');
-  const hasDraft = selected.length > 0 || !!question.trim();
+  const hasDraft = selected.length > 0 || Object.values(notes).some(value => value.trim()) || action !== 'hold' || (result && target !== result.query);
+  const identity = result && JSON.stringify(result.source ? ['summary', result.source.page, result.source.key] : ['draft', target.trim()]);
+  const duplicate = decisions.find(item => item.id === identity && item !== editing);
+  const reset = message => {
+    setEditing(null);
+    setResult(null);
+    setInput('');
+    setSource(null);
+    setRelated(false);
+    setSelected([]);
+    setNotes({});
+    setTarget('');
+    setAction('hold');
+    setError('');
+    setNotice(message);
+    onClear();
+    requestAnimationFrame(() => document.getElementById('decisions-heading')?.focus());
+  };
+  const edit = item => {
+    setEditing(item);
+    setResult(item.result);
+    setSource(item.result.source || null);
+    setInput(item.result.query);
+    setRelated(!item.result.source && !!item.result.related);
+    setSelected(item.selected);
+    setNotes({ [item.action]: item.note });
+    setTarget(item.target);
+    setAction(item.action);
+    setError('');
+    setNotice('');
+    onClear();
+    requestAnimationFrame(() => status.current?.scrollIntoView({ block: 'start' }));
+  };
+  const record = () => {
+    const item = { id: identity, action, result, target, note: question, selected };
+    setDecisions(orderedDecisions(editing ? decisions.map(existing => existing === editing ? item : existing) : [...decisions, item]));
+    reset(editing ? 'Decision updated.' : 'Decision added. Check another claim below or download the handoff.');
+  };
   const changed = result && (!!result.related !== (!!source || related) || input.trim() !== result.query.trim() || source !== (result.source || null));
   const save = (query, passages, note, original) => {
     const text = claimQuestion(file, query, passages, note, original);
@@ -40,7 +84,9 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
   return <article className="claim-review">
     <h2 className="review-detail-title" tabIndex={-1} ref={titleRef}>Check a claim</h2>
     <p>Compare a draft sentence with the PDF. Check the original page for footnotes and column order.</p>
-    {choices.length > 0 && <details>
+    <ClaimDecisions file={file} items={decisions} editing={editing} notice={notice}
+      onEdit={edit} onRemove={item => { setDecisions(decisions.filter(d => d !== item)); setNotice('Decision removed.'); }} />
+    {!editing && choices.length > 0 && <details>
       <summary>Compare a statement from this PDF’s summary</summary>
       <p>Choose a short passage to look for related wording on other pages. Up to 12 passages from labelled summaries are shown.</p>
       {choices.map((item, index) => <button key={index} type="button" className="claim-source"
@@ -52,20 +98,21 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
           requestAnimationFrame(() => form.current?.querySelector('button[type=submit]')?.focus());
         }}>Page {item.page} · {item.displayText || item.text}</button>)}
     </details>}
-    <form ref={form} onSubmit={event => {
+    {!editing && <form ref={form} onSubmit={event => {
       event.preventDefault();
       if (result && !changed) return;
       const next = source || related ? findRelatedPassages(report, input, source) : findClaimEvidence(report, input);
       if (next.error) { setError(next.error); return; }
       setError('');
       setSelected([]);
-      setQuestion('');
+      setNotes({});
       onClear();
+      setNotice('');
+      setAction('hold');
+      setTarget(next.query);
       setResult(next);
-      if (narrow) {
-        event.currentTarget.querySelector('textarea')?.blur();
-        requestAnimationFrame(() => status.current?.scrollIntoView({ block: 'start' }));
-      }
+      if (narrow) event.currentTarget.querySelector('textarea')?.blur();
+      requestAnimationFrame(() => status.current?.scrollIntoView({ block: 'start' }));
       if (!narrow && next.matches?.length) onInspect(next.matches[0]);
     }}>
       <Textarea id="claim-query" label={source ? `Summary on page ${source.page} · edit to search all pages` : 'Sentence, keywords or number'} rows={3}
@@ -80,15 +127,16 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
         {changed && hasDraft ? 'Clear draft and find passages' : source ? 'Compare with other pages' : 'Find passages'}
       </Button>
       {error && <p role="alert">{error}</p>}
-    </form>
-    {changed && <p>Still showing results for “{result.query}”. Any download uses this wording.</p>}
+    </form>}
+    {changed && <p>Still showing results for “{result.query}”. Run the search again to see new matches.</p>}
     <p ref={status} role="status">{result && (result.count
       ? result.related ? `Showing ${result.matches.length} of ${result.count} possible matches${result.source ? ' on other pages' : ''}. Check dates, groups and highlighted numbers. The first match may be about something else.`
         : `Showing ${result.matches.length} of ${result.count} passages with matching words or numbers. A match doesn’t confirm the claim.`
       : result.related ? 'No close match found. Try ordinary keyword search or check the page images.' : 'No matching text found. Try fewer words or another spelling. Text inside images may be missing.')}</p>
-    {result?.matches?.length > 0 && <>
+    {editing && <><p>Editing a decision for “{result.query}”</p><Button onClick={() => reset('Edit cancelled.')}>Cancel edit</Button></>}
+    {result && <>
       {result.source && <><strong>Summary to verify</strong><Passage target={result.source} onInspect={onInspect} compare /></>}
-      <p>{result.source ? 'The summary is included automatically.' : 'Do the dates, groups and units agree?'} Select one or two excerpts, then add your question below the list.</p>
+      {result.matches.length > 0 && <p>{result.source ? 'The summary is included automatically.' : 'Do the dates, groups and units agree?'} Select up to two excerpts. Add your decision below the list.</p>}
       <div className="heading-review-list">{result.matches.map((target, index) => <div key={target.passageIndex}>
         <Passage compare={result.related} number={index + 1} target={target} terms={result.terms} onInspect={onInspect}>
           <Checkbox className="claim-include" label={`Include excerpt ${index + 1} from page ${target.page}`}
@@ -96,11 +144,21 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
           onChange={event => setSelected(event.target.checked ? [...selected, target] : selected.filter(t => t !== target))} />
         </Passage>
       </div>)}</div>
-      <Textarea value={question} onChange={event => setQuestion(event.target.value)} id="author-note" label="Question for the author (optional)" rows={2} spellCheck={false}
-          placeholder="What should the author confirm?" />
-      <Button disabled={!selected.length} onClick={() => save(result.query, selected, question, result.source)}>
-        Save question for author (.txt)
-      </Button>
+      <h3>Decision for the designer</h3>
+      {!result.source && <Textarea id="claim-target" label="Draft line or location" rows={2} value={target}
+        onChange={event => setTarget(event.target.value)} spellCheck={false} placeholder="Identify the line the designer should review" />}
+      {!selected.length && <p className="model-note">No supporting excerpts selected.</p>}
+      <Select id="claim-action" label="What should the designer do?" value={action}
+        options={actions} onChange={event => setAction(event.target.value)} />
+      <Textarea value={question} onChange={event => setNotes({ ...notes, [action]: event.target.value })} id="author-note"
+        label={action === 'replace' ? 'Approved replacement wording' : action === 'keep' ? 'Note for the designer (optional)' : 'Question for the author'}
+        rows={3} spellCheck={false} />
+      {duplicate && <p role="alert">This claim is already in your handoff. Edit that decision above.</p>}
+      <Button variant="primary" disabled={!!duplicate || !target.trim() || (action !== 'keep' && !question.trim())}
+        onClick={record}>{editing ? 'Update decision' : 'Add to designer handoff'}</Button>
+      {editing && <Button onClick={() => reset('Edit cancelled.')}>Cancel edit</Button>}
+      {!editing && action === 'hold' && selected.length > 0 &&
+        <Button onClick={() => save(target.trim() || result.query, selected, question, result.source)}>Save question for author (.txt)</Button>}
     </>}
     {pairs.length > 0 && <details>
       <summary>Related passages found by AI ({pairs.length})</summary>

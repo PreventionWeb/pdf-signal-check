@@ -1091,3 +1091,10 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .claim-review summary { font-weight: 700; cursor: pointer; }
 .claim-review mark { background: rgb(var(--mg-color-interactive) / .16); color: inherit; font-weight: 700; }
 .claim-review [role="status"] { scroll-margin-block-start: 76px; }
+
+.claim-decisions, .claim-decision { border-top: 1px solid rgb(var(--mg-color-neutral-200)); padding-top: 12px; margin-block: 12px; }
+.claim-decisions h3, .claim-review h3 { font-size: 1.125rem; scroll-margin-block-start: 80px; }
+.claim-decision p { white-space: pre-wrap; margin-block: 6px; }
+.claim-decision .mg-button { margin-inline-end: 8px; }
+.claim-review .claim-decisions details { margin-block: 8px; }
+.claim-review select { max-width: 100%; }

@@ -49,7 +49,7 @@ const BUCKETS = {
   tip: { label: "Tip", intro: "" },
 };
 
-export function Review({ state, controller, exportRef, onReturnBatch }) {
+export function Review({ state, controller, exportRef, onReturnBatch, decisions, setDecisions }) {
   const { report, file } = state,
     normalized = useMemo(() => normalizeFindings(report), [report]),
     // Where the page viewer should scroll and highlight: set by every "Show on page" action.
@@ -259,7 +259,7 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
       <Button className="review-list-back" onClick={backToList}>Back to the list</Button>
       {special === "overview" && !summaryLeads ? lead
         : special === "claims" ? <PlaceContext.Provider value={placeContext}>
-          <ClaimReview narrow={narrow} key={state.sourceKey} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
+          <ClaimReview decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={state.sourceKey} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
         </PlaceContext.Provider>
         : special === "technical" ? methodCard
         : special === "properties" ? <PropertiesPanel report={report} entries={pinEntries} onSelect={item => choose(item)} />

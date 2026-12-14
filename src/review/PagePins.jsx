@@ -192,7 +192,7 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
         <h2 id="page-pins-title" className="mg-u-sr-only">Issues in this PDF</h2>
         {!summaryLeads && specialEntry("overview", "Overview", "Summary and downloads")}
         {specialEntry("properties", "Document properties", "Title, author, language and other saved details")}
-        {canSearch && specialEntry("claims", "Check a claim", "Search the PDF and compare passages")}
+        {canSearch && specialEntry("claims", "Check a claim", "Compare passages and build a designer handoff")}
         {!entries.length && <p className="fix-bucket-empty">Nothing to fix or check was found automatically.</p>}
         {["fix", "check"].map(bucket => {
           const items = entries.filter(entry => entry.bucket === bucket);

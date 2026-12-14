@@ -38,6 +38,9 @@ export function App() {
     privacyRef = useRef(null),
     openerRef = useRef(null),
     previousStage = useRef(state.stage);
+  // Keep added decisions when the results pane unmounts, only for this source.
+  const [handoff, setHandoff] = useState(null);
+  if (handoff && handoff.sourceKey !== state.sourceKey) setHandoff(null);
   // About is a separate page at #about so it can be linked and the browser back button returns to the app.
   const isAbout = () => ["#about", "#about-video"].includes(globalThis.location?.hash);
   const [about, setAbout] = useState(isAbout);
@@ -191,6 +194,8 @@ export function App() {
               {["checks", "review", "processing-model"].includes(state.stage) && state.report && (
                 <ReviewLoader
                   key={state.sourceKey}
+                  decisions={handoff?.items ?? []}
+                  setDecisions={items => setHandoff({ sourceKey: state.sourceKey, items })}
                   state={{ ...state, batchBusy: batch.busy }}
                   controller={controller}
                   exportRef={exportRef}
