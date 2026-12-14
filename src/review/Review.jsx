@@ -231,7 +231,7 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
   // The summary heads the main column, beside the docked issue list.
   const lead = <>
     <ResultHero overview={overview} file={file}
-      exports={<ExportMenu ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
+      exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
     <ScoreGauges scores={scores} />
     <AIComparisonOffer state={state} controller={controller} />

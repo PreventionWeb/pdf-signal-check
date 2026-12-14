@@ -1,4 +1,5 @@
 import { profileReceipt, profileReasons, findingGroups } from '../review/workspace.js';
+import { formatBytes } from '../ui/progress.js';
 import { PRODUCT_NAME, PRESENTATION_BRAND, cssColor } from '../brand.js';
 import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
@@ -46,8 +47,8 @@ export async function createPdfReport(snapshot,{signal,crops=[],fontBytes,includ
       structure.artifact(page,()=>page.drawRectangle({x:x-4,y:y-size.height-4,width:size.width+8,height:size.height+8,borderColor:pdfColor(palette.muted),borderWidth:.6}));
       const figure=structure.element('Figure',{alt:size.crop.text || size.crop.caption || `Source evidence on page ${size.crop.page}`});structure.mark(page,figure,()=>page.drawImage(image,{x,y:y-size.height,width:size.width,height:size.height}));y-=size.height+10;
       await write(`${size.crop.pageContext?'Full':'Part of'} page ${size.crop.page}${size.crop.pageContext?'; the exact location could not be isolated':', outlined in blue'}.`,{size:8.5,color:pdfColor(palette.muted),gap:4});};
-    newPage();await write(sheet.headline,{size:20,color:pdfColor(palette.interactive),gap:6,role:'H1'});await write(snapshot.source.name,{size:12});
-    await write(`Checked ${(report.analyzedAt || snapshot.capturedAt).slice(0,10)} with ${PRODUCT_NAME}. Send this list with the original PDF to whoever edits the source document. Ask for an updated PDF, then check it again. This tool does not change the PDF.`,{size:9.5,color:pdfColor(palette.muted)});
+    newPage();await write(sheet.headline,{size:20,color:pdfColor(palette.interactive),gap:6,role:'H1'});await write(Number.isFinite(snapshot.source.bytes) ? `${snapshot.source.name}, ${formatBytes(snapshot.source.bytes)}` : snapshot.source.name,{size:12});
+    await write(`Checked ${(report.analyzedAt || snapshot.capturedAt).slice(0,10)} with ${PRODUCT_NAME}. ${sheet.handoff} This tool does not change the PDF.`,{size:9.5,color:pdfColor(palette.muted)});
     if(sheet.scope)await write(sheet.scope,{size:9.5,color:pdfColor(palette.muted)});
     for(const [key,label,intro] of [['fix','Fix','Problems found in this PDF.'],['check','Check','Possible problems. Look at each one and decide.']]){
       if(!sheet[key].length)continue;

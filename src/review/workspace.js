@@ -207,7 +207,12 @@ export function reviewSummary(report, groups) {
   const counts = Object.fromEntries(Object.entries(buckets).map(([key, items]) => [key, items.length]));
   // Standing tool limits are listed under Couldn’t check but never counted: the count is undecided items only.
   counts.couldntCheck = counts.unknown;
-  return { headline, nextStep, scope, tasks, buckets, criticalCount, counts };
+  const handoff = fix
+    ? 'Send this list with the original PDF to whoever edits the source document. Ask for an updated PDF, then check it again.'
+    : check
+      ? 'Review the flagged items. Only ask for a new PDF if something needs changing. Check any revised PDF again.'
+      : 'Keep this report with the PDF. Review the limits below before deciding whether to publish.';
+  return { headline, nextStep, scope, tasks, buckets, criticalCount, counts, handoff };
 }
 
 const documentPaths = /^(metadataConsistency|deterministicTitle|authorConsistency|machineMetadata|semantic\.(subject|keywords|keywordItems|title|titleAI)|checks\.(title|language)|consistency\.(placeholder|language))/;
@@ -330,7 +335,7 @@ export function reviewTask(finding) {
     const flagged = finding.members.filter(member => descriptionConcern(member) > 0).length;
     const descriptions = {
       missing: ['Add descriptions for images', `${count} image${count === 1 ? '' : 's'} labelled as meaningful ${count === 1 ? 'has' : 'have'} no useful text description${placeholders ? ` (${placeholders} only ${placeholders === 1 ? 'has' : 'have'} a placeholder such as “${quote(finding.members.find(member => member.comparison.description?.unusable).comparison.figure.alt.split('\n')[0])}”)` : ''}. People and tools that cannot see them may miss important information.`, 'Add useful alt text or equivalent nearby text. Mark an image as decorative only if it conveys no essential information.'],
-      described: ['Review image descriptions', `${count} image${count === 1 ? '' : 's'} ${count === 1 ? 'has a saved description' : 'have saved descriptions'}.${flagged ? ` Start with the first ${flagged}: ${flagged === 1 ? 'its description is' : 'their descriptions are'} shared with other images or ${flagged === 1 ? 'doesn’t' : 'don’t'} seem to match ${flagged === 1 ? 'its' : 'their'} picture or caption.` : ''} Review whether each description explains the important information; presence alone does not establish accuracy.`, 'Compare each image with its saved description. For charts, include key values and relationships or a data table.'],
+      described: ['Review image descriptions', `${count} image${count === 1 ? '' : 's'} ${count === 1 ? 'has a saved description' : 'have saved descriptions'}.${flagged ? ` Start with the first ${flagged}: ${flagged === 1 ? 'its description is' : 'their descriptions are'} shared with other images or ${flagged === 1 ? 'doesn’t' : 'don’t'} seem to match ${flagged === 1 ? 'its' : 'their'} picture or caption.` : ''} Review whether each description explains the important information; presence alone does not establish accuracy.`, 'Compare each image with its saved description. For charts, check the key values and relationships. If the description conveys the important information, no change is needed.'],
       unlabelled: ['Decide whether unlabelled graphics are content or decoration', `Graphics on ${count} page${count === 1 ? '' : 's'} could not be linked to an image label. Check their intended role.`, 'Label meaningful graphics and add useful descriptions. Mark backgrounds, borders and purely decorative shapes as artifacts.'],
       decorative: ['Decide whether these decorative graphics carry information', `On ${count} page${count === 1 ? '' : 's'}, graphics are marked as decoration and the tool can’t tell from their shape and surroundings whether they carry information.${finding.decorativeFine ? ` It judged ${finding.decorativeFine} other decorative graphic${finding.decorativeFine === 1 ? '' : 's'} to be lines, panels, logos or backgrounds, which are fine as decoration.` : ''}`, 'Look at each one. Keep purely decorative graphics marked as artifacts. If a graphic conveys information, give it an image label and a useful description.'],
     };

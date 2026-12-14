@@ -308,3 +308,29 @@ it("keeps concise and full PDF exports on the captured-source contract with dist
   expect(download.mock.calls[1][1]).toMatch(/-full-report\.pdf$/);
   expect(controller.getSnapshot().busy).toBe(false);
 });
+
+it("keeps the saved description and its chart together when a revision passes the presence check", async () => {
+  const state = { report: report(), file: { size: 1250 }, sourceKey: 2 };
+  const quad = [[10,10],[80,10],[80,50],[10,50]];
+  const figure = { id: 'chart', status: 'present', tagged: true, page: 1, alt: 'South leads at 3.4 metres.', quads: [quad] };
+  state.report.pages = [{ number: 1, blocks: [] }];
+  state.report.figureAlternatives = { items: [figure] };
+  const crop = vi.fn(async () => ({ blob: new Blob(['chart']) }));
+  const createPdfReport = vi.fn(async () => new Blob(['pdf']));
+  const controller = new ExportController(() => state, {
+    download: vi.fn(),
+    cropFactory: () => ({ crop, destroy: vi.fn() }),
+    loadGenerators: async () => ({ createPdfReport }),
+  });
+  const task = controller.run('pdf');
+  figure.alt = 'Different version';
+  await task;
+  const [snapshot, { crops }] = createPdfReport.mock.calls[0];
+  const { fixSheet } = await import('../src/export/snapshot.js');
+  const sheet = fixSheet(snapshot);
+  expect(sheet.fix).toHaveLength(0);
+  expect(sheet.check).toHaveLength(1);
+  expect(sheet.check[0].members[0]).toContain('South leads at 3.4 metres.');
+  expect(crop).toHaveBeenCalledWith(expect.objectContaining({ page: 1, quads: [quad] }));
+  expect(crops).toMatchObject([{ findingId: sheet.check[0].cropFindingId }]);
+});
