@@ -46,6 +46,9 @@ export function excerptGuidance(query, text) {
     if (converted) return converted;
     const other = figures(text);
     return {
+      suggest: best.overlap >= 3 && best.found.length === 1 && wanted.length === 1 &&
+        !best.found[0].percent && !wanted[0].percent && !years.length && !best.years.length &&
+        !/\b(?:thousand|million|billion|trillion)\b/i.test(query + ' ' + best.sentence),
       title: other.length ? 'Different figures' : 'Related wording only',
       detail: `This excerpt doesn’t show ${wanted[0].label}. Check whether the same measure is expressed another way.`,
     };
@@ -55,7 +58,7 @@ export function excerptGuidance(query, text) {
     title: 'Check the units', detail: `One passage uses a percentage for ${best.shared[0].value} and the other doesn’t. Compare the count and the percentage.`,
   };
   const contextual = figureContext(query, wanted, years, best);
-  if (contextual) return contextual;
+  if (contextual) return { ...contextual, suggest: best.overlap >= 2 };
   if (years.length && best.years.length && !best.years.some(y => years.includes(y))) return {
     title: 'Check the year', detail: `The sentence with ${best.sameFormat[0].label} mentions ${best.years[0]}. The claim mentions ${years[0]}.`,
   };
