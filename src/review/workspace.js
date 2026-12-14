@@ -299,7 +299,9 @@ export function fixCard(item, report = {}) {
     summary: 'The PDF has no tags: the hidden labels that tell screen readers and AI tools which text is a heading, paragraph, list or table. A visible table of contents doesn’t add them.',
     also: item.related?.map(related => related.source?.checkId === 'coverage' ? 'Text that screen readers can’t reach' : 'The missing reading order'),
     change: 'In the source document, use heading, list and table styles, then export with PDF tags turned on (often called an accessible or tagged PDF).' };
-  if (path === 'textVisibility' && fixBucket(item) === 'unknown') return { ...card, title: 'The tool couldn’t tell whether hidden text matches the page' };
+  if (path === 'textVisibility' && fixBucket(item) === 'unknown') return { ...card, title: 'The tool couldn’t confirm that all extracted words are visible',
+    summary: 'The tool can’t always tell if words are covered up, outside the page or the same colour as the background. This result alone doesn’t mean any words are hidden.',
+    change: '' };
   // Undecided results are never tasks: say what the tool couldn’t decide instead of telling the person to check it.
   if (fixBucket(item) === 'unknown' && /^Check (that |whether )?/.test(card.title) && !item.members)
     return { ...card, title: card.title.replace(/^Check (that |whether )?/, (match, word) => `The tool couldn’t check ${word ? 'whether ' : ''}`) };

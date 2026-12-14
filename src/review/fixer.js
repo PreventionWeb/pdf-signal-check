@@ -1,3 +1,5 @@
+import { fixBucket } from './workspace.js';
+
 /**
  * "For the person fixing it": what the tool found, where to change it in common authoring tools, the exact PDF fields for
  * developers, and how the tool decided. Presentation only; the steps are general guidance for current tool versions.
@@ -92,5 +94,5 @@ export function savedProperties(report) {
 
 export function fixerDetails(finding, report) {
   const topic = fixTopic(finding);
-  return { topic, steps: STEPS[topic] || [], fields: FIELDS[topic] || null, properties: topic === 'properties' || topic === 'language' ? savedProperties(report) : null };
+  return { topic, steps: fixBucket(finding) === 'unknown' ? [] : STEPS[topic] || [], fields: FIELDS[topic] || null, properties: topic === 'properties' || topic === 'language' ? savedProperties(report) : null };
 }

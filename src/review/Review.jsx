@@ -163,6 +163,17 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
   const savedRows = finding && !places.length && kind !== "title" && kind !== "authors" ? propertyLabels(finding) : [];
   const drawerTargets = finding?.members ? finding.members.flatMap(member => member.targets || []) : targets;
   const showOrder = kind === "order" && !finding.comparison?.readingSequenceMissing;
+  const drawerLabel = bucket === "unknown" ? "Why this is uncertain" : bucket === "check" ? "How to check this" : "How to fix this";
+  const backToList = () => {
+    const panel = detailRef.current?.closest(".page-pins-panel");
+    const current = panel?.querySelector('.page-pins-entry[aria-current="true"]');
+    if (!current) return;
+    // Reveal the beginning of short lists, including Document properties. Keep long-list selections visible.
+    panel.scrollTop = 0;
+    if (current.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom)
+      current.scrollIntoView({ block: "center", behavior: "instant" });
+    current.focus({ preventScroll: true });
+  };
   const detailArticle = finding && (
         <PlaceContext.Provider value={placeContext}><Card as="article" className="problem-frame" data-finding-id={finding.id}>
       <p className="fix-detail-eyebrow"><span className={`fix-dot fix-dot--${bucket}`} aria-hidden="true" />{BUCKETS[bucket].label}{card.where ? `, ${card.where}` : ""}</p>
@@ -205,13 +216,13 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
       <Actions className="fix-actions">
         <PlacePager places={places} index={placeIndex} onGo={index => inspect(places[index])}
           inline={!!(finding.members || finding.comparison?.figure || finding.comparison?.consistency?.kind === "same-fact")} />
-        <button type="button" className="fix-detail-secondary" onClick={() => setDrawerOpen(true)}>{bucket === "check" ? "How to check this" : "How to fix this"}</button>
+        <button type="button" className="fix-detail-secondary" onClick={() => setDrawerOpen(true)}>{drawerLabel}</button>
       </Actions>
     </Card></PlaceContext.Provider>
   );
   const overlays = <>
-    {drawerOpen && finding && <EvidenceDrawer title={card.title} onClose={() => setDrawerOpen(false)}>
-      <FixerSections finding={finding} report={report} method={method} change={card.change} detail={task.detailAction} targets={drawerTargets} onInspect={inspect} />
+    {drawerOpen && finding && <EvidenceDrawer label={drawerLabel} title={card.title} onClose={() => setDrawerOpen(false)}>
+      <FixerSections finding={finding} report={report} method={method} change={card.change} detail={bucket === "unknown" ? null : task.detailAction} targets={drawerTargets} onInspect={inspect} />
       {headingGroup ? <section aria-label="Headings and the text the AI compared">
         {headingGroup.sharedModel && <p className="model-note">Model used for these headings: {headingGroup.sharedModel.label || headingGroup.sharedModel.id}.</p>}
         {headingGroup.members.map(({ finding: member, method: memberMethod }) => <section key={member.id} className="heading-review-pair">
@@ -242,7 +253,7 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
     selectedId={finding?.id} onSelect={(item, moveFocus) => choose(item, moveFocus)} focus={focus} onPageChange={setViewerPage}
     lead={lead} special={summaryLeads && special === "overview" ? null : special} onSpecial={kind => { setSpecial(kind); if (narrow) requestFocus(value => value + 1); }} technical={technical} summaryLeads={summaryLeads}
     detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
-      <Button className="review-list-back" onClick={() => { const current = document.querySelector('.page-pins-entry[aria-current="true"]'); current?.scrollIntoView({ block: "center", behavior: "instant" }); current?.focus({ preventScroll: true }); }}>Back to the list</Button>
+      <Button className="review-list-back" onClick={backToList}>Back to the list</Button>
       {special === "overview" && !summaryLeads ? lead
         : special === "technical" ? methodCard
         : special === "properties" ? <PropertiesPanel report={report} entries={pinEntries} onSelect={item => choose(item)} />
@@ -360,7 +371,7 @@ function FixerSections({ finding, report, method, change, detail, targets = [], 
       {targets.length > 0 && <PageLocations targets={targets} onInspect={onInspect} />}
     </section>
     {(details.steps.length > 0 || (detail && detail !== change)) && <section className="fixer-section">
-      <h3>Where to change it</h3>
+      <h3>{fixBucket(finding) === "check" ? "If a change is needed" : "Where to change it"}</h3>
       {detail && detail !== change && <p>{detail}</p>}
       {details.steps.length > 0 && <dl className="fixer-steps">{details.steps.map(([tool, step]) => <React.Fragment key={tool}><dt>{tool}</dt><dd>{step}</dd></React.Fragment>)}</dl>}
     </section>}

@@ -57,7 +57,7 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
   </button>;
   useEffect(() => {
     if (!sheetOpen) return undefined;
-    const close = event => { if (event.key === "Escape") setSheetOpen(false); };
+    const close = event => { if (event.key === "Escape" && !event.target.closest?.("dialog")) setSheetOpen(false); };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
   }, [sheetOpen]);
@@ -221,7 +221,7 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
         </details>}
         {tips.map(item => <p key={item.id} className="fix-tip"><strong>Tip:</strong> the reading order looks right to this tool, but only a person can confirm it. Listen to a page with a screen reader, or <button type="button" className="fix-tip-link" onClick={() => onSelect(item, mobile())}>see the reading order</button>.</p>)}
         {specialEntry("technical", "Technical details", "How this PDF was checked")}
-        <p className="fix-list-note">This tool doesn’t change your PDF. Fix the source document, export again and check the new PDF.</p>
+        <p className="fix-list-note">This tool doesn’t change your PDF. If changes are needed, edit the source document, export again and check the new PDF.</p>
       </nav>
       {detail}
     </aside>

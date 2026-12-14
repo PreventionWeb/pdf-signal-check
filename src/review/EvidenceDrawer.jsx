@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Button } from '../ui/react.jsx';
 
 /** Side drawer for technical evidence: a native modal dialog that restores focus to its trigger. */
-export function EvidenceDrawer({ title, onClose, children }) {
+export function EvidenceDrawer({ label, title, onClose, children }) {
   const dialog = useRef(null), heading = useRef(null);
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -24,10 +24,10 @@ export function EvidenceDrawer({ title, onClose, children }) {
       onClick={event => { if (event.target === dialog.current) onClose(); }}>
       <div className="evidence-drawer-header">
         <div>
-          <p className="evidence-drawer-eyebrow">How to fix this</p>
+          <p className="evidence-drawer-eyebrow">{label}</p>
           <h2 id="evidence-drawer-title" ref={heading} tabIndex={-1}>{title}</h2>
         </div>
-        <Button aria-label="Close how to fix this" onClick={onClose}>Close</Button>
+        <Button aria-label="Close details" onClick={onClose}>Close</Button>
       </div>
       <div className="evidence-drawer-body">{children}</div>
     </dialog>, document.body,
