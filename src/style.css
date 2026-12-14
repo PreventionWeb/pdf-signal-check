@@ -1106,3 +1106,10 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .claim-review { overflow-wrap: anywhere; }
 .claim-review .heading-review-pair p { white-space: pre-wrap; }
 .claim-review .heading-review-excerpt { font-size: 1.0625rem; line-height: 1.55; color: inherit; }
+
+.analysis-limit { max-width: 46rem; margin: 32px auto; overflow-wrap: anywhere; }
+.analysis-limit .flow-actions { margin-block: 24px; }
+.analysis-limit .upload-button:has(+ input:focus-visible) { outline: 3px solid rgb(var(--mg-color-interactive)); outline-offset: 4px; }
+
+.batch-filenames { max-height: 9rem; overflow: auto; overflow-wrap: anywhere; }
+.setup-dialog > .model-note { overflow-wrap: anywhere; }

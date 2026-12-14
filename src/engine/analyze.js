@@ -1,3 +1,4 @@
+import { AnalysisLimitError, LIMITS } from './limits.js';
 import { APP_VERSION } from '../build-info.js';
 import { inspectFigureAlternatives } from './figures.js';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -16,7 +17,7 @@ import { summarizeAnnotations, inspectLinks, inspectCrossReferences, inspectOutl
 
 export { pdfjs };
 export const PROFILE = 'text-actionability-0.3';
-export const LIMITS = { maxBytes: 50 * 1024 * 1024, maxPages: 500, maxOperators: 1_000_000, maxTextItems: 250_000 };
+export { LIMITS };
 const check = (id, label, status, summary, evidence = []) => ({ id, label, required: true, status, summary, evidence });
 
 export function finalize(report) {
@@ -52,7 +53,12 @@ export async function analyzePdf(input, options = {}) {
     const raw = await PDFDocument.load(bytes, { updateMetadata: false });
     if (raw.isEncrypted) throw new Error('Encrypted PDFs are outside the supported profile.');
     report.file.pages = raw.getPageCount();
-    if (report.file.pages > limits.maxPages) throw new Error(`The ${limits.maxPages}-page analysis limit was exceeded.`);
+    const checkPageCount = pages => {
+      if (pages > limits.maxPages) {
+        throw new AnalysisLimitError(`This PDF has ${pages.toLocaleString('en-US')} pages. The limit is ${limits.maxPages.toLocaleString('en-US')} pages per file. Export separate chapters and check each PDF.`, 'pages', limits.maxPages);
+      }
+    };
+    checkPageCount(report.file.pages);
     stage = 'analysis';
     const structure = inspectStructure(raw);
     report.attachments = inspectAttachments(raw);
@@ -64,6 +70,9 @@ export async function analyzePdf(input, options = {}) {
     task = pdfjs.getDocument({ data: bytes.slice(), stopAtErrors: true, isEvalSupported: false,
       useSystemFonts: false, ...options.pdfjsOptions });
     const doc = await task.promise;
+    // A malformed page tree can give the parsers different counts.
+    report.file.pages = doc.numPages;
+    checkPageCount(doc.numPages);
     const { info, metadata } = await doc.getMetadata();
     report.metadata = readMetadata(info, metadata?.getRaw());
     report.metadata.language = raw.catalog.get(PDFName.of('Lang'))?.decodeText?.() || report.metadata.language;
@@ -83,7 +92,10 @@ export async function analyzePdf(input, options = {}) {
       const text = await page.getTextContent({ includeMarkedContent: true, disableNormalization: true });
       const operators = await page.getOperatorList({ annotationMode: pdfjs.AnnotationMode.DISABLE });
       operatorCount += operators.fnArray.length; textCount += text.items.length;
-      if (operatorCount > limits.maxOperators || textCount > limits.maxTextItems) throw new Error('Document content exceeded the analysis limits.');
+      if (operatorCount > limits.maxOperators || textCount > limits.maxTextItems) {
+        page.cleanup();
+        throw new AnalysisLimitError('Document content exceeded the analysis limits.');
+      }
       const tree = await page.getStructTree();
       if (pageAnnotations) try { pageAnnotations.push(summarizeAnnotations(await page.getAnnotations(), i)); } catch { pageAnnotations = null; }
       report.pages.push({...inspectPage(text, operators, tree, i, structure, pdfjs.OPS, page.view),rotation:page.rotate});
@@ -135,7 +147,10 @@ export async function analyzePdf(input, options = {}) {
     report.analysisComplete = true;
     report.checks.push(check('completion', 'Analysis completion', 'pass', 'Every page and required check completed within the configured limits.'));
   } catch (error) {
-    const incomplete = stage === 'analysis' || /limit|encrypt|password/i.test(error.message);
+    const incomplete = stage === 'analysis' || error instanceof AnalysisLimitError || /limit|encrypt|password/i.test(error.message);
+    if (error instanceof AnalysisLimitError) {
+      report.limitReached = { kind: error.kind, maximum: error.maximum, inspected: report.pages.length, reason: error.message };
+    }
     report.checks.push(check(incomplete ? 'completion' : 'load', incomplete ? 'Analysis completion' : 'Document parsing', incomplete ? 'indeterminate' : 'fail', error.message));
   } finally {
     try { await task?.destroy(); } catch { /* already failed */ }
