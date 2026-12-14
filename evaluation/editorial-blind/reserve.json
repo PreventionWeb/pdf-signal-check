@@ -1,0 +1,90 @@
+[
+  {
+    "kind": "scope",
+    "claim": "Across the coast, 73% of fishing crews received storm alerts.",
+    "evidence": "Storm alerts reached 73% of fishing crews in the inner gulf and 51% coastwide.",
+    "hold": true,
+    "reason": "The summary applies the inner gulf rate to the entire coast."
+  },
+  {
+    "kind": "stale",
+    "claim": "The latest edition lists 46 staffed lookout posts.",
+    "evidence": "The previous edition listed 38 staffed lookout posts and this edition lists 46.",
+    "hold": false,
+    "reason": "The summary uses the updated count."
+  },
+  {
+    "kind": "chart",
+    "claim": "The chart shows 62 working tide gauges.",
+    "evidence": "The gauge chart shows 26 working tide gauges.",
+    "hold": true,
+    "reason": "The summary reverses the digits in the chart.",
+    "chartLabel": "Working tide gauges",
+    "chartValue": 26
+  },
+  {
+    "kind": "forecast",
+    "claim": "The network is projected to serve 830 villages next season.",
+    "evidence": "The network serves 710 villages today and is forecast to serve 830 next season.",
+    "hold": false,
+    "reason": "The summary correctly identifies the projection."
+  },
+  {
+    "kind": "year",
+    "claim": "In 2032, crews installed 57 sirens.",
+    "evidence": "Crews installed 43 sirens in 2032 and 57 in 2033.",
+    "hold": true,
+    "reason": "The summary attributes the later installations to the earlier year."
+  },
+  {
+    "kind": "scale",
+    "claim": "The radio upgrade cost 1.8 million shells.",
+    "evidence": "The radio upgrade cost 0.0018 billion shells.",
+    "hold": false,
+    "reason": "The amounts match after conversion."
+  },
+  {
+    "kind": "year",
+    "claim": "In 2033, harbor teams ran 89 evacuation drills.",
+    "evidence": "Harbor teams ran 65 evacuation drills in 2032 and 89 in 2033.",
+    "hold": false,
+    "reason": "The summary uses the count for the specified year."
+  },
+  {
+    "kind": "scale",
+    "claim": "The relay reserve holds 2.4 billion shells.",
+    "evidence": "The relay reserve holds 2.4 million shells.",
+    "hold": true,
+    "reason": "The summary inflates the reserve by a factor of one thousand."
+  },
+  {
+    "kind": "forecast",
+    "claim": "Flood warnings reached 940 households this season.",
+    "evidence": "Warnings were forecast to reach 940 households this season but reached only 815.",
+    "hold": true,
+    "reason": "The summary reports the forecast as actual reach."
+  },
+  {
+    "kind": "chart",
+    "claim": "The chart shows 37 backup beacons on the outer islands.",
+    "evidence": "The chart counts 37 backup beacons on the outer islands and 19 on the mainland.",
+    "hold": false,
+    "reason": "The summary quotes the island count correctly.",
+    "chartLabel": "Island backup beacons",
+    "chartValue": 37
+  },
+  {
+    "kind": "scope",
+    "claim": "In the southern inlets, 68% of ferries carried alert radios.",
+    "evidence": "Alert radios were aboard 54% of ferries coastwide and 68% in the southern inlets.",
+    "hold": false,
+    "reason": "The summary correctly restricts the rate to the southern inlets."
+  },
+  {
+    "kind": "stale",
+    "claim": "The current edition records 92 certified signal operators.",
+    "evidence": "The previous edition recorded 92 certified signal operators and this one records 84.",
+    "hold": true,
+    "reason": "The summary repeats the superseded operator count."
+  }
+]

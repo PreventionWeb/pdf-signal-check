@@ -1,0 +1,90 @@
+[
+  {
+    "kind": "scope",
+    "claim": "The district has 47 staffed evacuation shelters in total.",
+    "evidence": "The ridge wards alone have 47 staffed shelters out of 83 across the district.",
+    "hold": true,
+    "reason": "The summary uses the ridge count as the district total."
+  },
+  {
+    "kind": "forecast",
+    "claim": "The district expects 860 pupils to join the autumn flood drill.",
+    "evidence": "Schools forecast 860 participants for autumn after 724 attended in spring.",
+    "hold": false,
+    "reason": "The autumn estimate and the spring attendance count refer to separate drills."
+  },
+  {
+    "kind": "chart",
+    "claim": "Crews installed 63 new coastal sirens.",
+    "evidence": "The installation chart records 36 new coastal sirens.",
+    "hold": true,
+    "reason": "The summary reverses the digits of the installation count.",
+    "chartLabel": "New coastal sirens",
+    "chartValue": 36
+  },
+  {
+    "kind": "year",
+    "claim": "In 2032, volunteers marked 128 routes to high ground.",
+    "evidence": "Volunteers marked 97 uphill escape routes in 2031 and 128 in 2032.",
+    "hold": false,
+    "reason": "The summary correctly reports the later annual count."
+  },
+  {
+    "kind": "stale",
+    "claim": "The current edition lists 214 trained radio operators.",
+    "evidence": "The current edition revises the previous tally of 214 radio operators to 187.",
+    "hold": true,
+    "reason": "The summary repeats the superseded roster count."
+  },
+  {
+    "kind": "scale",
+    "claim": "The district set aside 32 million credits for emergency footbridges.",
+    "evidence": "Of the 2 billion credits for transport, 32 million fund emergency footbridges.",
+    "hold": false,
+    "reason": "The bridge allocation is one part of the larger transport budget."
+  },
+  {
+    "kind": "scale",
+    "claim": "The district spent 14 billion credits on flood gauges.",
+    "evidence": "The audited cost of flood gauges was 14 million credits.",
+    "hold": true,
+    "reason": "The summary overstates gauge spending by a factor of one thousand."
+  },
+  {
+    "kind": "stale",
+    "claim": "The current edition identifies 78 accessible assembly points.",
+    "evidence": "The new edition raises the accessible assembly point count from 54 to 78.",
+    "hold": false,
+    "reason": "The summary uses the revised count."
+  },
+  {
+    "kind": "year",
+    "claim": "In 2032, the district certified 143 rescue swimmers.",
+    "evidence": "The district certified 143 rescue swimmers in 2031 and 106 in 2032.",
+    "hold": true,
+    "reason": "The summary attributes the earlier cohort to the later year."
+  },
+  {
+    "kind": "chart",
+    "claim": "Teams delivered 415 emergency radios, up from 372 last season.",
+    "evidence": "The chart shows 415 radio deliveries this season and 372 last season.",
+    "hold": false,
+    "reason": "Both delivery counts match their seasons.",
+    "chartLabel": "Radios this season",
+    "chartValue": 415
+  },
+  {
+    "kind": "scope",
+    "claim": "The inlet wards maintain 29 of the district's 92 rescue boats.",
+    "evidence": "The district maintains 92 rescue boats, including 29 in the inlet wards.",
+    "hold": false,
+    "reason": "The summary distinguishes the local fleet from the district total."
+  },
+  {
+    "kind": "forecast",
+    "claim": "The warning network reached 970 households during the winter test.",
+    "evidence": "Planners predicted a reach of 970 households, but the winter test reached 813.",
+    "hold": true,
+    "reason": "The summary presents projected coverage as measured reach."
+  }
+]
