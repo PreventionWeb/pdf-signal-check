@@ -2,7 +2,7 @@ import { headingEvidenceBlocks, evidenceBoundsByKey } from './heading-evidence.j
 import { inspectHeadings } from './headings.js';
 import { normalizeTitle, publicationCandidates } from './titles.js';
 import { inspectContents } from './contents.js';
-import { factCandidates, identicalWordingSelection } from './facts.js';
+import { factCandidates, FACT_LIMITS, standardFactSelection } from './facts.js';
 
 /**
  * Consistency advisories: places where a PDF disagrees with itself.
@@ -294,7 +294,7 @@ function decorativeContent(report, limits) {
 }
 
 /** Candidate sentences stating a quantity, shared by the rules here and the optional AI comparison. */
-export function factSentences(report) {
+export function factSentences(report, { standard = false } = {}) {
   return factCandidates((report.pages || []).map(page => {
     const blocks = headingEvidenceBlocks(page), contextByKey = new Map(), bounds = evidenceBoundsByKey(page);
     let headings = [];
@@ -325,17 +325,29 @@ export function factSentences(report) {
       const contexts = [...new Set(sentence.blockIds.map(id => contextByKey.get(physical.get(id)?.key)).filter(Boolean))];
       // Never attach one column's heading to a sentence spanning conflicting owners.
       if (contexts.length > 1) return null;
+      // Some extractors join the heading to the first sentence without a stop.
+      // Only remove a whole tagged prefix already retained in the source context.
+      if (standard && contexts[0]) {
+        const firstBody = sentence.blockIds.findIndex(id => !headingKeys.has(physical.get(id)?.key));
+        if (firstBody > 0) {
+          const prefix = sentence.blockIds.slice(0, firstBody).map(id => physical.get(id).text.trim()).join(' ').replace(/\s+/g, ' ');
+          if (contexts[0].split(' / ').join(' ') === prefix && sentence.text.startsWith(prefix + ' ')) {
+            sentence = { text: sentence.text.slice(prefix.length + 1), blockIds: sentence.blockIds.slice(firstBody) };
+          }
+        }
+      }
       const previous = recovered[index - 1];
       const sameBlock = previous?.blockIds.some(id => sentence.blockIds.includes(id));
       const context = [contexts[0], sameBlock && previous.text.length <= 320 ? previous.text : null].filter(Boolean).join(' · ').slice(0, 480);
       return { ...sentence, ...(context ? { context } : {}) };
     }).filter(Boolean) };
-  }));
+  }), standard ? { ...FACT_LIMITS, minCharacters: 20 } : FACT_LIMITS);
 }
-/** Sentences worded identically apart from a number: found without AI. */
+/** Keep compact statements in the rules without changing the model's input budget. */
 function sameFactRules(report) {
-  const { pairs, coverage } = identicalWordingSelection(factSentences(report));
-  return { coverage, items: pairs.map(pair => ({ id: `fact:${pair.a.page}:${pair.b.page}:${pair.values[0].a}:${pair.values[0].b}`,
+  const facts = factSentences(report, { standard: true });
+  const { pairs, coverage } = standardFactSelection(facts, report.metadata?.infoTitle);
+  return { coverage, items: pairs.map((pair, index) => ({ id: `fact:${pair.a.page}:${pair.b.page}:${pair.values[0].a}:${pair.values[0].b}:${index}`,
     kind: 'same-fact', severity: 'concern', ...pair })) };
 }
 
