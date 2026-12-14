@@ -46,3 +46,15 @@ it('preserves high scores but reserves the positive overall verdict for reports 
   }
   expect(scores.band).toBe('good');
 });
+
+it('accounts for every excluded core check without counting bonus items twice', async () => {
+  const { ScoreGauges } = await import('../src/review/ScoreGauges.jsx');
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const scores = pdfScores(await load('well-prepared'));
+  const html = renderToStaticMarkup(createElement(ScoreGauges, { scores }));
+  const detail = html.match(/<summary>Why [^<]+<\/summary>(.*?)<\/details>/)?.[1];
+  expect(detail?.match(/<li>/g)?.length).toBe(scores.total - scores.decided);
+  for (const audit of scores.categories.flatMap(c => c.audits).filter(a => a.score == null))
+    expect(detail).toContain(audit.label);
+});

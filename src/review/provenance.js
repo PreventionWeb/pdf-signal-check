@@ -86,12 +86,26 @@ export function checkedWith(report) {
   return [checkedWithModels(report), note, noJudgment].filter(Boolean).join(' ');
 }
 function checkedWithModels(report) {
-  const semantic = report.semantic;
-  if (!semantic) return report.imageScreening?.inferencePerformed ? 'Checked with standard checks and an on-device image model.' : 'Checked with standard checks.';
-  const model = semantic.model?.label ? ` (${semantic.model.label.split(/[·,]/)[0].trim()})` : '';
-  if (semantic.status === 'error' || semantic.status === 'skipped') return 'Checked with standard checks. The AI checks did not run.';
-  if (semantic.inferencePerformed !== true) return `Checked with standard checks. AI${model} was selected but had nothing to compare in this PDF.`;
-  return `Checked with standard checks and on-device AI${model}${report.imageScreening?.inferencePerformed ? ' and an image model' : ''}.`;
+  const { semantic, imageScreening } = report;
+  const image = imageScreening?.inferencePerformed === true;
+  const text = semantic?.inferencePerformed === true;
+  if (!semantic && !image) return 'Standard checks only. No AI ran.';
+  const parts = [];
+  if (text && !completedModel(semantic)) {
+    parts.push('Text AI ran without a complete record of the result.');
+  } else if (text) {
+    const model = semantic.model.label?.split(/[·,]/)[0].trim();
+    parts.push(`On-device text AI${model ? ' (' + model + ')' : ''} compared selected excerpts.`);
+  } else if (semantic?.status === 'error') {
+    parts.push('The AI text check failed.');
+  } else if (semantic?.status === 'skipped') {
+    parts.push('The AI text check was skipped.');
+  } else if (semantic) {
+    parts.push('No AI text comparisons were recorded.');
+  }
+  if (image) parts.push('On-device image AI ran on selected graphics.');
+  return 'Standard checks. ' + parts.join(' ');
+
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
