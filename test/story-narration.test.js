@@ -14,10 +14,14 @@ it('keeps the narration audio in step with the story script (regenerate: scripts
     expect((await stat(new URL(`../public/story/audio/${clip.file}`, import.meta.url))).size).toBeGreaterThan(0);
   }
   // Individual clips are assembly inputs. The browser downloads only the mixed soundtrack;
-  // story-playback.test.js guards its existing 1 MB download budget.
+  // story-playback.test.js guards its download size budgets.
   if (narration.music) expect((await stat(new URL(`../public/story/audio/${narration.music.file}`, import.meta.url))).size).toBeGreaterThan(0);
   // The bed sits under the voice: ducking must lower it, never raise it.
-  if (narration.music) expect(narration.music.duck).toBeLessThan(narration.music.level);
+  if (narration.music?.duck != null) expect(narration.music.duck).toBeLessThan(narration.music.level);
+  if (narration.music?.ducking) {
+    expect(narration.music.ducking.ratio).toBeGreaterThan(1);
+    expect(narration.music.ducking.threshold).toBeGreaterThan(0);
+  }
 });
 
 it('keeps captions free of unmatched key-word markup', async () => {

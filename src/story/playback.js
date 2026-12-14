@@ -1,7 +1,7 @@
 // One media element owns time, rate, buffering and audio. Visuals only sample its position.
-export function createPlayback(media, { url, duration, initialTime = 0, requestFrame = requestAnimationFrame, cancelFrame = cancelAnimationFrame }) {
+export function createPlayback(media, { url, duration, initialTime = 0, setOutputLevel, requestFrame = requestAnimationFrame, cancelFrame = cancelAnimationFrame }) {
   let snapshot = { time: initialTime, playing: false, buffering: false, muted: false, volume: 1, rate: 1, error: '' };
-  let pendingTime = initialTime, disposed = false, epoch = 0, frame, lastSample = -Infinity;
+  let pendingTime = initialTime, disposed = false, epoch = 0, frame = null, lastSample = -Infinity;
   const listeners = new Set();
   const publish = patch => {
     if (disposed) return;
@@ -12,6 +12,11 @@ export function createPlayback(media, { url, duration, initialTime = 0, requestF
   };
   const position = () => pendingTime ?? Math.min(duration, media.currentTime || 0);
   const sample = () => publish({ time: position() });
+  const updateVolume = (volume, muted) => {
+    if (setOutputLevel) setOutputLevel(muted ? 0 : volume);
+    else { media.volume = volume; media.muted = muted; }
+    publish({ volume, muted });
+  };
   const load = () => {
     if (!media.getAttribute('src') || media.error) {
       if (media.error) pendingTime = snapshot.time;
@@ -23,51 +28,69 @@ export function createPlayback(media, { url, duration, initialTime = 0, requestF
     media.currentTime = pendingTime;
     pendingTime = null;
   };
+  const tick = now => {
+    frame = null;
+    if (disposed || !snapshot.playing) return;
+    if (now - lastSample >= 80) { sample(); lastSample = now; }
+    if (!disposed && snapshot.playing && !frame) frame = requestFrame(tick);
+  };
+  const startLoop = () => {
+    if (disposed || frame) return;
+    lastSample = -Infinity;
+    frame = requestFrame(tick);
+  };
+  const stopLoop = () => {
+    if (!frame) return;
+    cancelFrame(frame);
+    frame = null;
+    lastSample = -Infinity;
+  };
   const events = {
-    loadedmetadata: () => { applySeek(); sample(); },
+    loadedmetadata: () => {
+      if (media.playbackRate !== snapshot.rate) media.playbackRate = snapshot.rate;
+      applySeek();
+      sample();
+    },
     timeupdate: sample,
     seeking: () => publish({ buffering: snapshot.playing }),
     seeked: () => { sample(); publish({ buffering: false }); },
-    play: () => publish({ playing: true }),
-    playing: () => publish({ playing: true, buffering: false, error: '' }),
+    play: () => { publish({ playing: true }); startLoop(); },
+    playing: () => { publish({ playing: true, buffering: false, error: '' }); startLoop(); },
     waiting: () => publish({ buffering: snapshot.playing }),
-    pause: () => { sample(); publish({ playing: false, buffering: false }); },
-    ended: () => publish({ time: duration, playing: false, buffering: false }),
-    error: () => { media.pause(); publish({ playing: false, buffering: false, error: 'Playback could not load. Try Play again.' }); },
+    pause: () => { stopLoop(); sample(); publish({ playing: false, buffering: false }); },
+    ended: () => { stopLoop(); publish({ time: duration, playing: false, buffering: false }); },
+    error: () => { stopLoop(); media.pause(); publish({ playing: false, buffering: false, error: 'Playback could not load. Try Play again.' }); },
     ratechange: () => publish({ rate: media.playbackRate }),
-    volumechange: () => publish({ muted: media.muted, volume: media.volume }),
+    volumechange: () => { if (!setOutputLevel) publish({ muted: media.muted, volume: media.volume }); },
   };
   for (const [name, handler] of Object.entries(events)) media.addEventListener(name, handler);
-  const tick = now => {
-    if (disposed) return;
-    if (now - lastSample >= 80) { sample(); lastSample = now; }
-    frame = requestFrame(tick);
-  };
-  frame = requestFrame(tick);
   return {
     getSnapshot: () => snapshot,
     subscribe: listener => { listeners.add(listener); return () => listeners.delete(listener); },
     async play() {
       const attempt = ++epoch;
       if (snapshot.time >= duration - 0.05) this.seek(0);
-      load(); applySeek(); publish({ playing: true, buffering: true, error: '' });
+      load(); applySeek(); publish({ playing: true, buffering: true, error: '' }); startLoop();
       try {
         await media.play();
         if (disposed || (attempt !== epoch && !snapshot.playing)) media.pause();
       } catch {
-        if (!disposed && attempt === epoch) publish({ playing: false, buffering: false, error: 'Playback could not start. Try Play again.' });
+        if (!disposed && attempt === epoch) { stopLoop(); publish({ playing: false, buffering: false, error: 'Playback could not start. Try Play again.' }); }
       }
     },
-    pause() { ++epoch; media.pause(); publish({ playing: false, buffering: false }); sample(); },
+    pause() { ++epoch; stopLoop(); media.pause(); publish({ playing: false, buffering: false }); sample(); },
     seek(time) {
       pendingTime = Math.max(0, Math.min(duration, time));
       publish({ time: pendingTime }); load(); applySeek();
     },
-    mute() { media.muted = !media.muted; publish({ muted: media.muted }); },
-    setVolume(volume) { media.volume = Math.max(0, Math.min(1, volume)); media.muted = media.volume === 0; publish({ volume: media.volume, muted: media.muted }); },
-    setRate(rate) { media.playbackRate = rate; publish({ rate }); },
+    mute() { updateVolume(snapshot.volume, !snapshot.muted); },
+    setVolume(volume) {
+      const level = Math.max(0, Math.min(1, volume));
+      updateVolume(level, level === 0);
+    },
+    setRate(rate) { media.defaultPlaybackRate = rate; media.playbackRate = rate; publish({ rate }); },
     dispose() {
-      ++epoch; disposed = true; cancelFrame(frame);
+      ++epoch; disposed = true; stopLoop();
       for (const [name, handler] of Object.entries(events)) media.removeEventListener(name, handler);
       media.pause(); listeners.clear();
     },

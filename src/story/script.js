@@ -31,6 +31,7 @@ export function storyScript(data) {
         "id": "says-it",
         "chapter": { "number": 1, "title": "Who needs your report?" },
         "label": "Your report says it",
+        "narrationLeadInMs": 1100,
         "caption": "Your report says it. But can [everyone|purple] understand it?",
         "narration": "Your report says it. But can everyone understand it?"
     },
@@ -38,13 +39,13 @@ export function storyScript(data) {
         "id": "readers",
         "label": "Seeing, listening, processing",
         "caption": "People [see|teal], people [listen|purple], and machines analyse and process. A screen reader speaks the page aloud.",
-        "narration": "Reports have at least three types of reader: people who see the page, people who listen as a screen reader speaks it aloud, and machines that analyse and process it."
+        "narration": "Your report reaches people who see the page, people who listen as a screen reader speaks it aloud, and machines that analyse and process it."
     },
     {
         "id": "machines",
         "label": "Machines, and reach",
         "caption": "[Web search, data tools and AI chatbots|purple] can widen your report's reach. Hidden formatting mistakes can spread errors too.",
-        "narration": "Machines power web search, helping people find reports. Data tools compare findings for researchers. AI chatbots answer questions using large language models trained on huge amounts of text. These tools can bring your report's findings to much larger audiences. But a small mistake in the PDF's hidden formatting can spread errors just as widely."
+        "narration": "Web search helps people find reports. Data tools compare findings for researchers, and AI chatbots answer questions. These tools can bring your findings to wider audiences. But a small mistake in hidden formatting can spread errors just as widely."
     },
     {
         "id": "chapter-demonstrations",
@@ -62,40 +63,40 @@ export function storyScript(data) {
         "id": "picture",
         "label": "One clear finding",
         "caption": "A [bar chart|purple] shows water clarity at three stations. South has the tallest bar and the clearest water.",
-        "narration": "In this fictional report, a picture of a bar chart shows water clarity at three stations. For someone looking at the page, the meaning is clear: South has the tallest bar, and the clearest water."
+        "narration": "In this fictional report, a picture of a bar chart shows water clarity at three stations. On the page, the meaning is clear: South has the tallest bar and the clearest water."
     },
     {
         "id": "layers",
         "label": "Meaning behind the page",
         "caption": "The picture alone may not [reach everyone|purple]. Text and invisible labels called tags help people and machines follow the report.",
-        "narration": "But the picture alone may not reach everyone. This PDF also carries text that machines can extract, and invisible labels called tags that help machines and screen readers follow its structure."
+        "narration": "But the picture alone may not reach everyone. This PDF also holds text that machines extract, and invisible labels called tags that guide the reading order."
     },
     {
         "id": "no-description",
         "label": "The finding is missing",
         "caption": "With [no written description|red], a screen reader may only say “image”. People and machines can miss the finding.",
-        "narration": "Here, the chart image has no written description. A screen reader may only say “image”. A person or machine relying on that description can miss the finding."
+        "narration": "Here, the chart image has no written description. A screen reader may only say “image”, so people and machines can miss the finding."
     },
     {
         "id": "order",
         "label": "Having tags is not enough",
         "caption": `The method steps come out as [${order.join(", ")}|coral]: store before collect. Like icing a cake before baking it.`,
-        "narration": `Tags help people using screen readers, as well as machines. But here, the tags put the method steps out of order: ${order.join(", ")}. Store comes before collect. It's like icing a cake before baking it.`,
-        "speak": `Tags help people using screen readers, as well as machines. But here, the tags put the method steps out of order: ${order.map(say).join(", ")}. Store comes before collect. It's like icing a cake before baking it.`,
+        "narration": `Having tags isn't enough. Here, they put the method steps out of order: ${order.join(', ')}. Store comes before collect. It's like icing a cake before baking it.`,
+        "speak": `Having tags isn't enough. Here, they put the method steps out of order: ${order.map(say).join(', ')}. Store comes before collect. It's like icing a cake before baking it.`,
     },
     {
         "id": "lonely-number",
         "label": "A number without its meaning",
         "caption": `[${orphan}|coral] highlights a rise in water clarity. In copied-out text, it loses the label that explains it.`,
-        "narration": `On the page, ${orphan} draws attention to a rise in water clarity. But in copied-out text, the number loses its label. A person or machine may no longer know what it refers to.`,
-        "speak": `On the page, ${spokenMeasure(orphan)} draws attention to a rise in water clarity. But in copied-out text, the number loses its label. A person or machine may no longer know what it refers to.`,
+        "narration": `On the page, ${orphan} highlights a rise in water clarity. In copied-out text, the number loses its label, so people and machines may not know what it means.`,
+        "speak": `On the page, ${spokenMeasure(orphan)} highlights a rise in water clarity. In copied-out text, the number loses its label, so people and machines may not know what it means.`,
     },
     {
         "id": "wrong-title",
         "label": "Last year's title",
         "caption": `The cover says [${coverYear}|teal]. The saved title says [${savedYear}|red]. Which year does the report describe?`,
-        "narration": `This report presents ${coverYear} data. But the title saved inside still says ${savedYear}, a detail easily carried over from last year's file. Is it the ${savedYear} report or the ${coverYear} report? The cover and saved title give software conflicting clues.`,
-        "speak": `This report presents ${spokenYear(Number(coverYear))} data. But the title saved inside still says ${spokenYear(Number(savedYear))}, a detail easily carried over from last year's file. Is it the ${spokenYear(Number(savedYear))} report or the ${spokenYear(Number(coverYear))} report? The cover and saved title give software conflicting clues.`,
+        "narration": `The cover shows ${coverYear}, while the saved title still says ${savedYear}, a detail easily carried over from last year's file. Cover and saved title give software conflicting clues.`,
+        "speak": `The cover shows ${spokenYear(Number(coverYear))}, while the saved title still says ${spokenYear(Number(savedYear))}, a detail easily carried over from last year's file. Cover and saved title give software conflicting clues.`,
     },
     {
         "id": "chapter-impact",
@@ -106,20 +107,20 @@ export function storyScript(data) {
         },
         "isChapterCard": true,
         "minDuration": 3.5,
-        "caption": "Small mistakes can [ripple outwards|purple]. What reaches the people who need your findings?",
-        "narration": "These small mistakes can ripple outwards. So what reaches the people who need your findings?"
+        "caption": "Small mistakes can [ripple outwards|purple]. What reaches people seeking your findings?",
+        "narration": "Small mistakes can ripple outwards. What reaches people seeking your findings?"
     },
     {
         "id": "search-and-listening",
         "label": "What people receive",
         "caption": "Search may show the [wrong year|red]. People listening may miss the chart or hear steps out of order.",
-        "narration": "Search may present it as last year's report. Someone listening may miss the chart or hear the steps in the wrong order."
+        "narration": "Search may show it as last year's report. Someone listening may miss the chart or hear steps in the wrong order."
     },
     {
         "id": "chatbots-and-reach",
         "label": "What AI may pass on",
         "caption": "An AI chatbot may [invent an answer|red] from incomplete information. Your finding reaches fewer people, or arrives with a different meaning.",
-        "narration": "An AI chatbot may miss the data in a chart or misinterpret it: the wrong finding, for the wrong year. Piecing together incomplete information, it may invent an answer: a hallucination. The finding reaches fewer people, or arrives with a meaning you never intended."
+        "narration": "An AI chatbot may miss chart data or mix up the year. From incomplete information, it may invent an answer, called a hallucination. Your finding reaches fewer people, or arrives with a different meaning."
     },
     {
         "id": "garbage-in-garbage-out",
@@ -150,7 +151,7 @@ export function storyScript(data) {
         "id": "passport",
         "label": "A passport for wider reach",
         "caption": "Help findings [travel further|purple]: share data, add a clear summary, clickable links and bookmarks to sections.",
-        "narration": "Then help findings travel further: share the chart's data, add a clear summary, make links clickable, and add bookmarks to jump between sections. A passport for reuse."
+        "narration": "Then help findings travel further: share the chart's data, add a clear summary, make links clickable, and bookmark sections. A passport for reuse."
     },
     {
         "id": "check",
@@ -158,7 +159,6 @@ export function storyScript(data) {
         "caption": "[Check|teal] your own PDF. A free service from UNDRR and PreventionWeb. All processing stays [private, on your device|teal].",
         "narration": `PDF Signal Check finds problems like these: here, ${fix} to fix and ${check} to check. Check your own PDF. A free service from UNDRR and PreventionWeb. All processing stays private, on your device.`,
         "speak": `PDF Signal Check finds problems like these: here, ${say(fix)} to fix and ${say(check)} to check. Check your own PDF. A free service from U N D R R and Prevention Web. All processing stays private, on your device.`,
-        "minDuration": 20,
         "final": true
     }
 ];

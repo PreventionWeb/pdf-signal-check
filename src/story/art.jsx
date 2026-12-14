@@ -28,8 +28,8 @@ export function StoryDefs() {
         <feColorMatrix in="fibre" type="matrix" values="0 0 0 0 0.17  0 0 0 0 0.13  0 0 0 0 0.25  -0.45 0 0 0 0.27" result="speck" />
         <feComposite in="speck" in2="cut" operator="in" result="grain" />
         <feGaussianBlur in="cut" stdDeviation="5" result="blur" />
-        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.11  0 0 0 0 0.2  0 0 0 0.32 0" result="shade" />
-        <feOffset in="shade" dx="4" dy="8" result="shadow" />
+        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0 0.07  0 0 0 0.30 0" result="shade" />
+        <feOffset in="shade" dx="5" dy="8" result="shadow" />
         <feMerge><feMergeNode in="shadow" /><feMergeNode in="cut" /><feMergeNode in="grain" /></feMerge>
       </filter>
       {/* Coloured face of a torn tile: cut edge and grain, no shadow (the white rim below carries it). */}
@@ -46,8 +46,8 @@ export function StoryDefs() {
         <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="4" seed="23" result="warp" />
         <feDisplacementMap in="SourceGraphic" in2="warp" scale="11" xChannelSelector="R" yChannelSelector="G" result="cut" />
         <feGaussianBlur in="cut" stdDeviation="4" result="blur" />
-        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.11  0 0 0 0 0.2  0 0 0 0.35 0" result="shade" />
-        <feOffset in="shade" dx="3" dy="7" result="shadow" />
+        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0 0.07  0 0 0 0.32 0" result="shade" />
+        <feOffset in="shade" dx="4" dy="7" result="shadow" />
         <feMerge><feMergeNode in="shadow" /><feMergeNode in="cut" /></feMerge>
       </filter>
       {/* Scissor cut: a crisp, barely irregular edge and a tight shadow, for small SVG icons. */}
@@ -55,14 +55,14 @@ export function StoryDefs() {
         <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="warp" />
         <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="cut" />
         <feGaussianBlur in="cut" stdDeviation="2" result="blur" />
-        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.11  0 0 0 0 0.2  0 0 0 0.38 0" result="shade" />
+        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0 0.07  0 0 0 0.34 0" result="shade" />
         <feOffset in="shade" dx="3" dy="5" result="shadow" />
         <feMerge><feMergeNode in="shadow" /><feMergeNode in="cut" /></feMerge>
       </filter>
       {/* Lift: just the tight shadow, for the cut-paper images whose edges are already real. */}
       <filter id="sp-lift" x="-10%" y="-10%" width="125%" height="125%" colorInterpolationFilters="sRGB">
         <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur" />
-        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.11  0 0 0 0 0.2  0 0 0 0.34 0" result="shade" />
+        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0 0.07  0 0 0 0.30 0" result="shade" />
         <feOffset in="shade" dx="3" dy="6" result="shadow" />
         <feMerge><feMergeNode in="shadow" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
@@ -79,44 +79,8 @@ export function StoryDefs() {
         <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="2" result="n" />
         <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  -1.1 0 0 0 0.62" />
       </filter>
-      <filter id="sp-mottle" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.004 0.006" numOctaves="3" seed="8" result="n" />
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.44  0 0 0 0 0.28  -0.9 0 0 0 0.5" />
-      </filter>
-      <filter id="sp-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" /></filter>
-      <filter id="sp-crease" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5" /></filter>
-      <radialGradient id="sp-vignette" cx="50%" cy="45%" r="75%">
-        <stop offset="55%" stopColor="#7a5a2e" stopOpacity="0" /><stop offset="100%" stopColor="#7a5a2e" stopOpacity="0.32" />
-      </radialGradient>
     </defs>
   </svg>;
-}
-
-/** Each scene folds the same sheet differently, so the creases never read as a tiled texture. */
-const FOLDS = ['', 'scale(-1 1) translate(-1600 0)', 'scale(1 -1) translate(0 -900)', 'rotate(180 800 450)'];
-/** Cream paper ground with grain, mottling, a diagonal fold, two soft creases and a vignette. */
-export function Backdrop({ tint = C.cream, variant = 0 }) {
-  return <g aria-hidden="true">
-    <rect width="1600" height="900" fill={tint} />
-    <rect width="1600" height="900" filter="url(#sp-mottle)" />
-    <rect width="1600" height="900" filter="url(#sp-grain)" opacity="0.55" />
-    <g transform={FOLDS[variant % FOLDS.length]}>
-    {/* a diagonal fold: one side a touch darker, a light ridge beside a shadow line */}
-    <path d="M330 -20 L1560 920 L1620 920 L1620 -20 Z" fill="#7a5a2e" opacity="0.03" />
-    <g filter="url(#sp-crease)" opacity="0.65">
-      <path d="M318 -20 L1548 920" stroke="#fffaf0" strokeWidth="10" strokeOpacity="0.55" fill="none" />
-      <path d="M332 -20 L1562 920" stroke="#a88c62" strokeWidth="6" strokeOpacity="0.45" fill="none" />
-    </g>
-    {/* creases: a light ridge beside a soft shadow line */}
-    <g filter="url(#sp-crease)" opacity="0.65">
-      <path d="M-20 610 C420 560 900 640 1620 520" stroke="#fffaf0" strokeWidth="10" strokeOpacity="0.55" fill="none" />
-      <path d="M-20 622 C420 572 900 652 1620 532" stroke="#b49a72" strokeWidth="5" fill="none" opacity="0.6" />
-      <path d="M1040 -20 C1010 300 1080 600 1020 920" stroke="#fffaf0" strokeWidth="9" strokeOpacity="0.55" fill="none" />
-      <path d="M1052 -20 C1022 300 1092 600 1032 920" stroke="#b49a72" strokeWidth="4" fill="none" opacity="0.5" />
-    </g>
-    </g>
-    <rect width="1600" height="900" fill="url(#sp-vignette)" />
-  </g>;
 }
 
 /** Animated wrapper. Never give it a transform attribute: CSS animation owns its transform. */
@@ -170,6 +134,7 @@ const IMAGES = {
   reader: [363, 481], listener: [376, 492], assistant: [373, 344], tick: [296, 296], nosign: [325, 325], warning: [356, 323],
   'q-purple': [222, 360], 'q-teal': [221, 360], 'q-coral': [220, 360], 'q-mustard': [222, 360],
   folder: [900, 728], passport: [1000, 734], laptop: [688, 563], search: [520, 492],
+  'data-tool': [580, 445], cake: [400, 357], pencil: [500, 119],
 };
 export const imageHeight = (name, w) => Math.round(w * IMAGES[name][1] / IMAGES[name][0]);
 /** A cut-paper image, w wide, placed at its top-left (or centred on 0,0) with a crisp lift shadow. */
@@ -205,7 +170,7 @@ export function Cover({ year = '2025', w = 300, h = 400 }) {
 }
 
 /** Three-bar chart on a card. labels: ['2.8 m','North',...] from the snapshot. */
-export function Chart({ labels, w = 440, h = 330, animate = true, highlight = true }) {
+export function Chart({ labels, w = 440, h = 330, animate = true, highlight = true, barDelay = 200 }) {
   const values = labels.filter(text => /m$/.test(text)), names = labels.filter(text => !/m$/.test(text));
   const colours = [C.sky, C.teal, C.coral];
   return <g>
@@ -214,7 +179,7 @@ export function Chart({ labels, w = 440, h = 330, animate = true, highlight = tr
     {values.map((value, i) => {
       const bh = (parseFloat(value) - 1.6) * 110, x = 60 + i * ((w - 100) / values.length);
       return <g key={value}>
-        <A anim={animate ? 'grow' : undefined} origin="bottom" delay={200 + i * 220} dur={650}>
+        <A anim={animate ? 'grow' : undefined} origin="bottom" delay={barDelay + i * 220} dur={650}>
           <g filter="url(#sp-piece)"><rect x={x} y={h - 70 - bh} width="88" height={bh} fill={colours[i]} /></g>
         </A>
         <text x={x + 44} y={h - 82 - bh} textAnchor="middle" className="sp-label" fontSize="30" fill={C.ink}>{value}</text>
