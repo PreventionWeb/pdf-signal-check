@@ -1,4 +1,4 @@
-import { compareScales, differenceHint, figureContext } from './figure-context.js';
+import { compareScales, differenceHint, figureContext, swappedDigits } from './figure-context.js';
 import { claimToken, normalizeTerm } from './claim-evidence.js';
 
 // Describe what the editor can see in the quoted text only. A matching
@@ -50,6 +50,10 @@ export function excerptGuidance(query, text) {
   if (!best.shared.length) {
     const converted = compareScales(query, wanted, best);
     if (converted) return converted;
+    if (!years.length && !best.years.length) {
+      const swapped = swappedDigits(query, wanted, best);
+      if (swapped) return swapped;
+    }
     const other = figures(text);
     return {
       suggest: best.overlap >= 3 && best.found.length === 1 && wanted.length === 1 &&

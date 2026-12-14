@@ -151,3 +151,22 @@ export function figureContext(query, wanted, years, best) {
   }
   return null;
 }
+
+// Require the same following words as well as a single adjacent digit swap.
+// Otherwise counts for two different measures may look like a transcription error.
+export function swappedDigits(query, wanted, best) {
+  if (wanted.length !== 1 || best.found.length !== 1 || best.overlap < 2) return null;
+  const [a] = wanted, [b] = best.found;
+  if (a.points || b.points || a.percent !== b.percent || !/^\d{2,9}$/.test(a.value) ||
+      a.value.length !== b.value.length) return null;
+  const i = [...a.value].findIndex((digit, index) => b.value[index] !== digit);
+  if (i < 0 || i + 1 >= a.value.length ||
+      a.value[i] !== b.value[i+1] || a.value[i+1] !== b.value[i] ||
+      a.value.slice(i+2) !== b.value.slice(i+2)) return null;
+  const phrase = (text, f) => /^\s*%?\s+([a-z]+\s+[a-z]+\s+[a-z]+)\b/i
+    .exec(text.slice(f.index + f.raw.length))?.[1].toLowerCase();
+  const subject = phrase(query, a);
+  if (!subject || subject !== phrase(best.sentence, b)) return null;
+  return { title: 'Different figures', suggest: true,
+    detail: `Compare ${a.label} with ${b.label}. Two digits have switched places. Check the original source before changing either figure.` };
+}
