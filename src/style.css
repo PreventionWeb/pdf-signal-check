@@ -227,20 +227,12 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 #guided-flow .sequence-comparison {grid-template-columns:minmax(0,1fr);}
 }
 
-.evidence-crop {margin:20px 0;max-width:100%;padding:12px;background:rgb(var(--mg-color-neutral-25));border-radius:var(--mg-card-border-radius);}
-
-.evidence-crop img {max-width:100%;height:auto;display:block;outline:1px solid rgba(0,0,0,.1);}
-
-.evidence-crop figcaption {font-size:.85rem;color:var(--muted);margin-top:10px;}
-
 .batch-item h3,
 .batch-hash {overflow-wrap:anywhere;}
 
 .batch-item pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;}
 
 .problem-frame .sequence-comparison h4 { margin:8px 0; }
-
-.finding-crop-slot .evidence-crop { margin:12px 0; }
 
 .batch-status { color:var(--muted);font-size:.85rem;margin:0 0 12px; }
 
@@ -303,9 +295,7 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 
 .order-map-heading {font-size:1.05rem;margin:6px 0 8px;}
 
-.order-map-intro,
-.order-map-description,
-.order-map-limitation {font-size:.85rem;color:var(--muted);margin:6px 0 12px;text-wrap:pretty;}
+.order-map-description {font-size:.85rem;color:var(--muted);margin:6px 0 12px;text-wrap:pretty;}
 
 .order-map-lanes {display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0;}
 
@@ -372,8 +362,6 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .identity-unavailable {color:var(--muted);font-size:.9rem;}
 
 .identity-publication .comparison-evidence .location-button {font-size:1rem;line-height:1.5;}
-
-.identity-publication .evidence-crop {margin:8px 0 12px;}
 
 @media(max-width:680px) {
 .identity-values dd {font-size:1rem;}
@@ -468,8 +456,6 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .benchmark-details > summary { padding: 10px 48px 10px 12px; font-size: .875rem; }
 .benchmark-details .benchmark-fine-print { margin-top: 8px; }
 
-/* Published Tab uses anchors; native action tabs retain its theme and focus treatment. */
-.intake-tabs button.mg-tabs__link { font: inherit; cursor: pointer; }
 .review-limits { margin-block: 32px 16px; }
 
 .preview-dialog { border: 0; border-radius: var(--mg-card-border-radius); padding: 24px; width: min(680px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; background: rgb(var(--mg-color-neutral-0)); color: rgb(var(--mg-color-text)); box-shadow: 0 10px 30px #0003; }
@@ -509,9 +495,6 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .result-hero .mg-button.mg-button-primary { background: rgb(var(--mg-color-neutral-0)); color: rgb(var(--mg-color-neutral-900, 23 23 23)); }
 .result-hero .mg-button.mg-button-primary:hover { background: rgb(var(--mg-color-neutral-0) / .88); }
 .figure-context { margin-block: 16px 24px; }
-.figure-context .evidence-crop { margin-block: 12px; }
-.figure-context .evidence-crop img { max-height: 420px; object-fit: contain; }
-.figure-context h4 { margin-block: 16px 8px; }
 .figure-context blockquote { margin: 0 0 16px; padding-inline-start: 16px; border-inline-start: 3px solid rgb(var(--mg-color-neutral-200)); }
 .result-hero .result-hero-file { font-size: .875rem; overflow-wrap: anywhere; margin: 4px 0 8px; }
 .result-hero .review-export-menu { margin-top: 16px; }
@@ -896,7 +879,6 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .page-pins-page { scroll-margin-top: 72px; }
 .figure-group-list { display: grid; gap: 16px; }
 .figure-group-list .figure-context { padding-bottom: 12px; border-bottom: 1px solid rgb(var(--mg-color-neutral-200, 230 230 230)); }
-.figure-context h4 { font-size: 1rem; margin: 0 0 6px; }
 .figure-context blockquote { margin: 0 0 8px; padding-inline-start: 12px; border-inline-start: 3px solid rgb(var(--mg-color-neutral-300)); }
 /* Pins outside the page images: a tooltip fixed to the window cannot resize or scroll the panel it belongs to. */
 .page-pins-tooltip--fixed { position: fixed; z-index: 50; width: 300px; margin: 0; text-align: start; font-weight: 400; white-space: normal; }

@@ -17,11 +17,11 @@ Use this reference alongside [module ownership](ARCHITECTURE.md), [Mangrove inte
 | Remove the Reviewed checkbox (2026-10). | No session annotations on review items. Selection is the only per-item state. |
 | Lead the analysis with a status-matched notice; explain saved properties plainly. | State the actual affected value or its absence. Explain uncertainty without presenting it as a confirmed error. |
 | Hide other analysis while AI runs; show progress details as small text. | Present one stable waiting surface with actual progress and cancellation, retaining results behind it. |
-| Missing document information should produce a repair-first stop screen. | Use a presentation gate, not an invented engine outcome; provide repair guidance and updated-file intake without a distracting checklist. |
-| Inspect should open a modal without scrolling the results. | Keep review position mounted; manage focus, scroll locking and preview resource disposal explicitly. |
+| Missing saved details should leave the other findings available. | Show a missing title as a Fix item and explain unavailable metadata comparisons when relevant. |
+| Keep the selected finding available during inspection. | Show evidence in the page viewer and retain the selected detail when the user returns to the list. |
 | Reading order must be visible or clearly unavailable; default zoom is the smaller of 100% and fit width. | Select the relevant overlay initially. State missing recovered sequence before the page image, not only below it. |
 | Omit zero page locations and irrelevant preview prose. | Absent optional evidence is omitted. Evidence absence essential to understanding the finding gets a short, explicit explanation. |
-| Technical detail must stay available but must not be put in front of a semi-technical user (2026-10; supersedes the earlier “keep method, why and locations out of details elements” preference). | Three tiers: card → plain detail (summary, evidence picture, one “What to change” line, Show on page) → Technical evidence drawer (detailed steps, method/source, AI inputs, recovered sequences, page locations). “Why this matters” is a short caption under the detail headline (2026-10-21), not a disclosure. The full technical record lives in a Technical details tab. |
+| Technical detail must stay available but must not be put in front of a semi-technical user (2026-10; supersedes the earlier “keep method, why and locations out of details elements” preference). | Three tiers: card → plain detail (summary, evidence picture, one “What to change” line, Show on page) → Technical evidence drawer (detailed steps, method/source, AI inputs, recovered sequences, page locations). “Why this matters” is a short caption under the detail headline (2026-10-21), not a disclosure. The full technical record lives in a Technical details entry. |
 | Remove the custom gray body background; use Mangrove patterns. | Use the pinned theme and documented native adaptations, with custom layout only for application-specific needs. |
 
 ## Workflow and information hierarchy
@@ -50,17 +50,17 @@ The separate `hasUnchangedNoInputs` guard concerns a recorded AI attempt with th
 
 ## Review workspace
 
-The results screen has two tabs: **What to fix** (the pages view) and **Technical details**. A separate list view was removed in 2026-10: the grouped legend is the list, and it shares the item detail, so a second layout added a choice without adding function.
+The review menu combines document properties, publication checks, grouped findings and Technical details. Publication decisions remain separate from the PDF score and fix list.
 
-**What to fix** places the fix list on the PDF. A sticky side panel holds a grouped legend (Fix / Check with numbered pins, Couldn’t check collapsed with no pins) above the selected item’s full detail, the same detail the list view shows. The pages column starts with a **Document properties** tile: the saved values, with pins beside related rows and an explanation when the description repeats the title. A **Whole document** sheet follows for issues with no reliable position. Then come the pages that have issues, each with numbered pins and dashed boxes and a Show larger action that opens the zoomable preview. A Mangrove switch overlays the recovered reading order and adds every page that has one. Pages render lazily, 20 at a time. Show the whole PDF opens the preview for pages without issues. Pins are buttons, and the legend is the complete text equivalent. Numbers match the PDF download. Entries without a trustworthy position are never given an invented pin.
+Numbered pins connect the Fix and Check entries to their locations and the downloaded fix list. The list supplies a text equivalent for each pin. Leave entries without reliable coordinates unmarked on the page.
 
 ### Inbox layout (October 2026)
 
-The issue list works like an inbox. Its first entry, **Overview**, is selected when results open and shows the results summary in the detail pane: headline, filename, the “Start with” line, then one small receipt line (“Checked with…” followed by the scope caveat), then the downloads and the scores. Fix, Check, Make it travel further and Couldn’t check follow. The last entry, **Technical details**, behaves like every other entry: the detail pane holds “How this PDF was checked” (receipt, text-profile result, AI coverage, “What this tool cannot check”) and the wide right pane holds the technical analysis record alone in place of the pages. There are no What to fix / Technical details tabs.
+On wide screens, **Overview** opens with the result, downloads and scores. Select a finding to read its explanation and inspect the relevant page. **Technical details** shows how the PDF was checked in the detail pane and replaces the pages with the technical analysis record.
 
 From 1200 px the workspace spans the full window as three docked panes: list, detail, then pages (or the technical record); each scrolls on its own. Below 1200 px there is no third pane, so the summary leads the main column and the Overview entry is omitted. From 820 to 1199 px the list and detail stack in one docked column beside that main column. Below 820 px the list and detail become a bottom sheet: a persistent “Issues (n)” bar opens it, choosing a pin, item or Technical details opens it, and Close or Escape returns to the pages.
 
-The same words and numbers describe an item everywhere it appears: list entry, page pin or Whole document card, detail pane and the fix-list PDF. A Whole document card is a pointer like a pin (title, where it applies, a one-line brief); the full summary and “What to change” live in the detail pane. “This tool doesn’t change your PDF” is said once, under the list.
+Use consistent wording and numbers across the list, page pins, selected detail and fix-list PDF. Keep the reminder that the tool does not change the PDF under the list.
 
 ### Scores (October 2026)
 
@@ -145,9 +145,9 @@ The “How to fix this” drawer is a native modal dialog docked to the side. It
 
 ## Inspection and evidence
 
-`Crop` is optional contextual evidence. Render it only when reliable geometry is available and relevant to the selected task; otherwise render nothing. Do not display the removed “No trustworthy source region is available for a crop…” placeholder. A missing structure tree has no page rectangle to invent.
+Inspect evidence in the original PDF through `PagePins`. Mark a region only when reliable geometry exists. A finding about the document as a whole remains in the list without a page rectangle.
 
-`PreviewDialog` provides full-page inspection while keeping the results in place. Open a native modal, focus its heading, trap interaction through native dialog semantics, lock background scrolling, support Escape and visible Close, restore focus to the trigger without scrolling, and dispose the preview session on close/unmount. Modal opening must not scroll the review page or select a different source.
+Keep the selected source and finding stable during navigation. Cancel obsolete renders and dispose of viewer resources when the source changes or the viewer unmounts.
 
 For reading-order inspection:
 
@@ -174,13 +174,13 @@ Network recovery belongs to the runtime/controller, not a cosmetic UI timer. The
 | --- | --- | --- |
 | `App`, `ReviewLoader`, app controller | Workflow state, filename/shell, setup/language decisions, retained report, lazy-interface recovery and stable cursor. | Structural rules or preview geometry. |
 | `workspace.js`, `findings.js`, `provenance.js` | Presentation summaries, plain tasks, grouping and accurate source attribution. | Raw outcomes, profile acceptance or claims of unrecorded inference. |
-| `Review`, `EvidenceDrawer`, comparison components, `MetadataGuidance` | Fix list, item detail, evidence drawer, Technical details tab and repair help. | Workers, asset downloads or alteration of report data. |
+| `Review`, `EvidenceDrawer`, comparison components, `MetadataGuidance` | Fix list, item detail, evidence drawer, Technical details entry and repair help. | Workers, asset downloads or alteration of report data. |
 | `Checks` with runtime/controller | Progress, eligible actions, recovery explanation, visible download consent/cost context. | New structural failure outcomes or implicit consent. |
-| `PreviewDialog`, `Preview`, `PreviewSession`, `Crop` | Modal lifecycle, original-page rendering, actual overlays, bounded crops and unavailable evidence. | Repairs, semantic interpretation of pixels or inferred intended order. |
+| `PagePins`, `EvidenceCropService` | Original-page rendering, overlays, bounded crops and unavailable evidence. | Repairs, semantic interpretation of pixels or inferred intended order. |
 | `AdvancedReport`, export components | Secondary technical inventory and captured records, including successful checks. | A changing live snapshot relabelled as a fixed export. |
 | `src/ui`, brand configuration | Mangrove components/adaptations, tokens, semantic font roles and approved versioned UNDRR assets. | Analysis policy, source ownership or model substitution. |
 
-Use published Mangrove 2.0 React components where their APIs fit. Use documented native buttons, `details/summary`, dialogs and tabs when package string/link APIs cannot own interactive application content. The technical analysis record and its finding collections use `mg-accordion`; the fix list uses native buttons inside bucket sections, with Couldn’t check as a native `details`. React owns state; no external initializer or DOM observer may acquire parallel ownership. Use correctly wrapped sRGB tokens and bundled fonts/assets. A custom gray body background is not part of the requested presentation.
+Use published Mangrove 2.0 React components where their APIs fit. Use documented native buttons, `details/summary`, dialogs and tabs when package string/link APIs cannot own interactive application content. The technical analysis record and its finding collections use `mg-accordion`; the fix list uses native buttons inside bucket sections, with Couldn’t check as a native `details`. React owns state; no external initializer or DOM observer may acquire parallel ownership. Use correctly wrapped sRGB tokens and the pinned UNDRR theme assets. A custom gray body background is not part of the requested presentation.
 
 ## Non-negotiable boundaries
 
@@ -223,11 +223,11 @@ An unrecovered machine-readable reading sequence in a completed analysis is a Cr
 
 The filename and file size sit beneath the result headline inside the hero. The concise PDF fix list is the primary handoff download; the full PDF sits beside it and the JSON record is a text link, with the captured-report/source ownership retained. Offer no reading-order inspector when no sequence was recovered.
 
-Figure review starts with the numbered image/page, a located crop and its exact saved alt text or explicit missing-description message, before repair guidance. When geometry cannot isolate the figure, show labelled full-page context without fabricated highlights. Keep Inspect beside the preview/description and center a located region inside the modal. The processing-time PDF viewer and the sample preview are removed.
+Figure review starts with the page or image number and its saved description or a clear explanation of what is missing. Use the page viewer for context and highlight only reliably located regions.
 
-Group image review by corrective action: missing descriptions have Critical review priority; saved descriptions, unlabelled graphics and graphics declared decorative require manual review. Keep source outcomes independent of this priority. A description-presence success still needs human review of its quality. Render one member at a time with previous/next and a selector. Decorative content remains excluded from machine-readable coverage but has a separate review inventory, with safely located regions outlined in full-page context. Counts for unlabelled and decorative graphics represent pages, not inferred distinct images.
+Group image review by corrective action: missing descriptions have Critical review priority; saved descriptions, unlabelled graphics and graphics declared decorative require manual review. Keep source outcomes independent of this priority. A description-presence success still needs human review of its quality. List the members and identify the one currently shown in the viewer. Decorative content remains excluded from machine-readable coverage but has a separate review inventory, with safely located regions outlined in full-page context. Counts for unlabelled and decorative graphics represent pages, not inferred distinct images.
 
-The pinned Mangrove MegaMenu contains the project wordmark/tagline and core local actions: Upload a PDF, Try a sample, Settings, Check several PDFs, About this tool and AI, and What this tool checks. Existing controller flows and the About modal remain owners; navigation does not start inference or authorize downloads. Mobile menu closes before opening another dialog and restores focus to a visible trigger. The tagline expresses assistance, not a promise to prevent hallucinations.
+The Mangrove MegaMenu links to upload, samples, batch review, Settings, About, check coverage and privacy information. Navigation alone never starts inference or authorizes downloads. Close the mobile menu before opening a dialog and restore focus to a visible trigger.
 
 The results download area explains the repair handoff and session lifetime: send the fix list to the source-document editor, request a new PDF and check it again. The full technical PDF and the JSON link stay visibly secondary to the concise tagged fix list. About and video Skip to content moves focus to the visible main region without changing the route or unmounting the movie.
 

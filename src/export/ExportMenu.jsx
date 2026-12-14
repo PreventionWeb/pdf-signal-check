@@ -11,7 +11,7 @@ import { ExportController } from "./controller.js";
 import { Toast } from "../ui/Toast.jsx";
 
 export const ExportMenu = forwardRef(function ExportMenu(
-  { getState, sourceKey, handoff, disabled = false, secondary = false, compact = false },
+  { getState, sourceKey, handoff, disabled = false },
   ref,
 ) {
   const latest = useRef({ getState, sourceKey });
@@ -35,7 +35,6 @@ export const ExportMenu = forwardRef(function ExportMenu(
     ref,
     () => ({
       cancel: (message) => controller.cancel(message),
-      run: (kind) => controller.run(kind),
     }),
     [controller],
   );
@@ -48,7 +47,6 @@ export const ExportMenu = forwardRef(function ExportMenu(
       </div>
       <p className="model-note">{handoff} The full report adds the technical evidence.</p>
       <p className="review-export-json"><button type="button" className="review-export-link" disabled={disabled || state.busy} onClick={() => controller.run('json')}>Download detailed report (JSON)</button></p>
-      {!compact && <p className="model-note">Reports may contain document text and page images; downloads are generated on your device.</p>}
       <Toast message={state.message} busy={state.busy}
         variant={state.busy ? "info" : /unavailable|incomplete|failed/i.test(state.message) ? "negative" : /cancel/i.test(state.message) ? "warning" : "positive"} />
     </section>
