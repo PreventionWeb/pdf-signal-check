@@ -19,19 +19,23 @@ function Gauge({ category, large = false, bonus = false, caption }) {
 }
 
 /** Overall score as the lead, the three category rings and the bonus in one even row, with the checks behind them one click away. */
-export function ScoreGauges({ scores }) {
+export function ScoreGauges({ scores, counts }) {
   if (!scores) return null;
-  const overall = { id: "overall", label: "Overall", score: scores.overall, band: scores.band };
+  // The number describes the PDF checks. A green headline must not imply
+  // publication clearance while the editor has work in Fix or Check.
+  const pending = (counts?.fix || 0) + (counts?.check || 0);
+  const review = scores.band === 'good' && pending > 0;
+  const overall = { id: "overall", label: "Overall", score: scores.overall, band: review ? "pending" : scores.band };
   return <section className="score-gauges" aria-labelledby="score-gauges-title">
     <div className="score-gauges-lead">
       <Gauge category={overall} large />
       <div className="score-gauges-lead-text">
-        <h2 id="score-gauges-title" className="score-gauges-title">Overall score{overall.band ? <span className={`score-gauges-band score-gauges-band--${overall.band}`}>, {BAND_WORDS[overall.band]}</span> : null}</h2>
-        <p className="model-note">Based on {scores.decided} of {scores.total} checks. Even a high score can miss a wrong image description or an unrelated heading. This is not an accessibility certificate.</p>
+        <h2 id="score-gauges-title" className="score-gauges-title">Overall score{review ? " · Review needed" : overall.band ? <span className={`score-gauges-band score-gauges-band--${overall.band}`}>, {BAND_WORDS[overall.band]}</span> : null}</h2>
+        <p className="model-note">{review && <strong>{pending === 1 ? '1 item needs' : `${pending} items need`} attention before publishing. </strong>}Based on {scores.decided} of {scores.total} checks. {review ? 'The score cannot verify the claims in this PDF.' : 'Even a high score can miss a wrong image description or an unrelated heading.'} This is not an accessibility certificate.</p>
       </div>
     </div>
     <div className="score-gauges-row">
-      {scores.categories.map(category => <Gauge key={category.id} category={category} />)}
+      {scores.categories.map(category => <Gauge key={category.id} category={review && category.band === "good" ? { ...category, band: "pending" } : category} />)}
       <div className="score-gauges-bonus">
         <Gauge category={scores.bonus} bonus caption={<><span className="score-gauges-bonus-eyebrow">Bonus</span>{scores.bonus.label}</>} />
       </div>

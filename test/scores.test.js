@@ -28,3 +28,21 @@ it('keeps the travel-further bonus out of the overall score', async () => {
   const mean = Math.round(scores.categories.reduce((sum, category) => sum + category.score, 0) / scores.categories.length);
   expect(scores.overall).toBe(mean);
 });
+
+it('preserves high scores but reserves the positive overall verdict for reports with no actions', async () => {
+  const { ScoreGauges } = await import('../src/review/ScoreGauges.jsx');
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const scores = pdfScores(await load('well-prepared'));
+  const render = counts => renderToStaticMarkup(createElement(ScoreGauges, { scores, counts }));
+  const idle = render({ fix: 0, check: 0, travel: 3, unknown: 2 });
+  expect(idle).toContain('Good');
+  for (const counts of [{fix:1,check:0},{fix:0,check:2}]) {
+    const review = render(counts);
+    expect(review).not.toContain('Good');
+    expect(review).toContain('Review needed');
+    expect(review).toContain(`Overall score: ${scores.overall} out of 100`);
+    expect(review).not.toContain('score-gauge--good');
+  }
+  expect(scores.band).toBe('good');
+});

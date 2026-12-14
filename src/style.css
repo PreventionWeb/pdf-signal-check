@@ -824,6 +824,8 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .score-gauge--good { color: #0b7a3e; } .score-gauge--good .score-gauge-value { stroke: #0cce6b; }
 .score-gauge--average { color: #b35a00; } .score-gauge--average .score-gauge-value { stroke: #ffa400; }
 .score-gauge--poor { color: #c5221f; } .score-gauge--poor .score-gauge-value { stroke: #ff4e42; }
+.score-gauge--pending { color: rgb(var(--mg-color-neutral-800)); }
+.score-gauge--pending .score-gauge-value { stroke: currentColor; }
 .score-gauge--none { color: rgb(var(--mg-color-neutral-600, 90 90 90)); }
 /* The bonus is a bar to strive for, not a defect: one neutral colour whatever the value, set apart by a dashed rule. */
 .score-gauges-bonus { border-inline-start: 2px dashed rgb(var(--mg-color-neutral-300)); padding-inline-start: 8px; margin-inline-start: 4px; }

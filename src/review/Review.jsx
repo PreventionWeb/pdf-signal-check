@@ -247,7 +247,7 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
     <ResultHero overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
-    <ScoreGauges scores={scores} />
+    <ScoreGauges scores={scores} counts={overview.counts} />
     <AIComparisonOffer state={state} controller={controller} />
     {!state.modelBusy && (["error", "not-run", "canceled"].includes(state.screeningAttempt?.status)) &&
       <Checks state={state} controller={controller} batchBusy={state.batchBusy} coverage={groups.coverage} showSettings={false} />}
