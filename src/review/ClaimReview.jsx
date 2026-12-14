@@ -107,7 +107,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
   return <article className="claim-review">
     <h2 className="review-detail-title" tabIndex={-1} ref={titleRef}>Check a claim</h2>
     <p>Compare a draft sentence with the PDF. Check the original page for footnotes and column order.</p>
-    <ClaimDecisions file={file} items={decisions} editing={editing} notice={notice}
+    <ClaimDecisions file={file} hash={report.file?.sha256} items={decisions} editing={editing} notice={notice}
       onEdit={edit} onRemove={item => { setDecisions(decisions.filter(d => d !== item)); setNotice('Decision removed.'); }} />
     {!editing && pairs.length > 0 && <details>
       <summary>Related passages found by AI ({pairs.length})</summary>

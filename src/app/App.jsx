@@ -195,7 +195,9 @@ export function App() {
                 <ReviewLoader
                   key={state.sourceKey}
                   decisions={handoff?.items ?? []}
-                  setDecisions={items => setHandoff({ sourceKey: state.sourceKey, items })}
+                  setDecisions={items => setHandoff(previous => ({ ...previous, sourceKey: state.sourceKey, items }))}
+                  revision={handoff?.revision}
+                  setRevision={revision => setHandoff(previous => ({ ...previous, sourceKey: state.sourceKey, revision }))}
                   state={{ ...state, batchBusy: batch.busy }}
                   controller={controller}
                   exportRef={exportRef}

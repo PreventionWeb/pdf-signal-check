@@ -21,6 +21,8 @@ import { FigureGroup } from "./FigureGroup.jsx";
 import { ConsistencyDetail } from "./ConsistencyDetail.jsx";
 import { ResultHero } from "./ResultHero.jsx";
 import { pairId, relatedStatements } from "./claim-evidence.js";
+import { revisionSummary } from "../export/revision.js";
+import { RevisionReview } from "./RevisionReview.jsx";
 import { ClaimReview } from "./ClaimReview.jsx";
 import { ScoreGauges } from "./ScoreGauges.jsx";
 import { pdfScores } from "./scores.js";
@@ -50,7 +52,7 @@ const BUCKETS = {
   tip: { label: "Tip", intro: "" },
 };
 
-export function Review({ state, controller, exportRef, onReturnBatch, decisions, setDecisions }) {
+export function Review({ state, controller, exportRef, onReturnBatch, decisions, setDecisions, revision, setRevision }) {
   const { report, file } = state,
     normalized = useMemo(() => normalizeFindings(report), [report]),
     // Where the page viewer should scroll and highlight: set by every "Show on page" action.
@@ -255,7 +257,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   </>;
   // The summary heads the main column, beside the docked issue list.
   const lead = <>
-    <ResultHero hasSuggestions={hasSuggestions} overview={overview} file={file}
+    <ResultHero revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
     <ScoreGauges scores={scores} counts={overview.counts} />
@@ -266,9 +268,12 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   const pagesView = () => <PagePins hasSuggestions={hasSuggestions} entries={pinEntries} unknown={buckets.unknown} travel={buckets.travel} tips={buckets.tip} travelIntro={BUCKETS.travel.intro} limits={[...buckets.limits.map(reviewLimitText), ...STANDING_LIMITS]} report={report} file={file}
     selectedId={finding?.id} onSelect={(item, moveFocus) => choose(item, moveFocus)} focus={focus} onPageChange={setViewerPage}
     lead={lead} special={summaryLeads && special === "overview" ? null : special} onSpecial={kind => { setInitialPair(null); setSpecial(kind); if (narrow) requestFocus(value => value + 1); }} technical={technical} summaryLeads={summaryLeads}
-    detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "claims" ? "Check a claim" : special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
+    detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "revision" ? "Check a revision" : special === "claims" ? "Check a claim" : special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
       <Button className="review-list-back" onClick={backToList}>Back to the list</Button>
       {special === "overview" && !summaryLeads ? lead
+        : special === "revision" ? <PlaceContext.Provider value={placeContext}>
+          <RevisionReview report={report} file={file} titleRef={titleRef} revision={revision} setRevision={setRevision} onInspect={inspect} onClear={() => setFocus(null)} />
+        </PlaceContext.Provider>
         : special === "claims" ? <PlaceContext.Provider value={placeContext}>
           <ClaimReview initialPair={initialPair} decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={state.sourceKey} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
         </PlaceContext.Provider>

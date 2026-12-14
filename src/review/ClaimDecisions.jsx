@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
 import { Button } from '../ui/react.jsx';
+import { revisionFile, revisionLimit } from '../export/revision.js';
 import { downloadBlob } from '../export/download.js';
 import { safeFilename } from '../export/snapshot.js';
 import { actions, designerHandoff } from '../export/designer-handoff.js';
 
-export function ClaimDecisions({ file, items, onEdit, onRemove, editing, notice }) {
+export function ClaimDecisions({ file, hash, items, onEdit, onRemove, editing, notice }) {
   const [removing, setRemoving] = useState(null);
+  const [error, setError] = useState('');
+  const save = () => {
+    const blob = new Blob([JSON.stringify(revisionFile(file, hash, items))], { type: 'application/json' });
+    if (blob.size > revisionLimit) return setError('This review exceeds 5 MB. Save fewer decisions in each revision file.');
+    setError('');
+    downloadBlob(blob, safeFilename(file.name) + '-revision.json');
+  };
   const download = () => {
     const blob = new Blob([designerHandoff(file, items)], { type: 'text/plain;charset=utf-8' });
     downloadBlob(blob, safeFilename(file.name) + '-designer-handoff.txt');
@@ -16,6 +24,9 @@ export function ClaimDecisions({ file, items, onEdit, onRemove, editing, notice 
     {!items.length ? <p>Find a passage below, then add a decision for each claim.</p> : <>
       <p className="model-note">Only added decisions are included. Download before opening another PDF or reloading.</p>
       <Button variant="primary" onClick={download} disabled={!!editing}>Download designer handoff (.txt)</Button>
+      <p>Checking a revised PDF later? Save a copy of these decisions and excerpts for yourself. Open the revised PDF, then choose Check a revision in the issues list.</p>
+      <Button onClick={save} disabled={!!editing}>Save revision file (.json)</Button>
+      {error && <p role="alert">{error}</p>}
       {editing && <p>Update or cancel your edit below before downloading.</p>}
       <details>
         <summary>Review or edit decisions</summary>

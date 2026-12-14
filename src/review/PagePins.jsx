@@ -53,7 +53,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
   const chooseSpecial = kind => { if (mobile()) setSheetOpen(true); onSpecial(kind); };
   const specialEntry = (kind, title, where) => <button type="button" className={`page-pins-entry page-pins-special ${special === kind ? "is-selected" : ""}`}
     aria-current={special === kind ? "true" : undefined} aria-controls="selected-item-analysis" onClick={() => chooseSpecial(kind)}>
-    <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡", claims: "⌕" }[kind] || "i"}</span>
+    <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡", claims: "⌕", revision: "↻" }[kind] || "i"}</span>
     <span><span className="fix-card-title">{title}</span><span className="fix-card-where">{where}</span></span>
   </button>;
   useEffect(() => {
@@ -193,6 +193,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
         {!summaryLeads && specialEntry("overview", "Overview", "Summary and downloads")}
         {specialEntry("properties", "Document properties", "Title, author, language and other saved details")}
         {canSearch && specialEntry("claims", "Check a claim", hasSuggestions ? "Review AI suggestions and build a designer handoff" : "Compare passages and build a designer handoff")}
+        {specialEntry("revision", "Check a revision", "Compare this PDF with earlier decisions")}
         {!entries.length && <p className="fix-bucket-empty">Nothing to fix or check was found automatically.</p>}
         {["fix", "check"].map(bucket => {
           const items = entries.filter(entry => entry.bucket === bucket);
