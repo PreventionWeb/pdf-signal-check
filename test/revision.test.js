@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { readRevision, revisionFile, revisionNotes } from '../src/export/revision.js';
-import { compareDecision, revisionEvidence } from '../src/review/revision-evidence.js';
+import { compareDecision, revisionEvidence, revisionPreview } from '../src/review/revision-evidence.js';
 
 const file = { name: 'Report.pdf' };
 const hash = 'a'.repeat(64);
@@ -53,4 +53,14 @@ test('a completed review shows unresolved decisions independently of the PDF sco
   expect(revisionNotes(file, { plan, reviews })).toContain('1 verified · 1 needs work · 1 not reviewed');
   reviews.push({ verdict: 'Needs work' });
   expect(revisionNotes(file, { plan, reviews })).toContain('1 verified · 2 need work');
+});
+
+test('revision navigation follows the replacement at the original location without exporting guesses', () => {
+  const plan = revisionFile(file, null, [replacement]);
+  const item = plan.decisions[0];
+  const comparison = compareDecision({pages:[page(1,b.text),page(2,b.text)]}, item);
+  expect(revisionPreview(item, comparison)).toMatchObject({page:1,text:b.text});
+  const changed = compareDecision({pages:[page(1,'Grants paid to 45 families.')]}, item);
+  expect(revisionPreview(item, changed)?.page).toBe(1);
+  expect(revisionNotes(file, {plan, reviews:[{locations:changed.locations, verdict:'Needs work'}]})).not.toContain('45 families');
 });

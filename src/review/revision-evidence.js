@@ -48,3 +48,15 @@ export function compareDecision(report, item) {
     alreadyPresent: !!replacement && item.references.some(p => clean(p.text) === clean(item.note)),
   };
 }
+
+// Navigation only. Prefer the earlier location when wording occurs on several
+// pages. Opening a possible match never changes the editor's verdict.
+export function revisionPreview(item, comparison) {
+  const index = item.replaceIndex ?? 0;
+  const previous = item.originals[index].page;
+  const near = matches => matches.find(match => match.page === previous) || matches[0];
+  const original = comparison.originals[index];
+  const updated = comparison.replacement;
+  return (updated && near(updated.matches)) || near(original.matches) ||
+    (updated && near(updated.possible)) || near(original.possible);
+}

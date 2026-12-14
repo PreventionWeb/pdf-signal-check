@@ -4,7 +4,7 @@ import { Button, Select } from '../ui/react.jsx';
 import { downloadBlob } from '../export/download.js';
 import { safeFilename } from '../export/snapshot.js';
 import { readRevision, revisionLimit, revisionNotes, revisionSummary, verdicts } from '../export/revision.js';
-import { compareDecision } from './revision-evidence.js';
+import { compareDecision, revisionPreview } from './revision-evidence.js';
 import { ShowOnPage } from './places.jsx';
 
 function Wording({ title, text, evidence, onInspect }) {
@@ -31,6 +31,11 @@ export function RevisionReview({ report, file, titleRef, revision, setRevision, 
   const current = revision?.plan.decisions[revision.index];
   const comparison = useMemo(() => current && compareDecision(report, current), [report, current]);
   useEffect(() => () => { attempt.current++; }, []);
+  useEffect(() => {
+    if (!current || !window.matchMedia('(min-width: 1200px)').matches) return;
+    const target = revisionPreview(current, comparison);
+    if (target) onInspect(target);
+  }, [current, comparison]);
   const load = async selected => {
     if (!selected) return;
     const token = ++attempt.current;
@@ -69,7 +74,10 @@ export function RevisionReview({ report, file, titleRef, revision, setRevision, 
     requestAnimationFrame(() => {
       titleRef.current?.focus({ preventScroll: true });
       const pane = titleRef.current?.closest('.page-pins-detail-pane');
-      if (pane) { pane.scrollTop = 0; pane.scrollIntoView({ block: 'start' }); }
+      if (pane) {
+        pane.scrollTop = 0;
+        if (!window.matchMedia('(min-width: 1200px)').matches) pane.scrollIntoView({ block: 'start' });
+      }
     });
   };
   const summary = revisionSummary(revision);
@@ -95,6 +103,9 @@ export function RevisionReview({ report, file, titleRef, revision, setRevision, 
     </details>}
     <Select id="revision-verdict" label="Your verdict" value={review.verdict}
       options={verdicts.map(value => ({ value, label: value }))} onChange={e => change({ verdict: e.target.value })} />
+    {comparison.originals.some(e => e.possible.length) && <p className="model-note">
+      Possible matches are for review only. To include revised wording in the download, quote it with its page number in your note.
+    </p>}
     <Textarea id="revision-note" label="Revision note (optional)" rows={2} value={review.note}
       onChange={e => change({ note: e.target.value })} />
     <Button disabled={!index} onClick={() => move(index - 1)}>Previous decision</Button>
