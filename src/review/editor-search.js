@@ -186,5 +186,15 @@ export function editorSearch(report, input, source = null, includeRelated = true
       if (!match.contrast && !match.widerContext) match.guidance = excerptGuidance(query, match.displayText || match.text);
     }
   }
+  // Sharing only a unit (such as "million litres") can surface a different
+  // subject. Keep it selectable without presenting a second warning.
+  if (source && matches[0]?.guidance?.suggest) {
+    for (const match of matches.slice(1)) {
+      if (!match.guidance?.weakOverlap) continue;
+      match.widerContext = true;
+      delete match.guidance;
+    }
+    matches.sort((a, b) => Number(!!a.widerContext) - Number(!!b.widerContext));
+  }
   return { query, source, terms: exact.terms, related: includeRelated, matches, count: matches.length };
 }

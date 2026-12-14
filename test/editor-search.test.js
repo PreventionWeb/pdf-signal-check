@@ -112,3 +112,14 @@ test('a summary handoff keeps the prose citation clear of adjacent page titles',
   expect(text).not.toContain('Readiness review');
   expect(text).not.toContain('Source notes');
 });
+
+test('keeps incidental unit overlap under wider context after a specific comparison', () => {
+  const draft = {page:1, text:'The new settling tanks saved 47 million litres in their first year.'};
+  const source = 'Engineers expect the new settling tanks to save 47 million litres in year one.';
+  const capacity = 'The ridge reservoir opened with a storage capacity of 36 million litres.';
+  const {matches} = editorSearch({pages:[page(2,capacity,source)]}, '', draft);
+  expect(matches[0].guidance.title).toBe('Check the forecast');
+  const extra = matches.find(m => m.text === capacity);
+  expect(extra.widerContext).toBe(true);
+  expect(extra.guidance).toBeUndefined();
+});

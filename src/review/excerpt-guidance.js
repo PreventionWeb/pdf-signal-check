@@ -56,6 +56,7 @@ export function excerptGuidance(query, text) {
     }
     const other = figures(text);
     return {
+      weakOverlap: best.overlap < 2,
       suggest: best.overlap >= 3 && best.found.length === 1 && wanted.length === 1 &&
         !best.found[0].percent && !wanted[0].percent && !best.found[0].points && !wanted[0].points && !years.length && !best.years.length &&
         !/\b(?:thousand|million|billion|trillion)\b/i.test(query + ' ' + best.sentence),
