@@ -1,6 +1,7 @@
 import { originalPassages } from '../engine/topic-retrieval.js';
 import { claimLimit, claimToken, normalizeTerm, withRaisedLinks } from './claim-evidence.js';
 
+const paragraphLimit = 4096;
 const heading = /^(?:executive summary|summary|key findings|highlights|abstract)\s*:?$/i;
 
 // Invite review based on what a reader could misunderstand, never on a
@@ -25,54 +26,117 @@ function cue(text) {
 
 export const summaryId = source => JSON.stringify(['summary', source.page, source.key]);
 
-// Keep only complete, bounded items. Some PDFs use a distinct marked-content
-// key per line, with the logical structure owner identifying the paragraph.
+// Some exports label a visually distinct heading as an ordinary paragraph.
+// Require larger type than the following prose. A document title beginning
+// "Summary of ..." qualifies only for its opening list, never the whole page.
+function summaryStart(blocks, index) {
+  const block = blocks[index], text = block.text?.trim();
+  const tagged = /^H[1-6]?$/.test(block.role);
+  if (!tagged && block.role !== 'P') return null;
+  const listOnly = /^summary of .{3,110}$/i.test(text) && !/[.!?]$/.test(text);
+  if (!listOnly && !heading.test(text)) return null;
+  if (!tagged) {
+    const body = blocks.slice(index + 1, index + 65).find(b => !['Figure', 'Span', 'Lbl'].includes(b.role));
+    if (!['P', 'LBody'].includes(body?.role) || !(body.height > 0 && block.height >= 1.2 * body.height)) return null;
+  }
+  return { depth: Number(block.role.slice(1)) || 1, listOnly, inferred: !tagged };
+}
+
+// Split long paragraphs only at sentence boundaries. A line may contain the
+// end of one sentence and the start of another. Preserve both source ranges.
+function passages(item) {
+  const { text, lines, bullet, ...source } = item;
+  const complete = /[.!?][”’"']?$/;
+  if (text.length <= claimLimit) {
+    return complete.test(text) || bullet ? [{ ...source, text, blockIds: lines.map(line => line.id) }] : [];
+  }
+  if (bullet || !complete.test(text)) return [];
+  const found = [];
+  let start = 0;
+  for (const match of text.matchAll(/[.!?][”’"']?(?= [A-Z]|$)/g)) {
+    const end = match.index + match[0].length;
+    const sentence = text.slice(start, end);
+    if (/\b(?:[A-Z]|Dr|Fig|Mr|Mrs|Ms|No|St|vs|etc)\.$/.test(sentence)) continue;
+    if (sentence.length <= claimLimit && /^[A-Z0-9]/.test(sentence)) {
+      const blockIds = lines.filter(line => line.start < end && line.end > start).map(line => line.id);
+      found.push({ ...source, text: sentence, blockIds, key: [source.key, start] });
+    }
+    start = end + 1;
+  }
+  return found;
+}
+
 export function summaryChoices(report) {
-  const choices = [];
+  const choices = [], sentences = [];
   if (report.pages.length < 2) return choices;
   for (const page of report.pages) {
-    if (!page.blocks?.some(b => /^H[1-6]?$/.test(b.role) && heading.test(b.text?.trim()))) continue;
+    const blocks = page.blocks || [];
+    if (!blocks.some((_, i) => summaryStart(blocks, i))) continue;
     const owners = new Map((page.logicalBlocks || []).filter(b => b.key && b.node).map(b => [b.key, b.node]));
-    let level = 0, current, owner, subheading = false;
+    // A missing sentence terminator is acceptable only for a whole list
+    // item. Reject fragments interrupted by links or other structure.
+    const bulletLines = new Map();
+    for (const block of blocks) {
+      const node = owners.get(block.key);
+      if (node && block.role === 'LBody' && block.text?.trim()) bulletLines.set(node, (bulletLines.get(node) || 0) + 1);
+    }
+    let section, current, owner, subheading = false, bodyHeight;
     const finish = () => {
-      if (current && current.text.length >= 20 && current.text.length <= claimLimit && /[.!?][”’"']?$/.test(current.text)) {
-        const [priority, prompt] = cue(current.text);
-        choices.push({ ...current, priority, prompt });
-        choices.sort((a, b) => b.priority - a.priority);
-        if (choices.length > 12) choices.pop();
+      if (!current) return;
+      if (current.bullet && current.lines.length !== bulletLines.get(owner)) {
+        current = null;
+        return;
+      }
+      for (const passage of current.text.length > paragraphLimit ? [] : passages(current)) {
+        if (passage.text.length < 20) continue;
+        const [priority, prompt] = cue(passage.text);
+        if (section.inferred && !/^[A-Z0-9]/.test(passage.text)) continue;
+        const pool = current.text.length > claimLimit ? sentences : choices;
+        pool.push({ ...passage, priority, prompt });
+        pool.sort((a, b) => b.priority - a.priority);
+        if (pool.length > 12) pool.pop();
       }
       current = null;
     };
-    for (const block of page.blocks) {
+    for (const [index, block] of blocks.entries()) {
       const text = block.text?.trim();
       if (!text) continue;
       const group = owners.get(block.key) || block.key;
       if (current && group !== owner) finish();
-      if (/^H[1-6]?$/.test(block.role)) {
+      const start = summaryStart(blocks, index);
+      if (start || /^H[1-6]?$/.test(block.role)) {
         finish();
-        const depth = Number(block.role.slice(1)) || 1;
-        if (heading.test(text)) {
-          level = depth;
+        if (start) {
+          section = start;
+          bodyHeight = null;
           subheading = false;
-        } else if (depth <= level) level = 0;
+        } else if ((Number(block.role.slice(1)) || 1) <= section?.depth) section = null;
         else subheading = true;
         continue;
       }
-      if (!level) continue;
-      // A subheading may introduce a nested findings list. Do not treat
-      // ordinary prose in that subsection as part of the summary.
+      if (!section) continue;
+      if (block.role === 'P' && (section.listOnly || (section.inferred && bodyHeight && block.height > 1.1 * bodyHeight))) {
+        finish();
+        section = null;
+        continue;
+      }
       if ((block.role === 'LBody' || (!subheading && block.role === 'P')) && block.key && block.id != null) {
+        bodyHeight ??= block.height;
         owner = group;
-        current ??= { page: page.number, key: block.key, blockIds: [], text: '' };
-        if (current.text.length <= claimLimit) {
-          current.text += (current.text ? ' ' : '') + text;
-          current.blockIds.push(block.id);
+        current ??= { page: page.number, key: block.key, lines: [], text: '',
+          bullet: block.role === 'LBody' && owners.has(block.key) };
+        if (current.text.length <= paragraphLimit) {
+          const start = current.text.length ? current.text.length + 1 : 0;
+          current.text += (start ? ' ' : '') + text;
+          current.lines.push({ id: block.id, start, end: current.text.length });
         }
       } else finish();
     }
     finish();
   }
-  return choices.map(choice => withRaisedLinks(report, choice));
+  // Prefer complete items over repeated retellings in a longer summary.
+  const selected = choices.some(item => item.priority) ? choices : [...sentences, ...choices].slice(0, 12);
+  return selected.map(choice => withRaisedLinks(report, choice));
 }
 
 export function summaryProgress(choices, decisions = []) {

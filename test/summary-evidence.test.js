@@ -83,3 +83,46 @@ test('tracks saved summary decisions by source location across edits and removal
   expect(summaryProgress(choices, [{...held, action: 'keep'}])).toMatchObject({done: 1, held: 0});
   expect(summaryProgress(choices, [draft])).toMatchObject({done: 0, held: 0, next: {page: 1}});
 });
+
+test('uses visual heading hierarchy without treating ordinary mentions or contents links as sections', () => {
+  const title = { ...block(0, 'Abstract'), height: 16 };
+  const body = { ...block(1, summary), height: 10 };
+  const choices = heading => summaryChoices({ pages: [{number: 1, blocks: [
+    heading, body, { ...block(2, 'Methods'), height: 12 }, block(3, prior),
+  ]}, pages[1]] });
+  expect(choices(title).map(p => p.text)).toEqual([summary]);
+  expect(choices({ ...title, height: 10 })).toEqual([]);
+  expect(choices({ ...title, role: 'Link' })).toEqual([]);
+  expect(choices({ ...title, text: 'Introduction' })).toEqual([]);
+});
+
+test('accepts a structured list under a summary title without swallowing later body text', () => {
+  const blocks = [
+    { ...block(0, 'Summary of regional water use'), height: 20 },
+    block(1, 'Water withdrawals increased', 'LBody'), block(2, 'by 9 percent', 'LBody'),
+    block(3, current), block(4, prior, 'LBody'),
+  ].map(b => ({height: 10, ...b}));
+  const logicalBlocks = [{key: '1', node: 5}, {key: '2', node: 5}];
+  const report = {pages: [{number: 1, blocks, logicalBlocks}, pages[1]]};
+  expect(summaryChoices(report)).toMatchObject([{text: 'Water withdrawals increased by 9 percent', blockIds: [1,2]}]);
+  expect(summaryChoices({pages: [{number: 1, blocks}, pages[1]]})).toEqual([]);
+});
+
+test('extracts distinct complete sentences from long paragraphs with shared source lines', () => {
+  const first = 'The U.S. Government estimated a 2.5 percent increase.';
+  const second = 'All households received evacuation alerts in June.';
+  const blocks = [block(0, 'Abstract', 'H1'), block(1, first + ' All households', 'P', 'x'),
+    block(2, 'received evacuation alerts in June. ' + 'Long '.repeat(80) + 'paragraph.', 'P', 'x')];
+  const choices = summaryChoices({pages: [{number: 1, blocks}, pages[1]]});
+  expect(choices).toHaveLength(2);
+  expect(choices.find(p => p.text === first)?.blockIds).toEqual([1]);
+  expect(choices.find(p => p.text === second)?.blockIds).toEqual([1,2]);
+  expect(new Set(choices.map(summaryId)).size).toBe(2);
+});
+
+test('does not present half of a list item split by a link as a whole finding', () => {
+  const blocks = [block(0, 'Highlights', 'H1'), block(1, 'Payments reached 82 households', 'LBody'),
+    block(2, '1', 'Link'), block(3, 'only after the survey had closed', 'LBody')];
+  const logicalBlocks = [{key: '1', node: 5}, {key: '3', node: 5}];
+  expect(summaryChoices({pages: [{number: 1, blocks, logicalBlocks}, pages[1]]})).toEqual([]);
+});
