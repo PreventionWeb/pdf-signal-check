@@ -503,6 +503,9 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .result-hero .review-export-menu .flow-actions { margin: 0; }
 .result-hero .review-export-menu p:empty { display: none; }
 .site-navigation { margin-bottom: 24px; }
+/* Only the landing banner sits flush with navigation. Keep space above notices and other views. */
+.site-navigation:has(~ #main #guided-flow > .document-intake:first-child) { margin-bottom: 0; }
+#guided-flow > .document-intake:first-child .intake-hero { margin-block-start: 0; }
 .site-navigation .mg-mega-topbar__logo-img { height: auto; width: 330px; max-width: 100%; }
 .site-navigation .mg-mega-topbar__logo { padding-block: 12px; }
 @media (max-width: 899px) {
