@@ -95,6 +95,6 @@ export function addConsistencyFindings(report, add) {
         comparison: { consistency: item, ai: { inferencePerformed: true, model: images.model } } });
     }
   }
-  // semantic.factPairs remain original experimental receipts in Technical details and the full report.
+  // Check a claim can display experimental semantic.factPairs alongside the original technical record.
   // They are intentionally excluded from normalized findings, review tasks and headline counts.
 }

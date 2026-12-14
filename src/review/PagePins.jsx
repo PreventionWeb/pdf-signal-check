@@ -49,10 +49,11 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
   const [sheetOpen, setSheetOpen] = useState(false);
   const onSelect = (item, moveFocus) => { if (mobile()) setSheetOpen(true); select(item, moveFocus); };
   // Inbox-style entries above and below the issues: the overview and the technical record.
+  const canSearch = useMemo(() => report.pages.some(page => page.blocks?.some(b => b.text?.trim())), [report]);
   const chooseSpecial = kind => { if (mobile()) setSheetOpen(true); onSpecial(kind); };
   const specialEntry = (kind, title, where) => <button type="button" className={`page-pins-entry page-pins-special ${special === kind ? "is-selected" : ""}`}
     aria-current={special === kind ? "true" : undefined} aria-controls="selected-item-analysis" onClick={() => chooseSpecial(kind)}>
-    <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡" }[kind] || "i"}</span>
+    <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡", claims: "⌕" }[kind] || "i"}</span>
     <span><span className="fix-card-title">{title}</span><span className="fix-card-where">{where}</span></span>
   </button>;
   useEffect(() => {
@@ -68,8 +69,15 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
   const hasOrder = useMemo(() => (report.pages || []).some(page => page.logicalBlocks?.some(block => block.text?.trim())), [report]);
   const pages = useMemo(() => {
     const pinsByPage = new Map(pinnedPages.map(page => [page.page, page.pins]));
-    const numbers = (report.pages || []).map(page => page.number);
-    return numbers.map(page => ({ page, pins: mode === "issues" ? pinsByPage.get(page) || [] : [],
+    // Reserve the rotated page footprint before lazy rendering so earlier pages
+    // loading during a long jump cannot push the destination off screen.
+    const numbers = (report.pages || []).map(({ number, view, rotation }) => {
+      const [x, y, right, top] = view || [];
+      const width = right - x, height = top - y;
+      const ratio = width > 0 && height > 0 ? (rotation % 180 ? height / width : width / height) : undefined;
+      return { page: number, ratio };
+    });
+    return numbers.map(({ page, ratio }) => ({ page, ratio, pins: mode === "issues" ? pinsByPage.get(page) || [] : [],
       order: mode === "order" && hasOrder ? readingOrderPlacement(report, page).regions : [] }));
   }, [pinnedPages, mode, hasOrder, report]);
   const [shown, setShown] = useState(PAGE_BATCH);
@@ -184,6 +192,7 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
         <h2 id="page-pins-title" className="mg-u-sr-only">Issues in this PDF</h2>
         {!summaryLeads && specialEntry("overview", "Overview", "Summary and downloads")}
         {specialEntry("properties", "Document properties", "Title, author, language and other saved details")}
+        {canSearch && specialEntry("claims", "Check a claim", "Search the PDF and compare passages")}
         {!entries.length && <p className="fix-bucket-empty">Nothing to fix or check was found automatically.</p>}
         {["fix", "check"].map(bucket => {
           const items = entries.filter(entry => entry.bucket === bucket);
@@ -231,7 +240,7 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
       {toolbar}
       {!hasOrder && <p className="model-note viewer-note">Reading order isn’t available: this PDF has no tags, so screen readers and AI tools have no reading order to follow. Adding tags (the first fix) gives it one.</p>}
       {mode === "order" && <p className="model-note viewer-note">Blue numbers show the order in the PDF’s tags. Screen readers may follow this order. Compare it with the order you expect.</p>}
-      {pages.slice(0, shown).map(({ page, pins, order }) => <PinnedPage key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom}
+      {pages.slice(0, shown).map(({ page, ratio, pins, order }) => <PinnedPage ratio={ratio} key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom}
         focus={mode === "issues" && focus?.target?.overlay !== "order" && focus?.page === page ? focus : null} orderText={mode === "order" ? (report.pages[page - 1]?.logicalBlocks || []).map(block => block.text).filter(Boolean) : null}
         onSelect={number => onSelect(byNumber(number).item, mobile())} describe={number => byNumber(number)?.summary}
         pageRef={element => element ? pageRefs.current.set(page, element) : pageRefs.current.delete(page)} />)}
@@ -239,9 +248,12 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
     </div>}
     </div>
     {/* Narrow screens: a persistent bar opens the list and the selected item's detail as a bottom sheet. */}
-    <button type="button" className="page-pins-sheet-toggle" aria-controls="page-pins-panel" aria-expanded={sheetOpen} onClick={() => setSheetOpen(open => !open)}>
-      <span>Issues ({entries.length}){selected ? `, item ${selected} selected` : ""}</span><span aria-hidden="true">{sheetOpen ? "▾" : "▴"}</span>
-    </button>
+    <div className="page-pins-sheet-toggle">
+      <button type="button" aria-controls="page-pins-panel" aria-expanded={sheetOpen} onClick={() => setSheetOpen(open => !open)}>
+        Issues ({entries.length}) <span aria-hidden="true">{sheetOpen ? "▾" : "▴"}</span>
+      </button>
+      {canSearch && <button type="button" aria-controls="selected-item-analysis" onClick={() => chooseSpecial("claims")}>Check a claim</button>}
+    </div>
   </div>;
 }
 
@@ -301,7 +313,7 @@ function TippedPin({ entry, selected, onSelect }) {
   </span>;
 }
 const brief = text => { const value = String(text || "").trim(); if (value.length <= 160) return value; const cut = value.slice(0, 159); return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120))}…`; };
-function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, describe = () => null, zoom = 1, focus = null, orderText = null }) {
+function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pageRef, describe = () => null, zoom = 1, focus = null, orderText = null }) {
   const element = useRef(null);
   const sheetNode = useRef(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -368,7 +380,7 @@ function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, d
     <div className="page-pins-page-header"><h3>Page {page}</h3></div>
     {focusBox && focus.info?.statement && <p className="heading-review-excerpt" role="note">“{focus.info.statement}”</p>}
     <div className={`page-pins-zoom${pins.length ? ' has-issue-gutter' : ''}`}>
-    <div ref={sheetNode} className="page-pins-sheet" style={{ ...(image?.width ? { aspectRatio: `${image.width} / ${image.height}` } : {}), width: `${zoom * 100}%` }}>
+    <div ref={sheetNode} className="page-pins-sheet" style={{ aspectRatio: image?.width ? image.width / image.height : ratio, width: `${zoom * 100}%` }}>
       {focusBox && <span key={focus.key} ref={focusRef} className="page-pins-focus" aria-hidden="true" style={{ left: `${focusBox.x * 100}%`, top: `${focusBox.y * 100}%`, width: `${focusBox.width * 100}%`, height: `${focusBox.height * 100}%` }} />}
       {/* A spot with no recorded position: outline the whole page and say so, rather than show nothing. */}
       {focus && !focus.quads?.length && focus.info && image?.url && <>

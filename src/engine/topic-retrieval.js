@@ -26,17 +26,17 @@ function* originalPassages(pages, characters) {
 }
 
 /** Bounded lexical candidates are found before spread sampling; neither scan is an embedding or a semantic index. */
-export function buildDocumentEvidence(pages, { maxPassages = 240, characters = 800, queries = [] } = {}) {
+export function buildDocumentEvidence(pages, { maxPassages = 240, characters = 800, queries = [], tokenize = terms } = {}) {
   maxPassages = bounded(maxPassages, TOPIC_RETRIEVAL_LIMITS.passages);
   characters = bounded(characters, TOPIC_RETRIEVAL_LIMITS.characters, 1);
   const uniqueQueries = [...new Set(queries.filter(query => typeof query === 'string' && query.trim()))];
   const eligibleQueries = uniqueQueries.filter(query => query.length <= TOPIC_RETRIEVAL_LIMITS.queryCharacters);
-  const searches = eligibleQueries.slice(0, TOPIC_RETRIEVAL_LIMITS.queries).map(query => ({ query, terms: terms(query), matchedPassages: 0, best: [] }));
+  const searches = eligibleQueries.slice(0, TOPIC_RETRIEVAL_LIMITS.queries).map(query => ({ query, terms: tokenize(query), matchedPassages: 0, best: [] }));
   const frequencies = new Map(searches.flatMap(search => search.terms).map(term => [term, 0]));
   let scannedPassages = 0;
   for (const passage of originalPassages(pages, characters)) {
     scannedPassages++;
-    const words = new Set(terms(passage.text));
+    const words = new Set(tokenize(passage.text));
     for (const term of frequencies.keys()) if (words.has(term)) frequencies.set(term, frequencies.get(term) + 1);
   }
   // Same evenly spread indices as the original pool, held without materializing all original passages.
@@ -45,7 +45,7 @@ export function buildDocumentEvidence(pages, { maxPassages = 240, characters = 8
   const diverse = [];
   for (const passage of originalPassages(pages, characters)) {
     if (spreadIndices.has(passage.passageIndex)) diverse.push(passage);
-    const words = new Set(terms(passage.text));
+    const words = new Set(tokenize(passage.text));
     for (const search of searches) {
       const matched = search.terms.filter(term => words.has(term));
       if (!matched.length) continue;
