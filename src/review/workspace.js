@@ -665,6 +665,11 @@ function consistencyTask(finding) {
       `The results refer to the group that was ${item.marker}. The summary makes a wider claim.`,
       'Ask the author who was included. If the evidence only covers the sample, keep that limit in the summary.',
       'A result for everyone in a sample may not hold for the whole population.');
+    if (item.method === 'opposed-wording') return task(
+      'Check the wording around this figure',
+      `One passage says “${item.markers[0]}” and the other says “${item.markers[1]}”. The figures match.`,
+      'Compare the groups, dates and source notes. Ask the author which description applies before changing either passage.',
+      'The wording can reverse a comparison or change how certain a result sounds.');
     if (item.method === 'missing-qualification') return task(
       'Check whether the summary needs a qualification',
       `The results include “${item.marker}”. The summary repeats the figure without that wording.`,

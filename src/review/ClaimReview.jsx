@@ -4,8 +4,9 @@ import { Button, Checkbox, Select } from '../ui/react.jsx';
 import { claimQuestion } from '../export/claim-question.js';
 import { downloadBlob } from '../export/download.js';
 import { safeFilename } from '../export/snapshot.js';
-import { claimToken, normalizeTerm, findClaimEvidence, pairId, relatedStatements } from './claim-evidence.js';
-import { summaryChoices, findRelatedPassages } from './summary-evidence.js';
+import { claimToken, normalizeTerm, pairId, relatedStatements } from './claim-evidence.js';
+import { editorSearch } from './editor-search.js';
+import { summaryChoices } from './summary-evidence.js';
 import { actions, orderedDecisions } from '../export/designer-handoff.js';
 import { ClaimDecisions } from './ClaimDecisions.jsx';
 import { PairDecision } from './PairDecision.jsx';
@@ -15,6 +16,9 @@ function Passage({ target, terms = [], onInspect, number, compare = false, child
   const pieces = (target.displayText || target.text).split(claimToken);
   return <section className="heading-review-pair">
     {children || <strong>Page {target.page}</strong>}
+    {target.contrast && <p><strong>Check the wording.</strong> {target.contrast[0] === target.contrast[1]
+      ? `Both passages say “${target.contrast[0]}”, but the groups may be in reverse order. Check which group the figure describes.`
+      : `Your claim says “${target.contrast[0]}”. This passage says “${target.contrast[1]}”. Compare the groups, their order and any limits on the claim.`}</p>}
     {target.context && <p className="model-note">{target.context}</p>}
     <p className="heading-review-excerpt">{pieces.map((piece, i) =>
       (compare ? /^\d/.test(piece) : terms.includes(normalizeTerm(piece))) ? <mark key={i}>{piece}</mark> : piece)}</p>
@@ -26,7 +30,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
   const [pair, setPair] = useState(initialPair);
   const [input, setInput] = useState('');
   const choices = useMemo(() => summaryChoices(report), [report]);
-  const [related, setRelated] = useState(false);
+  const [related, setRelated] = useState(true);
   const [source, setSource] = useState(null);
   const [result, setResult] = useState(null);
   const [selected, setSelected] = useState([]);
@@ -38,6 +42,15 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
   const [notice, setNotice] = useState('');
   const status = useRef(null);
   const form = useRef(null);
+  const decision = useRef(null);
+  const showDecision = () => {
+    const heading = decision.current;
+    const pane = heading.closest('.page-pins-detail-pane');
+    heading.focus({ preventScroll: true });
+    if (pane && pane.scrollHeight > pane.clientHeight) {
+      pane.scrollTop += heading.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12;
+    } else heading.scrollIntoView({ block: 'start' });
+  };
   const pairs = relatedStatements(report);
   const [error, setError] = useState('');
   const hasDraft = selected.length > 0 || Object.values(notes).some(value => value.trim()) || action !== 'hold' || (result && target !== result.query);
@@ -48,7 +61,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     setResult(null);
     setInput('');
     setSource(null);
-    setRelated(false);
+    setRelated(true);
     setSelected([]);
     setNotes({});
     setTarget('');
@@ -67,7 +80,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     setResult(item.result);
     setSource(item.result.source || null);
     setInput(item.result.query);
-    setRelated(!item.result.source && !!item.result.related);
+    setRelated(!!item.result.related);
     setSelected(item.selected);
     setNotes({ [item.action]: item.note });
     setTarget(item.target);
@@ -138,7 +151,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     {!editing && <form ref={form} onSubmit={event => {
       event.preventDefault();
       if (result && !changed) return;
-      const next = source || related ? findRelatedPassages(report, input, source) : findClaimEvidence(report, input);
+      const next = editorSearch(report, input, source, !!source || related);
       if (next.error) { setError(next.error); return; }
       setError('');
       setSelected([]);
@@ -156,9 +169,9 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
         value={input} spellCheck={false} autoComplete="off"
         onChange={event => { setSource(null); setInput(event.target.value); setError(''); }}
         placeholder="For example, households reached" />
-      {!source && <Checkbox className="claim-include" label="Look for related wording (English)" checked={related}
+      {!source && <Checkbox className="claim-include" label="Include related wording (English)" checked={related}
         onChange={event => { setRelated(event.target.checked); setError(''); }} />}
-      {(source || related) && <p className="model-note">Looks for similar words and gives more weight to matching dates and places. Check the meaning yourself.</p>}
+      {(source || related) && <p className="model-note">Combines word and number matches with related wording. Check dates, groups and units on the page.</p>}
       {changed && hasDraft && <p>A new search clears your note and selections. Save any changes you want to keep.</p>}
       <Button type="submit" variant="primary" disabled={!input.trim() || !!result && !changed}>
         {changed && hasDraft ? 'Clear draft and find passages' : source ? 'Compare with other pages' : 'Find passages'}
@@ -167,21 +180,22 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     </form>}
     {changed && <p>Still showing results for “{result.query}”. Run the search again to see new matches.</p>}
     <p ref={status} role="status">{result && (result.count
-      ? result.related ? `Showing ${result.matches.length} of ${result.count} possible matches${result.source ? ' on other pages' : ''}. Check dates, groups and highlighted numbers. The first match may be about something else.`
-        : `Showing ${result.matches.length} of ${result.count} passages with matching words or numbers. A match doesn’t confirm the claim.`
-      : result.related ? 'No close match found. Try ordinary keyword search or check the page images.' : 'No matching text found. Try fewer words or another spelling. Text inside images may be missing.')}</p>
+      ? `Showing ${result.matches.length} possible ${result.matches.length === 1 ? 'match' : 'matches'}${result.source ? ' on other pages' : ''}. A match doesn’t confirm the claim.`
+      : 'No matching text found. Try fewer words or another spelling. Text inside images may be missing.')}</p>
     {editing && <><p>Editing a decision for “{result.query}”</p><Button onClick={() => reset('Edit cancelled.')}>Cancel edit</Button></>}
     {result && <>
       {result.source && <><strong>Summary to verify</strong><Passage target={result.source} onInspect={onInspect} compare /></>}
-      {result.matches.length > 0 && <p>{result.source ? 'The summary is included automatically.' : 'Do the dates, groups and units agree?'} Select up to two excerpts. Add your decision below the list.</p>}
+      {result.matches.length > 0 && <p>{result.source ? 'The summary is included automatically.' : 'Do the dates, groups and units agree?'} Select up to two excerpts. The handoff includes the nearby text shown with each selection.</p>}
       <div className="heading-review-list">{result.matches.map((target, index) => <div key={target.passageIndex}>
         <Passage compare={result.related} number={index + 1} target={target} terms={result.terms} onInspect={onInspect}>
           <Checkbox className="claim-include" label={`Include excerpt ${index + 1} from page ${target.page}`}
           checked={selected.includes(target)} disabled={selected.length === 2 && !selected.includes(target)}
           onChange={event => setSelected(event.target.checked ? [...selected, target] : selected.filter(t => t !== target))} />
         </Passage>
+        {selected.includes(target) && result.matches.length > 2 &&
+          <Button onClick={showDecision}>Go to decision ({selected.length} selected)</Button>}
       </div>)}</div>
-      <h3>Decision for the designer</h3>
+      <h3 ref={decision} tabIndex={-1}>Decision for the designer</h3>
       {!result.source && <Textarea id="claim-target" label="Draft line or location" rows={2} value={target}
         onChange={event => setTarget(event.target.value)} spellCheck={false} placeholder="Identify the line the designer should review" />}
       {!selected.length && <p className="model-note">No supporting excerpts selected.</p>}

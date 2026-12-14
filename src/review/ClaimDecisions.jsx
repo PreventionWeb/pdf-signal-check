@@ -34,7 +34,7 @@ export function ClaimDecisions({ file, hash, items, onEdit, onRemove, editing, n
           <strong>{actions.find(a => a.value === item.action).label}</strong>
           <p>{item.result.source ? `Summary, page ${item.result.source.page} · ${item.result.source.displayText || item.result.source.text}` : item.target}</p>
           {item.note && <p>{item.note}</p>}
-          {item.selected.map((p, i) => <p key={i} className="model-note">{item.result.pair && `Excerpt ${i + 1} · `}Page {p.page} · {p.displayText || p.text}</p>)}
+          {item.selected.map((p, i) => <p key={i} className="model-note">{item.result.pair && `Excerpt ${i + 1} · `}Page {p.page} · {p.displayText || p.text}{p.context && '\n' + p.context}</p>)}
           <Button disabled={!!editing} onClick={() => { setRemoving(null); onEdit(item); }}>Edit decision {index + 1}</Button>
           {removing === item && !editing ? <>
             <Button onClick={() => { onRemove(item); setRemoving(null); }}>Confirm removal</Button>

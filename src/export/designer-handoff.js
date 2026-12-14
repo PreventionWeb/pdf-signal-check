@@ -33,7 +33,7 @@ export function designerHandoff(file, decisions) {
         note.trim() && [caption, note.trim()].join('\n'),
         ...selected.map((p, i) => [
           result.pair ? 'Excerpt ' + (i + 1) + ' from PDF page ' + p.page : 'Supporting excerpt from PDF page ' + p.page,
-          p.displayText || p.text, result.pair && p.context && 'Context in the PDF — ' + p.context,
+          p.displayText || p.text, p.context && 'Context in the PDF — ' + p.context,
         ].filter(Boolean).join('\n')),
         !selected.length && 'No supporting excerpt attached.',
       ].filter(Boolean).join('\n\n'));

@@ -1,0 +1,68 @@
+import { expect, test } from 'vitest';
+import { editorSearch, contrastHint } from '../src/review/editor-search.js';
+import { inspectConsistency } from '../src/engine/consistency.js';
+import { designerHandoff } from '../src/export/designer-handoff.js';
+
+const page = (number, ...texts) => {
+  const blocks = texts.map((text, id) => ({ id, key: 'p' + id, role: 'P', text }));
+  return { number, blocks, logicalBlocks: blocks };
+};
+const comparisons = (a, b) => inspectConsistency({
+  metadata: { language: 'en' }, pages: [page(1, a), page(2, b)],
+}).items.filter(item => item.kind === 'same-fact');
+
+test('standard comparisons catch reversed wording with equal figures and retain both originals', () => {
+  for (const [a, b] of [
+    ['Rural households paid 15 percent more than urban households.', 'Rural households paid 15 percent less than urban households.'],
+    ['The change of 21 percent was statistically significant.', 'The change of 21 percent was not statistically significant.'],
+    ['The county gained 18 hectares of wetland last winter.', 'The county lost 18 hectares of wetland last winter.'],
+  ]) {
+    expect(comparisons(a, b)).toMatchObject([{ method: 'opposed-wording', a: { text: a }, b: { text: b } }]);
+    expect(comparisons(a, a)).toEqual([]);
+  }
+});
+
+test('different periods and inverted metrics are not automatic contradictions', () => {
+  const a = 'In 2021, rural households paid 15 percent more than urban households.';
+  const b = 'In 2022, rural households paid 15 percent less than urban households.';
+  expect(comparisons(a, b)).toEqual([]);
+  expect(contrastHint(a, b)).toBeNull();
+  expect(contrastHint('The coastal forecast was 20 percent more accurate than the baseline.',
+    'The coastal forecast had errors 20 percent lower than the baseline.')).toBeNull();
+  expect(contrastHint('The station recorded 15 percent more rain than last year.',
+    'The station did not record 15 percent less rain than last year.')).toBeNull();
+});
+
+test('combined search preserves summary exclusion, deduplicates results and supports a lone number', () => {
+  const source = { page: 1, text: 'Families received storm alerts.' };
+  const report = { pages: [page(1, source.text), page(3, 'A warning reached the family.'), page(5, 'The total was 275.3 tons.')] };
+  const result = editorSearch(report, '', source);
+  expect(result.matches).toMatchObject([{ page: 3 }]);
+  expect(editorSearch(report, source.text, null, false).matches).toMatchObject([{ page: 1 }]);
+  expect(editorSearch(report, '275.3').matches).toMatchObject([{ page: 5 }]);
+  expect(editorSearch(report, '275').matches).toEqual([]);
+});
+
+test('context follows selected excerpts into the handoff without changing source locations', () => {
+  const p = page(7, 'Table 3. Sites inspected', 'Warehouses', 'Open', 'spaces', 'Other', 'Total', '40', '52', '11');
+  p.blocks.forEach((b, i) => { if (i) b.role = i < 6 ? 'TH' : 'TD'; });
+  p.blocks[3].key = p.blocks[2].key;
+  const report = { pages: [p] };
+  const result = editorSearch(report, '52');
+  const passage = result.matches[0];
+  const text = designerHandoff({ name: 'Report.pdf' }, [{ result, target: 'Sites', action: 'hold', note: 'Verify totals', selected: [passage] }]);
+  expect(text).toContain('Warehouses · Open spaces · Other');
+  expect(passage.blockIds).toEqual(p.blocks.map(b => b.id));
+  expect(text).not.toContain('undefined');
+  const prose = page(3, 'The council reported '.repeat(20) + 'that 42 people', 'received a warning the next day.');
+  const match = editorSearch({ pages: [prose] }, 'warning').matches[0];
+  expect(match.context).toContain('42 people');
+  expect(match.blockIds).toEqual([1]);
+});
+
+test('reversing groups also reverses the expected comparison direction', () => {
+  const draft = 'North district queues were 15 minutes longer than south district queues.';
+  expect(contrastHint(draft, 'South district queues were 15 minutes shorter than north district queues.')).toBeNull();
+  expect(contrastHint(draft, 'South district queues were 15 minutes longer than north district queues.')).toEqual(['longer', 'longer']);
+  expect(contrastHint('New pumps will save 120 hours of maintenance.', 'New pumps could save 120 hours of maintenance.')).toEqual(['will', 'could']);
+});
