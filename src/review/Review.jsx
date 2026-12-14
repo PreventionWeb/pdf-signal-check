@@ -276,23 +276,27 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     if (narrow || kind === "summary") requestFocus(value => value + 1);
   };
   const lead = (open = openSpecial) => <>
-    <ResultHero comparisons={pending.length > 0 && <Button onClick={() => {
-      inviteRef.current?.scrollIntoView({ block: "start" });
-      inviteRef.current?.querySelector("button")?.focus({preventScroll:true});
-    }}>Compare {pending.length} summary {pending.length === 1 ? "figure" : "figures"}</Button>} hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
+    <ResultHero comparisons={pending.length > 0 && <>
+      <p><strong>Optional editorial review</strong><br />
+        {guide.rows.length} summary {guide.rows.length === 1 ? "claim" : "claims"} outside the PDF issue count.</p>
+      <Button onClick={() => {
+        inviteRef.current?.scrollIntoView({ block: "start" });
+        inviteRef.current?.querySelector("button")?.focus({ preventScroll: true });
+      }}>Compare {pending.length} suggested {pending.length === 1 ? "claim" : "claims"}</Button>
+    </>} hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
     {guide.rows.length > 0 && <section ref={inviteRef} className="summary-invite">
       <strong>Before publishing</strong>
       {pending.length > 0 && <>
-        <p>These summary figures may need a closer look. Compare the passages before deciding.</p>
+        <p>Start with these suggested comparisons or review the selected claims in page order.</p>
         {pending.map(result => <button key={summaryId(result.source)} type="button" className="claim-source"
           onClick={() => open("summary", result)}>
           <b>{result.matches[0].guidance.title} · Pages {result.source.page} and {result.matches[0].page}</b><br />
           {result.source.text}
         </button>)}
       </>}
-      <Button onClick={() => open("summary")}>Review summary claims</Button>
+      <Button onClick={() => open("summary")}>Review summary claims ({guide.rows.length})</Button>
       <p>{guide.done} of {guide.rows.length} decisions recorded{guide.held > 0 && ` · ${guide.held} held for the author`}</p>
       {suggestions === null && guide.done < guide.rows.length && <p>Automatic comparisons aren’t available for this review. You can still compare claims one at a time.</p>}
       This optional review covers selected statements and doesn’t affect the score.
