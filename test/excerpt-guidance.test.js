@@ -84,3 +84,20 @@ test('a nationwide percentage can be lower than the regional rate', () => {
   expect(hint('Alerts reached 63% of residents nationwide.')).not.toBe('Check the group');
   expect(hint('In towns alerts reached 82% of residents.')).not.toBe('Check the group');
 });
+
+test('shows the gap without asserting direction, and separates percentage points from percent', () => {
+  const rates = 'School attendance was 76% in May and 81% in June.';
+  expect(excerptGuidance('School attendance fell by 5 percentage points.', rates).detail).toContain('differ by 5 percentage points');
+  expect(excerptGuidance('School attendance fell by 5%.', rates).title).not.toBe('Compare the difference');
+  const visits = 'Crews visited 12 schools in March and 21 in April.';
+  expect(excerptGuidance('Crews visited 21 schools in April, 8 more than in March.', visits).detail).toContain('differ by 9');
+  expect(excerptGuidance('Crews visited 8 more schools.', visits.replace('12', '12%')).title).not.toBe('Compare the difference');
+});
+
+test('never relabels a percentage point change as a relative percentage', () => {
+  const change = 'Vaccination coverage fell by 4 percentage points.';
+  expect(excerptGuidance(change, 'Vaccination coverage fell by 4%.')).toMatchObject({
+    title: 'Check the units', detail: expect.stringContaining('percentage points'),
+  });
+  expect(excerptGuidance(change, 'Vaccination coverage reached 71%.').detail).toContain('4 percentage points');
+});

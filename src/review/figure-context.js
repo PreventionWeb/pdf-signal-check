@@ -66,6 +66,30 @@ function periodHint(query, sentence, label) {
   };
 }
 
+// Explain arithmetic only. The order of numbers in prose does not establish
+// which group is larger, or whether the direction of change is correct.
+export function differenceHint(query, wanted, best) {
+  const { found, sentence, overlap } = best;
+  if (overlap < 2 || found.length !== 2 || wanted.length > 2 ||
+      [...found, ...wanted].some(f => !/^\d{1,12}$/.test(f.value)) ||
+      /[−+–-]\s*\d|\b(?:thousand|million|billion|trillion)\b/i.test(query + ' ' + sentence)) return null;
+  const [a, b] = found;
+  if (a.points || b.points || a.percent !== b.percent) return null;
+  const difference = Math.abs(Number(a.value) - Number(b.value));
+  const amount = wanted.find(f => {
+    const after = query.slice(f.index + f.raw.length);
+    return a.percent ? /^\s*percentage points?\b/i.test(after) :
+      !f.percent && !f.points && (/^\s+(?:[a-z]+\s+)?(?:more|fewer|less|higher|lower)\b/i.test(after) ||
+        /\b(?:increased|decreased|fell|rose|grew|dropped) by\s*$/i.test(query.slice(0, f.index)));
+  });
+  if (!amount || wanted.some(f => f !== amount && !best.sameFormat.includes(f))) return null;
+  const unit = a.percent ? (difference === 1 ? ' percentage point' : ' percentage points') : '';
+  return {
+    title: 'Compare the difference',
+    detail: `${a.label} and ${b.label} differ by ${difference}${unit}. Check that the units, groups and direction agree with the claim.`,
+  };
+}
+
 function differentCoverage(claim, match, query, sentence, found) {
   if (!claim.percent || !/\b(?:across the|nationwide|coastwide|overall|countrywide|nationally)\b/i.test(query)) return false;
   const broad = /^\s*(?:%|per\s*cent)\s+(?:nationwide|coastwide|overall|countrywide|nationally)\b/i;
@@ -87,7 +111,7 @@ export function figureContext(query, wanted, years, best) {
   if (!best.overlap) return null;
   const { sentence, found } = best;
   for (const claim of best.sameFormat) {
-    const matches = found.filter(f => f.value === claim.value && f.percent === claim.percent);
+    const matches = found.filter(f => f.value === claim.value && f.percent === claim.percent && f.points === claim.points);
     if (matches.length !== 1 || wanted.filter(f => f.value === claim.value).length !== 1) continue;
     const match = matches[0], a = local(query, claim), b = local(sentence, match);
     const label = claim.label;

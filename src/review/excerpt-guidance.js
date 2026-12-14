@@ -1,4 +1,4 @@
-import { compareScales, figureContext } from './figure-context.js';
+import { compareScales, differenceHint, figureContext } from './figure-context.js';
 import { claimToken, normalizeTerm } from './claim-evidence.js';
 
 // Describe what the editor can see in the quoted text only. A matching
@@ -15,8 +15,10 @@ function figures(text) {
     const value = normalizeTerm(match[0]);
     if (!/^\d/.test(value) || year.test(value)) continue;
     if (/\b(?:chapter|section|figure|table|page|appendix)\s*$/i.test(text.slice(0, match.index))) continue;
-    const percent = percentage.test(text.slice(match.index + match[0].length));
-    values.push({ index: match.index, raw: match[0], value, percent, label: match[0] + (percent ? '%' : '') });
+    const after = text.slice(match.index + match[0].length);
+    const points = /^\s*(percentage points?)\b/i.exec(after)?.[1];
+    const percent = !points && percentage.test(after);
+    values.push({ index: match.index, raw: match[0], value, percent, points:!!points, label: match[0] + (points ? ' ' + points : percent ? '%' : '') });
   }
   return values;
 }
@@ -34,26 +36,33 @@ export function excerptGuidance(query, text) {
     const words = tokens(sentence);
     const found = figures(sentence);
     const shared = wanted.filter(a => found.some(b => a.value === b.value));
-    const sameFormat = shared.filter(a => found.some(b => a.value === b.value && a.percent === b.percent));
+    const sameFormat = shared.filter(a => found.some(b => a.value === b.value && a.percent === b.percent && a.points === b.points));
     return { sentence, found, shared, sameFormat, years: words.filter(t => year.test(t)),
       overlap: new Set(words.filter(t => subjects.has(t))).size };
   });
   const best = sentences.sort((a, b) => b.sameFormat.length - a.sameFormat.length ||
     b.shared.length - a.shared.length || b.overlap - a.overlap)[0];
   const missing = wanted.filter(a => !sentences.some(s => s.shared.includes(a)));
+  if (missing.length) {
+    const difference = differenceHint(query, wanted, best);
+    if (difference) return difference;
+  }
   if (!best.shared.length) {
     const converted = compareScales(query, wanted, best);
     if (converted) return converted;
     const other = figures(text);
     return {
       suggest: best.overlap >= 3 && best.found.length === 1 && wanted.length === 1 &&
-        !best.found[0].percent && !wanted[0].percent && !years.length && !best.years.length &&
+        !best.found[0].percent && !wanted[0].percent && !best.found[0].points && !wanted[0].points && !years.length && !best.years.length &&
         !/\b(?:thousand|million|billion|trillion)\b/i.test(query + ' ' + best.sentence),
       title: other.length ? 'Different figures' : 'Related wording only',
       detail: `This excerpt doesn’t show ${wanted[0].label}. Check whether the same measure is expressed another way.`,
     };
   }
   const label = best.shared[0].label;
+  if (!best.sameFormat.length && (best.shared[0].points || best.found.some(f => f.points && f.value === best.shared[0].value))) return {
+    title: 'Check the units', detail: 'One passage uses percentage points. Check whether the other gives a percentage, a count or a change in the rate.',
+  };
   if (!best.sameFormat.length) return {
     title: 'Check the units', detail: `One passage uses a percentage for ${best.shared[0].value} and the other doesn’t. Compare the count and the percentage.`,
   };
