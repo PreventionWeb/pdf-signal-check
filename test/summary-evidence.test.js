@@ -152,3 +152,17 @@ test('rejects an interrupted count but allows a reference after a complete sente
     line(4, current, 20, 551), line(5, '1', 70, 555, 6)];
   expect(guided(blocks).map(s => s.text)).toEqual([current]);
 });
+
+test('shortlists by importance but resumes in reading order even with unordered block IDs', () => {
+  const opening = 'The office maintains 33 emergency radios.';
+  const choices = summaryChoices({ pages: [{number:1, blocks:[
+    block(1,'Highlights','H1'), block(17, opening), block(4, summary),
+    ...Array.from({length:11}, (_, i) => block(30+i, 'Teams visited ' + (10+i) + ' schools.')),
+  ]}, pages[1]] });
+  const guide = summaryProgress(choices);
+  expect(guide.rows).toHaveLength(12);
+  expect(guide.next.text).toBe(opening);
+  const resumed = summaryProgress(choices, [{id:summaryId(guide.next), action:'hold'}]);
+  expect(resumed.next.text).toBe(summary);
+  expect(resumed.held).toBe(1);
+});

@@ -71,6 +71,7 @@ function passages(item) {
 
 export function summaryChoices(report) {
   const choices = [], sentences = [];
+  let readingOrder = 0;
   if (report.pages.length < 2) return choices;
   for (const page of report.pages) {
     let blocks = page.blocks || [];
@@ -100,7 +101,7 @@ export function summaryChoices(report) {
         const [priority, prompt] = cue(passage.text);
         if (section.inferred && !/^[A-Z0-9]/.test(passage.text)) continue;
         const pool = current.text.length > claimLimit ? sentences : choices;
-        pool.push({ ...passage, priority, prompt });
+        pool.push({ ...passage, priority, prompt, readingOrder: readingOrder++ });
         pool.sort((a, b) => b.priority - a.priority);
         if (pool.length > 12) pool.pop();
       }
@@ -154,6 +155,8 @@ export function summaryProgress(choices, decisions = []) {
   const rows = choices.filter(item => item.priority > 0).map(source => ({
     source, decision: saved.get(summaryId(source)),
   }));
+  // Priority selects the shortlist. Walk that shortlist in document order.
+  rows.sort((a, b) => a.source.readingOrder - b.source.readingOrder);
   const remaining = rows.filter(row => !row.decision);
   const held = rows.filter(row => row.decision?.action === 'hold').length;
   return { rows, next: remaining[0]?.source, done: rows.length - remaining.length, held };
