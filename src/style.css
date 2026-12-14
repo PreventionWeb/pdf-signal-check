@@ -1084,7 +1084,8 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .claim-review .mg-form-textarea { width: 100%; max-width: 100%; }
 .claim-review .mg-button { margin-block: 8px; }
 .claim-review .claim-include { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-.claim-review .claim-save { position: sticky; bottom: 0; background: rgb(var(--mg-color-neutral-0)); padding: 4px 0; z-index: 1; }
+.claim-review .claim-source { display: block; width: 100%; padding: 12px 4px; background: transparent; border: 0; border-bottom: 1px solid rgb(var(--mg-color-neutral-200)); color: rgb(var(--mg-color-interactive)); text-align: start; font: inherit; cursor: pointer; }
+.claim-review .claim-source:hover, .claim-review .claim-source:focus-visible { text-decoration: underline; }
 .claim-review .claim-include { scroll-margin-block: 96px; }
 .claim-review .claim-include label { cursor: pointer; }
 .claim-review summary { font-weight: 700; cursor: pointer; }

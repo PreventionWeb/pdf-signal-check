@@ -31,7 +31,7 @@ export function relatedStatements(report) {
 
 // Preserve visibly raised link numbers so a note marker beside a count is not
 // mistaken for another value. Do not infer the meaning of the link or change the receipt.
-function withRaisedLinks(report, passage) {
+export function withRaisedLinks(report, passage) {
   const page = report.pages.find(p => p.number === passage.page);
   const ids = new Set(passage.blockIds);
   const blocks = page.blocks.filter(block => ids.has(block.id));

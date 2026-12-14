@@ -4,18 +4,22 @@ const bounded = (value, fallback, minimum = 0) => Number.isFinite(value) ? Math.
 export const TOPIC_RETRIEVAL_LIMITS = Object.freeze({ passages: 240, characters: 800, queries: 13, queryCharacters: 350, lexicalPerQuery: 4, selected: 8 });
 
 // Yield one bounded excerpt at a time. Re-scanning the existing report avoids keeping a second full-text index.
-function* originalPassages(pages, characters) {
+export function* originalPassages(pages, characters, paragraphs = false) {
   let index = 0;
   for (const page of pages) {
-    let passage = null;
+    let passage = null, previous;
     for (const block of page.blocks || []) {
       if (!block.text?.trim()) continue;
       for (let offset = 0; offset < block.text.length; offset += characters) {
         const chunk = block.text.slice(offset, offset + characters);
-        if (!passage || passage.text.length + chunk.length + 1 > characters) {
+        // A footnote link may split one sentence across two paragraph keys.
+        const newParagraph = paragraphs && block.role === 'P' && block.key && previous?.role !== 'Link' &&
+          !passage?.keys.includes(block.key);
+        if (!passage || newParagraph || passage.text.length + chunk.length + 1 > characters) {
           if (passage?.text.trim()) yield { ...passage, passageIndex: index++ };
           passage = { page: page.number, text: '', keys: [], blockIds: [], source: 'document excerpt' };
         }
+        previous = block;
         passage.text += `${passage.text ? ' ' : ''}${chunk}`;
         if (block.key && !passage.keys.includes(block.key)) passage.keys.push(block.key);
         if (block.id != null && !passage.blockIds.includes(block.id)) passage.blockIds.push(block.id);
