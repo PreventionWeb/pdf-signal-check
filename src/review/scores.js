@@ -81,7 +81,7 @@ function travel(report) {
     { id: 'bookmarks', label: 'Bookmarks for navigation', weight: 3, score: status('outline') === 'present' || status('outline') === 'not-needed' ? 1 : status('outline') === 'opportunity' ? 0 : null },
     { id: 'links', label: 'Links are tagged', weight: 2, score: status('links') === 'present' ? (report.links.linksTagged === 'all' ? 1 : 0) : null },
     { id: 'licence', label: 'Licence and identifier are saved', weight: 2, score: Array.isArray(missing) ? ['rights', 'identifier'].filter(field => !missing.includes(field)).length / 2 : null },
-    { id: 'data', label: 'Charts have a data table or file', weight: 2, score: status('figureData') === 'present' ? 1 : status('figureData') === 'opportunity' ? 0 : null },
+    { id: 'data', label: 'Figures have a nearby table or data file', weight: 2, score: status('figureData') === 'present' ? 1 : status('figureData') === 'opportunity' ? 0 : null },
     { id: 'references', label: 'Cross-references are links', weight: 1, score: status('crossReferences') === 'present' ? 1 : status('crossReferences') === 'requires-review' ? 0 : null },
     { id: 'description-file', label: 'A description for reuse is attached', weight: 1, score: report.machineMetadata?.structuredData ? (report.machineMetadata.structuredData.length ? 1 : 0) : null },
   ];

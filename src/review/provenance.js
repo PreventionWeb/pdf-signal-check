@@ -112,15 +112,23 @@ export function aiInvolvement(finding, report) {
   const images = report.imageScreening?.inferencePerformed === true ? report.imageScreening : null;
   const descriptions = members.map(member => member.comparison?.description).filter(Boolean);
   const pictured = descriptions.filter(item => item.image);
+  const flagged = pictured.filter(item => item.image.mismatch).length;
   if (pictured.length) {
-    const flagged = pictured.filter(item => item.image.mismatch).length;
-    lines.push(`The on-device image model compared ${plural(pictured.length, 'description')} with ${pictured.length === 1 ? 'its picture' : 'their pictures'}${flagged ? ` and listed ${flagged === 1 ? 'the one' : `the ${flagged}`} that matched least well first` : ' and found nothing to flag'}.`);
+    const pictures = pictured.length === 1 ? 'its picture' : 'their pictures';
+    const result = flagged
+      ? ` and listed ${flagged === 1 ? 'the one' : `the ${flagged}`} that matched least well first.`
+      : '. It did not flag any pairs, but it can miss swapped descriptions. Check each picture against its description.';
+    lines.push(`The on-device image model compared ${plural(pictured.length, 'description')} with ${pictures}${result}`);
   }
   const captioned = descriptions.filter(item => item.ai?.inferencePerformed === true || item.ai?.status);
   if (captioned.length) lines.push(`The on-device AI compared ${plural(captioned.length, 'description')} with ${captioned.length === 1 ? 'its caption' : 'their captions'}.`);
+  const uncertain = captioned.filter(item => item.ai.status === 'uncertain').length;
+  if (uncertain) lines.push(`It couldn’t tell whether ${captioned.length === 1 ? 'they' : plural(uncertain, 'pair')} matched. Check the image itself, including any chart values.`);
   const pages = new Set(members.map(member => member.comparison?.figure).filter(figure => figure && !figure.tagged).map(figure => figure.page));
   // Only graphics it couldn't settle: ones it called content or decoration have their own outcome elsewhere.
   const looked = images && pages.size ? (images.items || []).filter(item => pages.has(item.page) && imageVerdict(item, report.decorative?.items?.[item.index]) === 'unclear') : [];
   if (looked.length) lines.push(`The on-device image model also looked at ${plural(looked.length, 'graphic')} here and couldn’t tell whether ${looked.length === 1 ? 'it carries' : 'they carry'} information, so ${looked.length === 1 ? 'it stays' : 'they stay'} for you to decide.`);
-  return lines.length ? { decided: false, text: `${lines.join(' ')} AI can be wrong.` } : null;
+  if (!lines.length) return null;
+  if (flagged || (!pictured.length && !uncertain)) lines.push('AI can be wrong.');
+  return { decided: false, text: lines.join(' ') };
 }

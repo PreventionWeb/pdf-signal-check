@@ -542,7 +542,7 @@ function travelTask(finding) {
   }
   if (path === 'figureData' && finding.category === 'opportunity') {
     const pages = [...new Set(c.figures || [])], count = (c.figures || []).length;
-    return task(`Share the data behind charts (${count})`,
+    return task('If any images are charts, share their data',
       `${count === 1 ? `The image labelled as a figure on page ${pages[0]} has` : `${count} images labelled as figures, on page${pages.length === 1 ? '' : 's'} ${pages.join(', ')}, have`} no data table nearby and no data file attached. If ${count === 1 ? 'it is a chart' : 'they are charts'}, a table or data file makes exact values easier for people and research tools to reuse.`,
       'For charts, add the values as a table near the chart, or attach the data as a CSV file when you export. Photos and illustrations don’t need this.',
       'A description explains the chart’s main finding; a data table or file lets people and software inspect and reuse its values. This check doesn’t confirm that a nearby table holds the chart’s values.');
