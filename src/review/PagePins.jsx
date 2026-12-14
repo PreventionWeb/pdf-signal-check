@@ -146,10 +146,10 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     return () => observer.disconnect();
   }, [shown, pages.length]);
   const [pageInput, setPageInput] = useState("");
-  const [enlarge, setEnlarge] = useState(null);
+  const [enlarge, setEnlarge] = useState(false);
   const excerpt = (special === "claims" || special === "summary") && mode === "issues" && !!focus?.quads?.length;
-  // Fit guided comparisons on wide screens unless the reader has chosen a scale.
-  const enlarged = excerpt && (enlarge ?? (special === "summary" && !summaryLeads));
+  // Keep surrounding lines in view until the reader asks to enlarge an excerpt.
+  const enlarged = excerpt && enlarge;
   const [fitZoom, setFitZoom] = useState(1);
   const total = (report.pages || []).length;
   const zoom = enlarged ? fitZoom : ZOOMS[zoomIndex];
