@@ -1,0 +1,191 @@
+{
+  "docs": [
+    {
+      "id": 1,
+      "url": "https://pubs.usgs.gov/circ/1441/circ1441.pdf",
+      "sha256": "ef0e2caa3bd7769fde0de383f6668ba2559d8b716a38bfec6bed027729061f88"
+    },
+    {
+      "id": 4,
+      "url": "https://www.nhc.noaa.gov/data/tcr/AL092022_Ian.pdf",
+      "sha256": "804d2a867917d4ab157e5b2b1e444d21d306379a08d07ffd7059d157a4b15fce"
+    },
+    {
+      "id": 6,
+      "url": "https://www.cdc.gov/nchs/data/databriefs/db521.pdf",
+      "sha256": "8bcc81dd4b38e3ddf7bdfdeaaf3f9f39903cb634839cd5339a0e2e21f1681ecb"
+    },
+    {
+      "id": 7,
+      "url": "https://www.epa.gov/sites/default/files/2021-01/documents/2018_ff_fact_sheet_dec_2020_fnl_508.pdf",
+      "sha256": "94f6dde3c23054319c89fde6b19e8230d150a0b5e45088a9aace4a1fd5cdcd75"
+    },
+    {
+      "id": 9,
+      "url": "https://pubs.usgs.gov/fs/2018/3035/fs20183035.pdf",
+      "sha256": "cfe9df1d257365210a4e54b07b3044f56edc7493af2d173e4b2e389d33a0927c"
+    }
+  ],
+  "cases": [
+    {
+      "doc": 1,
+      "kind": "number",
+      "page": 15,
+      "anchor": "90",
+      "good": "In 2015, thermoelectric plants, irrigation and public suppliers together accounted for 90% of US water withdrawals.",
+      "bad": "In 2015, thermoelectric plants, irrigation and public suppliers together accounted for 80% of US water withdrawals."
+    },
+    {
+      "doc": 1,
+      "kind": "scope",
+      "page": 30,
+      "anchor": "186",
+      "good": "Nevada residents who supplied their own household water used 186 gallons per person per day in 2015.",
+      "bad": "US residents who supplied their own household water used 186 gallons per person per day in 2015."
+    },
+    {
+      "doc": 1,
+      "kind": "direction",
+      "page": 26,
+      "anchor": "7",
+      "good": "US public water suppliers withdrew 7% less water in 2015 than in 2010.",
+      "bad": "US public water suppliers withdrew 7% more water in 2015 than in 2010."
+    },
+    {
+      "doc": 1,
+      "kind": "qualification",
+      "page": 38,
+      "anchor": "4,070",
+      "good": "The report identifies drought as a likely cause of California’s drop in irrigation withdrawals of 4,070 million gallons a day between 2010 and 2015.",
+      "bad": "The report identifies drought as a proven cause of California’s drop in irrigation withdrawals of 4,070 million gallons a day between 2010 and 2015."
+    },
+    {
+      "doc": 4,
+      "kind": "number",
+      "page": 18,
+      "anchor": "334,000",
+      "good": "The hurricane center’s September 26 broadcast about Ian drew 334,000 views.",
+      "bad": "The hurricane center’s September 26 broadcast about Ian drew 343,000 views."
+    },
+    {
+      "doc": 4,
+      "kind": "scope",
+      "page": 14,
+      "anchor": "60%",
+      "good": "News accounts put the share of homes Ian damaged or destroyed in Pinar del Río province at 60%.",
+      "bad": "News accounts put the share of homes Ian damaged or destroyed in all of Cuba at 60%."
+    },
+    {
+      "doc": 4,
+      "kind": "direction",
+      "page": 15,
+      "anchor": "60",
+      "good": "Through 60 hours, most consensus models predicted Ian’s path more accurately than the hurricane center did.",
+      "bad": "Through 60 hours, most consensus models predicted Ian’s path less accurately than the hurricane center did."
+    },
+    {
+      "doc": 4,
+      "kind": "qualification",
+      "page": 7,
+      "anchor": "945",
+      "good": "The report describes Ian’s minimum pressure of 945 millibars at mainland Florida landfall as an estimate.",
+      "bad": "The report describes Ian’s minimum pressure of 945 millibars at mainland Florida landfall as a direct measurement."
+    },
+    {
+      "doc": 6,
+      "kind": "number",
+      "page": 1,
+      "anchor": "78.4",
+      "good": "U.S. life expectancy at birth reached 78.4 years in 2023.",
+      "bad": "U.S. life expectancy at birth reached 79.4 years in 2023."
+    },
+    {
+      "doc": 6,
+      "kind": "scope",
+      "page": 2,
+      "anchor": "18.2",
+      "good": "In 2023, U.S. men aged 65 could expect to live another 18.2 years on average.",
+      "bad": "In 2023, U.S. women aged 65 could expect to live another 18.2 years on average."
+    },
+    {
+      "doc": 6,
+      "kind": "direction",
+      "page": 4,
+      "anchor": "7.1%",
+      "good": "The U.S. age-adjusted diabetes death rate fell 7.1% between 2022 and 2023.",
+      "bad": "The U.S. age-adjusted diabetes death rate rose 7.1% between 2022 and 2023."
+    },
+    {
+      "doc": 6,
+      "kind": "qualification",
+      "page": 6,
+      "anchor": "560.2",
+      "good": "The decline in U.S. infant mortality to 560.2 deaths per 100,000 live births in 2023 was statistically insignificant.",
+      "bad": "The decline in U.S. infant mortality to 560.2 deaths per 100,000 live births in 2023 was statistically significant."
+    },
+    {
+      "doc": 7,
+      "kind": "number",
+      "page": 15,
+      "anchor": "681,000",
+      "good": "EPA attributed 681,000 U.S. jobs to recycling and reuse in 2012.",
+      "bad": "EPA attributed 618,000 U.S. jobs to recycling and reuse in 2012."
+    },
+    {
+      "doc": 7,
+      "kind": "scope",
+      "page": 10,
+      "anchor": "70.9",
+      "good": "In 2018, the U.S. recycled 70.9% of discarded steel cans.",
+      "bad": "In 2018, the U.S. recycled 70.9% of discarded aluminum cans."
+    },
+    {
+      "doc": 7,
+      "kind": "direction",
+      "page": 21,
+      "anchor": "275.3",
+      "good": "At 275.3 million tons in 2018, roads and bridges produced more construction and demolition debris than buildings.",
+      "bad": "At 275.3 million tons in 2018, roads and bridges produced less construction and demolition debris than buildings."
+    },
+    {
+      "doc": 7,
+      "kind": "qualification",
+      "page": 5,
+      "anchor": "4.91",
+      "good": "EPA calculated the 2018 daily waste figure of 4.91 pounds per person using a revised method for measuring food waste.",
+      "bad": "EPA calculated the 2018 daily waste figure of 4.91 pounds per person using an unchanged method for measuring food waste."
+    },
+    {
+      "doc": 9,
+      "kind": "number",
+      "page": 1,
+      "anchor": "90",
+      "good": "In 2015, irrigation, thermoelectric plants and public supply represented 90 percent of US withdrawals.",
+      "bad": "In 2015, irrigation, thermoelectric plants and public supply represented 80 percent of US withdrawals."
+    },
+    {
+      "doc": 9,
+      "kind": "scope",
+      "page": 1,
+      "anchor": "98",
+      "good": "Groundwater supplied 98 percent of self-supplied domestic withdrawals in 2015.",
+      "bad": "Groundwater supplied 98 percent of all US withdrawals in 2015."
+    },
+    {
+      "doc": 9,
+      "kind": "direction",
+      "page": 1,
+      "anchor": "82.3",
+      "good": "Fresh groundwater withdrawals rose to 82.3 billion gallons a day in 2015 compared with 2010.",
+      "bad": "Fresh groundwater withdrawals fell to 82.3 billion gallons a day in 2015 compared with 2010."
+    },
+    {
+      "doc": 9,
+      "kind": "qualification",
+      "page": 1,
+      "anchor": "89",
+      "good": "Thermoelectric power explained 89 percent of the nationwide drop in water withdrawals, so other factors also contributed.",
+      "bad": "Thermoelectric power explained 89 percent of the nationwide drop in water withdrawals, so no other factors contributed."
+    }
+  ]
+}

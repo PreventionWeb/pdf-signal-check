@@ -47,3 +47,7 @@ node scripts/smoke-image-model.mjs http://127.0.0.1:4178/
 Invocation explicitly requests the pinned CLIP model assets (about 154 MB for both halves, plus runtime; caches may reduce transfer). Public synthetic assets are processed locally. The [recorded actual browser-WASM smoke](../evaluation/clip-execution-smoke.json) encoded five blank panels with zero usable descriptions and zero text-model inputs, then compared five public illustrations with long descriptions and recorded the 77-token limit. This verifies execution and token scope, not photograph/description accuracy. No real PDF data is part of that receipt.
 
 Verification: 406 tests, production build, actual CLIP worker smoke, and desktop/mobile browser checks at `/pdf-signal-check/`. Independently labelled real-document quality evaluation remains outstanding; these checks do not establish calibrated AI accuracy.
+
+## Public report benchmark
+
+See [the public report benchmark](../evaluation/public-reports/README.md) for source coverage, controlled draft comparisons, eligibility for numerical AI screening and editor search results.
