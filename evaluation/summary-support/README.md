@@ -92,7 +92,7 @@ The baseline editor reviewed a two-page tagged PDF using standard checks and saw
 
 A fresh simulated editor reviewed a second version with a conditional shelter capacity in place of one clean control. The editor recovered all five automatic questions and checked the remaining correct 25% relative increase manually. The green 91 score could still reassure a hurried reader. The headline asked for verification and the paired quotations were easier to read than the small preview. In a third version, a survey statement without numerals replaced the first arithmetic example. Checked the new all-versus-surveyed item at 390 × 844 and inspected all three rendered pages of both downloaded handoffs. The standard desktop trial used 1280 × 850 at a repository-prefixed URL. No human participants or model downloads.
 
-Replaying the captured blocks of the [two hurricane reports](../../docs/reviews/2026-12-14-guided-evidence.md) produced no numerical alerts before or after. This is a check for new noise, not evidence that every statement is correct.
+Replaying the captured blocks of the [two hurricane reports](../../docs/reviews/2026-12-14-editorial-evaluation.md#evidence-and-handoff) produced no numerical alerts before or after. This is a check for new noise, not evidence that every statement is correct.
 
 ## Paraphrase trials
 
