@@ -74,7 +74,7 @@ export function App() {
         onClear: () => controller.clearBatch(),
       }),
   );
-  const batchState = useSyncExternalStore(batch.subscribe, batch.getSnapshot);
+  useSyncExternalStore(batch.subscribe, batch.getSnapshot);
   useEffect(() => {
     const prevent = (e) => e.preventDefault();
     window.addEventListener("dragover", prevent);

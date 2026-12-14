@@ -524,7 +524,7 @@ export const foundOnPages = report => {
     Language: report.consistency ? (language?.name ? `The text reads as ${language.name}` : "The text’s language couldn’t be worked out") : null };
 };
 /** Document properties in the detail pane: every saved value, with pins for the issues about each one. */
-export function PropertiesPanel({ report, entries, selectedNumber = null, onSelect }) {
+export function PropertiesPanel({ report, entries, onSelect }) {
   return <article className="properties-panel">
     <p className="fix-detail-eyebrow">Document properties</p>
     <h2 className="review-detail-title" tabIndex={-1}>What is saved in this PDF</h2>
@@ -532,7 +532,7 @@ export function PropertiesPanel({ report, entries, selectedNumber = null, onSele
     <DocumentProperties metadata={report.metadata} title={null} found={foundOnPages(report)} annotate={label => {
       const related = entries.filter(entry => propertyFor(entry.item) === label);
       return related.length > 0 && <span className="page-pins-property-pins">{related.map(entry =>
-        <TippedPin key={entry.number} entry={entry} selected={entry.number === selectedNumber} onSelect={() => onSelect(entry.item)} />)}</span>;
+        <TippedPin key={entry.number} entry={entry} onSelect={() => onSelect(entry.item)} />)}</span>;
     }} />
   </article>;
 }

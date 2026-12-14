@@ -8,7 +8,7 @@ import { ProcessingPanel } from "../app/ProcessingPanel.jsx";
 import { profileReceipt, profileReasons, reviewSummary, reviewTask, reviewLimitEvidence, reviewLimitText, STANDING_LIMITS, reviewGroups, fixCard, fixBucket } from "./workspace.js";
 import { normalizeFindings } from "./findings.js";
 import { aiInvolvement, checkedWith, findingProvenance, screeningProvenance, screeningLanguageNote, groupedFindingProvenance } from "./provenance.js";
-import { Button, Card, Actions, Tag, Notice } from "../ui/react.jsx";
+import { Button, Card, Actions, Tag } from "../ui/react.jsx";
 import { Help } from "../help/Help.jsx";
 import { IdentityComparison } from "./IdentityComparison.jsx";
 import { OrderComparison, OrderTechnical } from "./OrderComparison.jsx";
@@ -208,10 +208,10 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
       {/* Say plainly when on-device AI flagged this or helped, and how. */}
       {ai && <p className={`fix-ai-note ${ai.decided ? "is-decided" : ""}`}><span className="fix-ai-tag">AI</span>{ai.decided ? " Flagged with on-device AI. " : " "}{ai.text}</p>}
       {card.also?.length > 0 && <div className="fix-also"><p>Doing this should also fix:</p><ul>{card.also.map(text => <li key={text}>{text}</li>)}</ul></div>}
-      {finding.figureGroup ? <FigureGroup key={finding.id} finding={finding} places={places} index={placeIndex} onGo={index => inspect(places[index])} />
+      {finding.figureGroup ? <FigureGroup key={finding.id} finding={finding} index={placeIndex} onGo={index => inspect(places[index])} />
         : /^(heading-|same-image)/.test(finding.comparison?.consistency?.kind || "") && places.length ? <PlaceTextList places={places} index={placeIndex} onGo={index => inspect(places[index])}
             label={{ "heading-split": "Headings split in two", "heading-label": "Labels tagged as headings", "same-image": "The two descriptions" }[finding.comparison.consistency.kind]} />
-        : finding.source?.path?.startsWith("consistency.") || finding.consistencyGroup ? <ConsistencyDetail finding={finding} file={file} report={report} onInspect={inspect} />
+        : finding.source?.path?.startsWith("consistency.") || finding.consistencyGroup ? <ConsistencyDetail finding={finding} onInspect={inspect} />
         : finding.members ? <section aria-label="Headings" className="heading-review-list">
           {finding.members.map(member => <section key={member.id} className="heading-review-pair">
             <h3>{member.comparison?.query || member.title.replace(/^Heading: /, "")}</h3>
@@ -219,13 +219,13 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
             <ShowOnPage target={member.targets?.[0]} onInspect={inspect} />
           </section>)}
         </section>
-        : kind === "title" || kind === "authors" ? <IdentityComparison kind={kind} report={report} file={file} targets={targets} onInspect={inspect} compact />
-        : showOrder ? <OrderComparison report={report} file={file} onInspect={inspect} compact />
+        : kind === "title" || kind === "authors" ? <IdentityComparison kind={kind} report={report} onInspect={inspect} />
+        : showOrder ? <OrderComparison report={report} onInspect={inspect} />
         : kind === "attachments" ? <AttachmentInventory inventory={report.attachments} compact />
         : finding.source?.path === "hiddenInstructions" ? <HiddenInstructions matches={finding.comparison?.matches || []} onInspect={inspect} />
         : finding.source?.checkId === "coverage" && places.length ? <PlaceTextList places={places} index={placeIndex} onGo={index => inspect(places[index])} label="Text screen readers may skip" />
         : finding.source?.path?.startsWith("semantic.") ? <SemanticExcerpts finding={finding} />
-        : finding.comparison?.figure ? <FigureContext key={finding.id} finding={finding} file={file} report={report} targets={targets} onInspect={inspect} />
+        : finding.comparison?.figure ? <FigureContext key={finding.id} finding={finding} targets={targets} onInspect={inspect} />
         : kind === "order" ? null
         : null}
       {/* Issues about saved properties show what is saved now, so the reader needn't open Document properties. */}
@@ -290,7 +290,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
         inviteRef.current?.querySelector("button")?.focus({ preventScroll: true });
       }}>{pending.length ? `See ${pending.length} suggested ${pending.length === 1 ? "comparison" : "comparisons"}` : "Review saved decisions"}</Button>
     </div>} hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
-      exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
+      exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
     {guide.rows.length > 0 && <section ref={inviteRef} className="summary-invite">
       <strong>Check the summary</strong>
@@ -407,20 +407,6 @@ function PageLocations({ targets, onInspect }) {
     </Button>)}
     {limit < targets.length && <Button onClick={() => setLimit(value => value + 12)}>Show more locations ({targets.length - limit} remaining)</Button>}
   </section>;
-}
-function Guidance({ text }) {
-  return Array.isArray(text) ? (
-    <ul>
-      {text.map((t, i) => (
-        <li key={i}>{typeof t === "string" ? t : JSON.stringify(t)}</li>
-      ))}
-    </ul>
-  ) : (
-    <p>
-      {text ||
-        "Compare the recovered evidence with the source document, then export a revised PDF and recheck it."}
-    </p>
-  );
 }
 /** For the person fixing it: what was found, where to change it, field names, and how the tool decided. */
 function FixerSections({ finding, report, method, change, detail, targets = [], onInspect }) {
