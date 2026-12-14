@@ -29,3 +29,18 @@ The reserve miss applied an inner gulf percentage to the coast. The unnecessary 
 One baseline agent completed the first development proof correctly. Two fresh agents each completed one reserve proof on 753a72e. All 12 reserve decisions agreed with the key. Both downloaded designer handoffs citing pages 1 and 2. They worked from the browser without access to the keys. These are separate tasks with different reviewers, so they cannot establish a change in human accuracy or satisfaction. The development key also assumes that school participants are pupils, which the evidence does not explicitly establish.
 
 Editors noticed image descriptions first. They found the summary review and appreciated specific prompts, but the queue sometimes jumped between lines and automatic zoom could clip surrounding text. The follow-up moved the decision shortcut beside the selected excerpt, kept mobile navigation clear of the header and explained axis labels when a figure is attached. Verified on desktop and phone-sized browser views, including a downloaded text handoff. No optional model inference or human participants were involved.
+
+## Proactive comparisons
+
+The overview uses the first focused passage from the same local search. It offers selected comparisons, never changes a structural finding, and removes suggestions when the editor records a decision. A suggestion is counted as a hit only when the top excerpt contains the expected evidence. Any suggestion on a valid control counts against this measure. The separate automatic field still refers only to the engine's same-fact checks. The command above also accepts `fresh`. That file uses generic text labels, so its original category-title metric is unavailable.
+
+| Review code | Development errors / 6 | Reserve errors / 6 | Water proof errors / 3 | Suggestions on controls / 15 |
+| --- | ---: | ---: | ---: | ---: |
+| f870a6a | 5 | 6 | 0 | 0 |
+| 31673b6 | 6 | 6 | 3 | 0 |
+
+Only the water proof was new for this round. A separate agent authored it before the first UI checkpoint. The first run missed projected savings, a decimal shift and a month quoted from a longer period. The last row is a tuned replay on known cases. Do not extrapolate these scores to new reports. The harness measures selection logic without the browser worker's time limit.
+
+Two separate simulated editors reviewed that proof on desktop, first on f870a6a and again with the arithmetic and period changes. Both recorded six decisions matching the key and produced text handoffs citing both pages. The first encountered a percentage-point change labeled as a percentage. The second found the three suggested comparisons helpful but the relationship to the issue count unclear. The follow-up distinguishes the six shortlisted claims from the three suggestions and the single PDF check. Browser replay covered a repository-prefixed build at 1280 × 850 and 390 × 844 using clicks, not native touch. No model or human review was involved.
+
+The optional English comparison worker requires complete analysis, up to 30,000 blocks and 1.5 million text characters. It stops after 15 seconds or when the review changes. Failure or excess size leaves manual comparison available. Four local reports spanning 45 to 351 pages completed the search logic in 67–796 ms on this machine, excluding PDF analysis and worker startup. They generated no suggestions. Their factual accuracy was not assessed.
