@@ -74,5 +74,6 @@ test('summary comparisons lead with distinct source statements and retain wider 
   const report = { pages: [page(1, text), page(2, prior, current, 'All schools reopened in May.')] };
   const { matches } = editorSearch(report, '', { page: 1, text });
   expect(matches.slice(0, 2).map(p => p.text)).toEqual(expect.arrayContaining([prior, current]));
+  expect(matches.filter(p => p.widerContext)).toEqual([matches.at(-1)]);
   expect(matches.at(-1).text).toContain(prior + ' ' + current);
 });

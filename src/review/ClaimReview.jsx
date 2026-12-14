@@ -125,6 +125,17 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     setSource(item);
     compare(item.text, item);
   };
+  const excerpts = result?.matches.filter(p => !p.widerContext) || [];
+  const wider = result?.matches.filter(p => p.widerContext) || [];
+  const renderExcerpt = (target, index) => <div key={target.passageIndex}>
+    <Passage compare={result.related} number={index + 1} target={target} terms={result.terms} onInspect={onInspect}>
+      <Checkbox className="claim-include" label={`Include excerpt ${index + 1} from page ${target.page}`}
+      checked={selected.includes(target)} disabled={selected.length === 2 && !selected.includes(target)}
+      onChange={event => setSelected(event.target.checked ? [...selected, target] : selected.filter(t => t !== target))} />
+    </Passage>
+    {selected.includes(target) && excerpts.length > 2 &&
+      <Button onClick={showDecision}>Go to decision ({selected.length} selected)</Button>}
+  </div>;
   if (pair) {
     const existing = decisions.find(item => item.id === pairId(pair));
     return <article className="claim-review">
@@ -206,21 +217,19 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     </form>}
     {changed && <p>Still showing results for “{result.query}”. Run the search again to see new matches.</p>}
     <p ref={status} role="status">{result && (result.count
-      ? `Showing ${result.matches.length} possible ${result.matches.length === 1 ? 'match' : 'matches'}${result.source ? ' on other pages' : ''}. A match doesn’t confirm the claim.`
+      ? `Showing ${excerpts.length} possible ${excerpts.length === 1 ? 'match' : 'matches'}${result.source ? ' on other pages' : ''}. A match doesn’t confirm the claim.`
       : 'No matching text found. Try fewer words or another spelling. Text inside images may be missing.')}</p>
     {editing && <><p>Editing a decision for “{result.query}”</p><Button onClick={() => reset('Edit cancelled.')}>Cancel edit</Button></>}
     {result && <>
       {result.source && <><strong>Summary to verify</strong><p>{result.source.prompt}</p><Passage target={result.source} onInspect={onInspect} compare /></>}
       {result.matches.length > 0 && <p>{result.source ? 'The summary is included automatically.' : 'Do the dates, groups and units agree?'} Select up to two excerpts. The handoff includes the nearby text shown with each selection.</p>}
-      <div className="heading-review-list">{result.matches.map((target, index) => <div key={target.passageIndex}>
-        <Passage compare={result.related} number={index + 1} target={target} terms={result.terms} onInspect={onInspect}>
-          <Checkbox className="claim-include" label={`Include excerpt ${index + 1} from page ${target.page}`}
-          checked={selected.includes(target)} disabled={selected.length === 2 && !selected.includes(target)}
-          onChange={event => setSelected(event.target.checked ? [...selected, target] : selected.filter(t => t !== target))} />
-        </Passage>
-        {selected.includes(target) && result.matches.length > 2 &&
-          <Button onClick={showDecision}>Go to decision ({selected.length} selected)</Button>}
-      </div>)}</div>
+      <div className="heading-review-list">
+        {excerpts.map(renderExcerpt)}
+        {wider.length > 0 && <details key={result.query} open={editing && wider.some(p => editing.selected.includes(p)) || undefined}>
+          <summary>Show wider context ({wider.length})</summary>
+          {wider.map((passage, index) => renderExcerpt(passage, excerpts.length + index))}
+        </details>}
+      </div>
       <h3 ref={decision} tabIndex={-1}>Decision for the designer</h3>
       {!result.source && <Textarea id="claim-target" label="Draft line or location" rows={2} value={target}
         onChange={event => setTarget(event.target.value)} spellCheck={false} placeholder="Identify the line the designer should review" />}

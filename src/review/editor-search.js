@@ -133,5 +133,6 @@ export function editorSearch(report, input, source = null, includeRelated = true
     p.blockIds.every(id => window.blockIds.includes(id)) && /[.!?]$/.test(p.text) &&
     window.text.includes(p.text) && priority(p) >= priority(window))) : []);
   matches.sort((a, b) => Number(broad.has(a)) - Number(broad.has(b)) || priority(b) - priority(a));
+  for (const passage of broad) passage.widerContext = true;
   return { query, source, terms: exact.terms, related: includeRelated, matches, count: matches.length };
 }
