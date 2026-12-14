@@ -1,0 +1,14 @@
+[
+  {"id":"01","claim":"By June, 38% of the district's 80 clinics had reopened.","evidence":"By June, 38 of the district's 80 clinics had reopened.","label":"query"},
+  {"id":"02","claim":"The programme reached 72 households in the valley.","evidence":"Field teams reached 72% of the valley's 250 households during the programme.","label":"query"},
+  {"id":"03","claim":"Of the 50 grants awarded, 20% went to first-time applicants.","evidence":"Of the 50 grants awarded, 10 went to first-time applicants.","label":"clean"},
+  {"id":"04","claim":"All villages in the district received emergency supplies.","evidence":"All villages in the northern half of the district received emergency supplies.","label":"query"},
+  {"id":"05","claim":"Every school reopened before the autumn term.","evidence":"Most schools reopened before the autumn term, although repairs continued at three sites until October.","label":"query"},
+  {"id":"06","claim":"All 14 participating libraries extended their opening hours.","evidence":"All 14 participating libraries extended their opening hours during the pilot.","label":"clean"},
+  {"id":"07","claim":"The share of homes with piped water rose by 15% between April and October.","evidence":"The share of homes with piped water rose from 60% to 75% between April and October.","label":"query"},
+  {"id":"08","claim":"The vacancy rate fell by 5% over the year.","evidence":"Vacancies accounted for 20% of posts at the start of the year and 15% at year-end.","label":"query"},
+  {"id":"09","claim":"The attendance rate increased by 25% over the spring term.","evidence":"The attendance rate increased from 40% to 50% over the spring term.","label":"clean"},
+  {"id":"10","claim":"Nearly 65% of all residents preferred the evening service.","evidence":"Nearly 65% of surveyed residents preferred the evening service.","label":"query"},
+  {"id":"11","claim":"Across the district, 82% of all parents supported the new timetable.","evidence":"Of the 120 parents who answered the district's online survey, 82% supported the new timetable.","label":"query"},
+  {"id":"12","claim":"Among the workers surveyed, 46% travelled to work by bus.","evidence":"Among the workers surveyed, 46% travelled to work by bus in the week before the interview.","label":"clean"}
+]
