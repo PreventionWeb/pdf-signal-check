@@ -53,3 +53,7 @@ The runner checks SHA-256 for the manifest and each PDF, uses local dependencies
 ## Browser follow-up
 
 A fresh simulated editor used the EPA PDF in the built desktop app at 1280 × 850 under the repository prefix. Given only the misleading comparison, the editor found Table 7, retried with the number alone and downloaded a handoff reversing the comparison. The downloaded excerpt included the numbers without the column names. The editor supplied that context in the replacement and had to re-enter the draft after changing the query. The editor also reported a jump away from page 21 on zoom. This single trial tests feasibility, not human usability or editorial approval.
+
+### Zoom regression check
+
+The original build moved from page 21 to 18 on zoom and to 25 on reset. To repeat the check, open the EPA report, search for `275.3`, reveal the highlighted table and wait for page 21. Zoom from fit to 125%, 150% and 200%, step back twice, then reset to fit. The toolbar should keep showing 21 and the table should remain in view. After preserving the viewport centre across page resizing, all seven readings stayed at 21 on desktop (1280 × 850) and phone (390 × 844) at the repository-prefixed URL.

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EvidenceCropService } from "../evidence/crops.js";
 import { Button } from "../ui/react.jsx";
 import { SegmentedControl } from "@undrr/undrr-mangrove/components/SegmentedControl.js";
@@ -147,6 +147,36 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
   }, [shown, pages.length]);
   const [pageInput, setPageInput] = useState("");
   const total = (report.pages || []).length, zoom = ZOOMS[zoomIndex];
+  // Every preceding sheet resizes too. Keep the same point under the
+  // viewport centre, even when the editor has scrolled away from a highlight.
+  const zoomAnchor = useRef(null);
+  const changeZoom = index => {
+    if (index === zoomIndex) return;
+    const sheet = pageRefs.current.get(current)?.querySelector(".page-pins-sheet");
+    const toolbar = workspaceNode.current?.querySelector(".viewer-toolbar");
+    if (sheet && toolbar) {
+      const rect = sheet.getBoundingClientRect();
+      const clip = sheet.parentElement.getBoundingClientRect();
+      const top = toolbar.getBoundingClientRect().bottom;
+      const bottom = window.innerHeight - (mobile() ? 68 : 0);
+      const left = Math.max(rect.left, clip.left), right = Math.min(rect.right, clip.right);
+      if (Math.min(bottom, rect.bottom) > Math.max(top, rect.top) && right > left) {
+        const x = (left + right) / 2, y = (top + bottom) / 2;
+        const v = Math.max(0, Math.min(1, (y - rect.top) / rect.height));
+        zoomAnchor.current = { sheet, x, y, u: (x - rect.left) / rect.width, v };
+      }
+    }
+    setZoomIndex(index);
+  };
+  useLayoutEffect(() => {
+    const anchor = zoomAnchor.current;
+    zoomAnchor.current = null;
+    if (!anchor?.sheet.isConnected) return;
+    const { sheet, x, y, u, v } = anchor;
+    const rect = sheet.getBoundingClientRect();
+    sheet.parentElement.scrollLeft += rect.left + rect.width * u - x;
+    window.scrollTo({ top: window.scrollY + rect.top + rect.height * v - y, behavior: "instant" });
+  }, [zoomIndex]);
   const position = pages.findIndex(item => item.page === current);
   const toolbar = <div className="viewer-toolbar" role="toolbar" aria-label="Page viewer">
     <div className="viewer-group viewer-pages">
@@ -159,9 +189,9 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     <SegmentedControl legend="Show on the pages" hideLegend name="viewer-mode" size="small" value={mode} onChange={event => setMode(event.target.value)}
       options={[{ value: "issues", label: "Issues" }, { value: "order", label: "Reading order", disabled: !hasOrder }, { value: "none", label: "Page only" }]} />
     <div className="viewer-group viewer-zoom">
-      <button type="button" className="viewer-button" aria-label="Zoom out" disabled={zoomIndex === 0} onClick={() => setZoomIndex(index => index - 1)}>−</button>
-      <button type="button" className="viewer-button viewer-zoom-value" aria-label={`Zoom ${Math.round(zoom * 100)}%, reset to fit width`} onClick={() => setZoomIndex(0)}>{zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}</button>
-      <button type="button" className="viewer-button" aria-label="Zoom in" disabled={zoomIndex === ZOOMS.length - 1} onClick={() => setZoomIndex(index => index + 1)}>+</button>
+      <button type="button" className="viewer-button" aria-label="Zoom out" disabled={zoomIndex === 0} onClick={() => changeZoom(zoomIndex - 1)}>−</button>
+      <button type="button" className="viewer-button viewer-zoom-value" aria-label={`Zoom ${Math.round(zoom * 100)}%, reset to fit width`} onClick={() => changeZoom(0)}>{zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}</button>
+      <button type="button" className="viewer-button" aria-label="Zoom in" disabled={zoomIndex === ZOOMS.length - 1} onClick={() => changeZoom(zoomIndex + 1)}>+</button>
     </div>
   </div>;
   // Legend selection also brings the item's page into view; on narrow screens the detail comes first instead.
