@@ -1,0 +1,756 @@
+{
+  "sha256": "6e267fb5a829ab88452c86cdca10fe1062591896268747a41d388a90648f0c91",
+  "summary": {
+    "good": {
+      "drafts": 20,
+      "retained": 14,
+      "flagged": 0,
+      "modelDraft": 13,
+      "modelBoth": 9,
+      "compatible": 0,
+      "ordinaryPage": 20,
+      "ordinaryFirst": 13,
+      "ordinary": 19,
+      "relatedPage": 15,
+      "relatedFirst": 9,
+      "related": 11,
+      "combinedFirst": 16,
+      "combinedFour": 19,
+      "combined": 20,
+      "hints": 0,
+      "either": 20
+    },
+    "bad": {
+      "drafts": 20,
+      "retained": 14,
+      "flagged": 0,
+      "modelDraft": 14,
+      "modelBoth": 9,
+      "compatible": 2,
+      "ordinaryPage": 19,
+      "ordinaryFirst": 12,
+      "ordinary": 17,
+      "relatedPage": 15,
+      "relatedFirst": 8,
+      "related": 11,
+      "combinedFirst": 17,
+      "combinedFour": 19,
+      "combined": 19,
+      "hints": 5,
+      "either": 19
+    }
+  },
+  "results": [
+    {
+      "id": 1,
+      "pages": 76,
+      "complete": true,
+      "nativeFlags": 0,
+      "factCount": 227,
+      "modelFactCount": 227,
+      "rows": [
+        {
+          "kind": "number",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 2,
+          "hints": [],
+          "ordinaryPage": 2,
+          "relatedPage": 0,
+          "ordinary": 2,
+          "related": 0
+        },
+        {
+          "kind": "number",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 0,
+          "hints": [],
+          "ordinaryPage": 0,
+          "relatedPage": 0,
+          "ordinary": 0,
+          "related": 0
+        },
+        {
+          "kind": "scope",
+          "version": "good",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 3,
+          "ordinary": 1,
+          "related": 0
+        },
+        {
+          "kind": "scope",
+          "version": "bad",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 2,
+          "ordinary": 2,
+          "related": 0
+        },
+        {
+          "kind": "direction",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 2,
+          "hints": [],
+          "ordinaryPage": 2,
+          "relatedPage": 0,
+          "ordinary": 2,
+          "related": 0
+        },
+        {
+          "kind": "direction",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [
+            {
+              "page": 26,
+              "markers": [
+                "more",
+                "less"
+              ]
+            }
+          ],
+          "ordinaryPage": 1,
+          "relatedPage": 0,
+          "ordinary": 3,
+          "related": 0
+        },
+        {
+          "kind": "qualification",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "qualification",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "pages": 72,
+      "complete": true,
+      "nativeFlags": 0,
+      "factCount": 24,
+      "modelFactCount": 23,
+      "rows": [
+        {
+          "kind": "number",
+          "version": "good",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 2,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 2,
+          "related": 1
+        },
+        {
+          "kind": "number",
+          "version": "bad",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 2,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 0,
+          "related": 1
+        },
+        {
+          "kind": "scope",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "scope",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "direction",
+          "version": "good",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 0,
+          "ordinary": 1,
+          "related": 0
+        },
+        {
+          "kind": "direction",
+          "version": "bad",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 0,
+          "ordinary": 1,
+          "related": 0
+        },
+        {
+          "kind": "qualification",
+          "version": "good",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 2,
+          "relatedPage": 1,
+          "ordinary": 2,
+          "related": 1
+        },
+        {
+          "kind": "qualification",
+          "version": "bad",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [
+            {
+              "page": 7,
+              "markers": [
+                "a direct measurement",
+                "estimated"
+              ]
+            },
+            {
+              "page": 7,
+              "markers": [
+                "a direct measurement",
+                "estimated"
+              ]
+            }
+          ],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "pages": 13,
+      "complete": true,
+      "nativeFlags": 0,
+      "factCount": 20,
+      "modelFactCount": 18,
+      "rows": [
+        {
+          "kind": "number",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "number",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": true,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "scope",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 2,
+          "relatedPage": 0,
+          "ordinary": 2,
+          "related": 0
+        },
+        {
+          "kind": "scope",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 2,
+          "relatedPage": 0,
+          "ordinary": 2,
+          "related": 0
+        },
+        {
+          "kind": "direction",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 2,
+          "ordinary": 1,
+          "related": 0
+        },
+        {
+          "kind": "direction",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [
+            {
+              "page": 4,
+              "markers": [
+                "rose",
+                "decreased"
+              ]
+            }
+          ],
+          "ordinaryPage": 1,
+          "relatedPage": 2,
+          "ordinary": 1,
+          "related": 0
+        },
+        {
+          "kind": "qualification",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 5,
+          "hints": [],
+          "ordinaryPage": 3,
+          "relatedPage": 0,
+          "ordinary": 3,
+          "related": 0
+        },
+        {
+          "kind": "qualification",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [
+            {
+              "page": 6,
+              "markers": [
+                "statistically significant",
+                "did not change significantly"
+              ]
+            },
+            {
+              "page": 1,
+              "markers": [
+                "statistically significant",
+                "did not change significantly"
+              ]
+            },
+            {
+              "page": 1,
+              "markers": [
+                "statistically significant",
+                "did not change significantly"
+              ]
+            }
+          ],
+          "ordinaryPage": 1,
+          "relatedPage": 0,
+          "ordinary": 1,
+          "related": 0
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "pages": 25,
+      "complete": true,
+      "nativeFlags": 0,
+      "factCount": 70,
+      "modelFactCount": 70,
+      "rows": [
+        {
+          "kind": "number",
+          "version": "good",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "number",
+          "version": "bad",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "scope",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 2,
+          "ordinary": 1,
+          "related": 2
+        },
+        {
+          "kind": "scope",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 2,
+          "relatedPage": 2,
+          "ordinary": 2,
+          "related": 2
+        },
+        {
+          "kind": "direction",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 0,
+          "related": 1
+        },
+        {
+          "kind": "direction",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 2,
+          "hints": [
+            {
+              "page": 21,
+              "markers": [
+                "less",
+                "more"
+              ]
+            }
+          ],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 0,
+          "related": 1
+        },
+        {
+          "kind": "qualification",
+          "version": "good",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "qualification",
+          "version": "bad",
+          "retained": false,
+          "flags": [],
+          "modelDraft": false,
+          "modelEvidence": false,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "pages": 2,
+      "complete": true,
+      "nativeFlags": 0,
+      "factCount": 27,
+      "modelFactCount": 27,
+      "rows": [
+        {
+          "kind": "number",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 1
+        },
+        {
+          "kind": "number",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": true,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 2
+        },
+        {
+          "kind": "scope",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 2
+        },
+        {
+          "kind": "scope",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 4,
+          "related": 4
+        },
+        {
+          "kind": "direction",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 0
+        },
+        {
+          "kind": "direction",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 0
+        },
+        {
+          "kind": "qualification",
+          "version": "good",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 0
+        },
+        {
+          "kind": "qualification",
+          "version": "bad",
+          "retained": true,
+          "flags": [],
+          "modelDraft": true,
+          "modelEvidence": true,
+          "compatible": false,
+          "combined": 1,
+          "hints": [],
+          "ordinaryPage": 1,
+          "relatedPage": 1,
+          "ordinary": 1,
+          "related": 0
+        }
+      ]
+    }
+  ]
+}

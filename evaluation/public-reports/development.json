@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "direction",
+    "claim": "The county lost 18 hectares of wetland last winter.",
+    "evidence": "Last winter the county gained 18 hectares of wetland."
+  },
+  {
+    "kind": "direction",
+    "claim": "Passengers on the coastal route waited 7 minutes longer than those on the inland route.",
+    "evidence": "The average wait on the coastal route was 7 minutes shorter than on the inland route."
+  },
+  {
+    "kind": "direction",
+    "claim": "The library came in £4,500 over budget on the roof repairs.",
+    "evidence": "The final bill for the library roof repairs was £4,500 below budget."
+  },
+  {
+    "kind": "qualification",
+    "claim": "Every household that applied received a grant of $800.",
+    "evidence": "Households could apply for grants of up to $800. Some applications were unsuccessful."
+  },
+  {
+    "kind": "qualification",
+    "claim": "The new clinic has already treated 600 patients.",
+    "evidence": "The clinic expects to treat 600 patients in its opening month. It has yet to open."
+  },
+  {
+    "kind": "qualification",
+    "claim": "The survey established that night shifts caused a 12% rise in sick leave.",
+    "evidence": "Night shifts were associated with a 12% rise in sick leave. The survey could not establish the cause."
+  },
+  {
+    "kind": "supported",
+    "claim": "The museum welcomed 900 fewer visitors in June than in May.",
+    "evidence": "May attendance at the museum exceeded June attendance by 900 visitors."
+  },
+  {
+    "kind": "supported",
+    "claim": "At least 35 orchards suffered hail damage.",
+    "evidence": "Inspectors confirmed hail damage at 35 orchards and had more sites left to visit."
+  },
+  {
+    "kind": "supported",
+    "claim": "The council estimates that the new lamps could cut electricity use by 20%.",
+    "evidence": "According to council projections, electricity consumption may fall by 20% if the new lamps are installed."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "Rents across the city fell by 6% last year.",
+    "evidence": "In the waterfront district, rents rose by 6% last year."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "The port handled 14% more cargo than in the previous quarter.",
+    "evidence": "Cargo volumes at the port were down 14% compared with the same quarter last year."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "The express service is 9 minutes slower than the local service.",
+    "evidence": "The timetable lists a difference of 9 minutes between the express and local journey times."
+  }
+]

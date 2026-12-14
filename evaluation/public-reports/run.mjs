@@ -5,6 +5,7 @@ import { analyzePdf } from '../../src/engine/analyze.js';
 import { factSentences } from '../../src/engine/consistency.js';
 import { prepareSemanticWork } from '../../src/engine/semantic.js';
 import { conflictingValues, standardFactSelection } from '../../src/engine/facts.js';
+import { editorSearch } from '../../src/review/editor-search.js';
 import { findClaimEvidence } from '../../src/review/claim-evidence.js';
 import { findRelatedPassages } from '../../src/review/summary-evidence.js';
 
@@ -41,6 +42,7 @@ for (const { id, sha256: expected } of docs) {
   const pdf = new Uint8Array(await readFile(join(directory, id + '.pdf')));
   if (digest(pdf) !== expected) throw Error('Different PDF for ' + id);
   const report = await analyzePdf(pdf, { pdfjsOptions: {
+    wasmUrl: new URL('../../node_modules/pdfjs-dist/wasm/', import.meta.url).pathname,
     standardFontDataUrl: new URL('../../node_modules/pdfjs-dist/standard_fonts/', import.meta.url).pathname,
   } });
   const result = { id, pages: report.file.pages, complete: report.analysisComplete };
@@ -72,10 +74,12 @@ for (const { id, sha256: expected } of docs) {
     const compatible = !!candidate && evidence.some(f => conflictingValues(candidate, f));
     const ordinary = findClaimEvidence(report, text).matches;
     const related = findRelatedPassages(report, text).matches;
-    if (process.env.SHOW_MATCHES) console.error(JSON.stringify({ id, test, version, ordinary, related }));
+    const combined = editorSearch(report, text).matches;
+    if (process.env.SHOW_MATCHES) console.error(JSON.stringify({ id, test, version, ordinary, related, combined }));
     result.rows.push({
       kind: test.kind, version, retained: !!extra.length, flags: flagged.map(p => p.method),
       modelDraft: !!candidate, modelEvidence: !!evidence.length, compatible,
+      combined: rank(combined, test), hints: combined.filter(p => p.contrast).map(p => ({ page: p.page, markers: p.contrast })),
       ordinaryPage: ordinary.findIndex(p => p.page === test.page) + 1,
       relatedPage: related.findIndex(p => p.page === test.page) + 1,
       ordinary: rank(ordinary, test), related: rank(related, test),
@@ -91,6 +95,8 @@ function totals(rows) {
     ordinaryPage: count(x => x.ordinaryPage), ordinaryFirst: count(x => x.ordinary === 1),
     ordinary: count(x => x.ordinary), relatedPage: count(x => x.relatedPage),
     relatedFirst: count(x => x.related === 1), related: count(x => x.related),
+    combinedFirst: count(x => x.combined === 1), combinedFour: count(x => x.combined && x.combined <= 4),
+    combined: count(x => x.combined), hints: count(x => x.hints.length),
     either: count(x => x.ordinary || x.related),
   };
 }

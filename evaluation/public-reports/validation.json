@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "direction",
+    "claim": "The median wait for a housing inspection fell from 18 days in April to 12 days in June.",
+    "evidence": "Applicants waited a median of 12 days for a housing inspection in April and 18 days in June."
+  },
+  {
+    "kind": "direction",
+    "claim": "At harvest, the shaded plots yielded 14% more coffee per hectare than the unshaded plots.",
+    "evidence": "Coffee yield per hectare was 14% higher in the unshaded plots than in the shaded plots at harvest."
+  },
+  {
+    "kind": "direction",
+    "claim": "The ferry carried 630 fewer passengers on Sunday than on Saturday.",
+    "evidence": "Saturday’s passenger count on the ferry fell short of Sunday’s by 630."
+  },
+  {
+    "kind": "qualification",
+    "claim": "The new bus lanes will cut the morning commute by 9 minutes.",
+    "evidence": "Transport planners estimate that the new bus lanes could shorten the morning commute by as much as 9 minutes."
+  },
+  {
+    "kind": "qualification",
+    "claim": "Switching to drip irrigation caused a 17% drop in water use on participating farms.",
+    "evidence": "Water use on participating farms fell by 17% after the switch to drip irrigation, although the study could not separate the effects of the switch from those of heavier rainfall."
+  },
+  {
+    "kind": "qualification",
+    "claim": "Every branch of the library will stay open until 8 p.m. on weekdays this autumn.",
+    "evidence": "The library board is considering a proposal to keep every branch open until 8 p.m. on weekdays this autumn."
+  },
+  {
+    "kind": "supported",
+    "claim": "Of the 240 turtle nests that volunteers tracked, 186 produced at least one hatchling.",
+    "evidence": "Volunteers monitored 240 turtle nests and recorded successful hatching in 186 of them."
+  },
+  {
+    "kind": "supported",
+    "claim": "Half of the town’s 36 public fountains were out of service during the festival.",
+    "evidence": "During the festival, only half of the 36 public fountains in town were working."
+  },
+  {
+    "kind": "supported",
+    "claim": "The museum waived admission fees for visitors under 16 throughout July.",
+    "evidence": "Anyone younger than 16 could enter the museum free of charge for the whole of July."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "Among rural households, 72% had access to broadband at home.",
+    "evidence": "The national survey found that 72% of all households had home broadband access."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "The city collected 420 tonnes of food waste in March.",
+    "evidence": "The city collected 420 tonnes of food waste in February."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "The share of first-year students who cycled to campus was 28%.",
+    "evidence": "Cyclists accounted for 28% of the staff who travelled to campus."
+  }
+]

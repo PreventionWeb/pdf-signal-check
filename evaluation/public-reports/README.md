@@ -1,5 +1,35 @@
 # Finding misleading statements in public reports
 
+## Combined search and wording checks
+
+[Follow-up results](combined.json) cover all five files, including the full USGS circular. Its structure walk required 52,165 visits. A 75,000 combined visit limit allowed the app to complete all 76 pages without relaxing the depth, parent-tree, content or independent feature limits. Completing analysis does not mean the PDF meets the profile. The command-line run used the local PDF.js WASM files and produced font and image size warnings.
+
+| Reference page and number | Supported (20) | Misleading (20) |
+| --- | ---: | ---: |
+| Ordinary search, first excerpt | 13 | 12 |
+| Ordinary search, within four | 19 | 17 |
+| Combined search, first excerpt | 16 | 17 |
+| Combined search, within four | 19 | 19 |
+| Combined search, all returned excerpts | 20 | 19 |
+| Wording prompt during search | 0 | 5 |
+| Automatic numerical warning involving draft | 0 | 0 |
+
+**The tool helps an editor investigate a claim. It cannot certify the wording.** The combined search missed the altered nationwide withdrawal share in the long USGS report. It interleaves up to four excerpts per method, removes exact duplicates and promotes wording contrasts and matching figures. The five prompts concern three directions and two qualifications. These are development results on familiar drafts. The automatic rule requires an otherwise matching statement with the same scope and a recognised quantity. It caught the controlled “15 percent more” versus “15 percent less” example, but none of the public-report paraphrases. No new model inference was performed.
+
+A second simulated editor tested the EPA draft. The first excerpt exposed the reversed comparison without a retry. The editor checked the table on page 21 and attached two excerpts. After follow-up changes, the table evidence and comparison were the first two results. At 1280 × 850 and 390 × 844, both designer handoffs included the recovered labels for buildings, roads and bridges, and other structures. Page geometry must still be checked for the association between each label and its value. Nearby text is bounded to the same page and may include unrelated material. The editor sees that text before selecting an excerpt. The earlier handoff and revision file are separate formats.
+
+### Independent wording exercises
+
+Run `node evaluation/public-reports/contrasts.mjs` to score the three pinned sets. Each simulated editor wrote original pairs without seeing the app. Each query is compared with one evidence passage, so this measures prompts in isolation. No human adjudication.
+
+- The [development set](development.json) influenced wording patterns. The final version prompted on 5 of 6 misleading pairs.
+- The [first validation set](validation.json) initially yielded zero prompts on 6 misleading pairs. After seeing these misses we added group-order and qualification checks. The replay prompted on 4 of 6, making these development results too.
+- The [fresh holdout](holdout.json) produced prompts on 2 of 4 reversed comparisons and 1 of 4 overstated claims. None of the 4 supported or 4 ambiguous controls prompted. The automatic scan raised no comparisons in these three paraphrase sets.
+
+The fresh results are the more informative estimate of transfer, but the sample is small. Changes in dates, attribution, omitted limits and rephrased causes remain important sources of misses. No prompt should be interpreted as a correction.
+
+## Original baseline
+
 14 December 2026 · application commit `7a4f36e` · Node 24.18.0 · [inputs](cases.json) · [results](baseline.json)
 
 **Start with evidence retrieval.** Ordinary search reached the reference page for every scored draft. Standard numerical checks missed every deliberately misleading paraphrase. Even a perfect similarity score would leave most reference passages outside the current AI comparison path. The most useful next experiment is to show nearby sentences and table headings when the number or its meaning falls outside the returned excerpt.
@@ -41,11 +71,11 @@ For Ian, ordinary search reached page 18 but began after the broadcast audience 
 
 ## Reproduce
 
-Save the five linked PDFs with the local names above in a separate directory. From the repository root with dependencies installed, run
+For the original baseline, use commit `c79eeb9` and compare against `baseline.json`. For the current combined search, save the five linked PDFs with the local names above in a separate directory. From the repository root with dependencies installed, run
 
 ```sh
 node evaluation/public-reports/run.mjs /path/to/pdfs > /tmp/public-results.json
-diff -u evaluation/public-reports/baseline.json /tmp/public-results.json
+diff -u evaluation/public-reports/combined.json /tmp/public-results.json
 ```
 
 The runner checks SHA-256 for the manifest and each PDF, uses local dependencies and makes no model requests. A changed publication needs a new reviewed benchmark version. Set `SHOW_MATCHES=1` for local excerpt inspection on stderr. Keep PDFs and extracted passages outside the repository. PDF.js emitted font warnings on the original run.
