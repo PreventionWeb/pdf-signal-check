@@ -47,20 +47,50 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
   }, []);
   // On narrow screens the list and detail live in a bottom sheet; choosing anything opens it.
   const [sheetOpen, setSheetOpen] = useState(false);
-  const onSelect = (item, moveFocus) => { if (mobile()) setSheetOpen(true); select(item, moveFocus); };
+  const panelRef = useRef(null), opener = useRef(null), toggle = useRef(null);
+  const openSheet = () => {
+    if (!mobile() || sheetOpen) return;
+    opener.current = document.activeElement;
+    setSheetOpen(true);
+  };
+  const closeSheet = () => {
+    setSheetOpen(false);
+    const target = opener.current;
+    (target?.getClientRects().length && target !== document.body ? target : toggle.current)?.focus();
+  };
+  const onSelect = (item, moveFocus) => { openSheet(); select(item, moveFocus); };
   // Inbox-style entries above and below the issues: the overview and the technical record.
   const canSearch = useMemo(() => report.pages.some(page => page.blocks?.some(b => b.text?.trim())), [report]);
-  const chooseSpecial = (kind, result) => { if (mobile()) setSheetOpen(true); onSpecial(kind, result); };
+  const chooseSpecial = (kind, result) => { openSheet(); onSpecial(kind, result); };
   const specialEntry = (kind, title, where) => <button type="button" className={`page-pins-entry page-pins-special ${special === kind ? "is-selected" : ""}`}
     aria-current={special === kind ? "true" : undefined} aria-controls="selected-item-analysis" onClick={() => chooseSpecial(kind)}>
     <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡", claims: "⌕", summary: "§", revision: "↻" }[kind] || "i"}</span>
     <span><span className="fix-card-title">{title}</span><span className="fix-card-where">{where}</span></span>
   </button>;
-  useEffect(() => {
-    if (!sheetOpen) return undefined;
-    const close = event => { if (event.key === "Escape" && !event.target.closest?.("dialog")) setSheetOpen(false); };
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+  useLayoutEffect(() => {
+    if (!sheetOpen) return;
+    const panel = panelRef.current;
+    const narrow = window.matchMedia("(max-width: 820px)");
+    const reset = () => { if (!narrow.matches) setSheetOpen(false); };
+    panel.querySelector("button")?.focus({ preventScroll: true });
+    const handleKey = event => {
+      if (event.defaultPrevented || event.target.closest?.("dialog")) return;
+      if (event.key === "Escape") return closeSheet();
+      if (event.key !== "Tab") return;
+      const controls = Array.from(panel.querySelectorAll("button, a[href], input, select, textarea, summary, [tabindex]"))
+        .filter(node => node.tabIndex >= 0 && !node.matches(":disabled") && node.getClientRects().length);
+      const first = controls[0], last = controls.at(-1);
+      if (!panel.contains(event.target) || event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    };
+    narrow.addEventListener("change", reset);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      narrow.removeEventListener("change", reset);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [sheetOpen]);
   const { pages: pinnedPages, unlocated } = useMemo(() => pagePins(entries, report), [entries, report]);
   // The viewer: which pages, what to draw over them, and how large.
@@ -228,8 +258,8 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     </li>;
   };
   return <div className="page-pins" ref={workspaceNode}>
-    <aside id="page-pins-panel" className={`page-pins-panel ${sheetOpen ? "is-open" : ""}`} aria-label="Issues and details">
-      <div className="page-pins-sheet-header"><Button onClick={onReviewMenu}>Review menu</Button><Button onClick={() => setSheetOpen(false)}>Close</Button></div>
+    <aside ref={panelRef} role={sheetOpen ? "dialog" : undefined} aria-modal={sheetOpen || undefined} id="page-pins-panel" className={`page-pins-panel ${sheetOpen ? "is-open" : ""}`} aria-label="Issues and details">
+      <div className="page-pins-sheet-header"><Button onClick={onReviewMenu}>Review menu</Button><Button onClick={closeSheet}>Close</Button></div>
       <nav className="page-pins-legend" aria-labelledby="page-pins-title">
         <h2 id="page-pins-title" className="mg-u-sr-only">Issues in this PDF</h2>
         {!summaryLeads && specialEntry("overview", "Overview", "Summary and downloads")}
@@ -293,7 +323,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     </div>
     {/* Narrow screens: a persistent bar opens the list and the selected item's detail as a bottom sheet. */}
     <div className="page-pins-sheet-toggle">
-      <button type="button" aria-controls="page-pins-panel" aria-expanded={sheetOpen} onClick={() => setSheetOpen(open => !open)}>
+      <button type="button" aria-controls="page-pins-panel" aria-expanded={sheetOpen} ref={toggle} onClick={sheetOpen ? closeSheet : openSheet}>
         Issues ({entries.length}) <span aria-hidden="true">{sheetOpen ? "▾" : "▴"}</span>
       </button>
       {canSearch && <button type="button" aria-controls="selected-item-analysis" onClick={() => chooseSpecial("claims")}>Check a claim{hasSuggestions && " · AI"}</button>}
