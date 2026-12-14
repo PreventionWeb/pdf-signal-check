@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { layoutPinMarkers } from '../src/review/page-pin-layout.js';
+import { highlightScrollOffset, layoutPinMarkers, mostVisiblePage } from '../src/review/page-pin-layout.js';
 const layout = (ys, height = 800) => layoutPinMarkers(ys.map((_, i) => ({ number: i + 1 })), ys.map(y => ({ x: .2, y })), height);
 function separated(markers, height) {
   markers.forEach((marker, i) => {
@@ -34,4 +34,20 @@ it('ignores unavailable boxes and invalid render sizes', () => {
   expect(layoutPinMarkers([{ number: 1 }], [], 800)).toEqual([]);
   expect(layout([.5], NaN)).toEqual([]);
   expect(layoutPinMarkers([{ number: 1 }], [{ y: NaN }], 800)).toEqual([]);
+});
+
+it('tracks the visible page when the last sheet cannot scroll to the toolbar', () => {
+  const pages = [[1, { top: -160, bottom: 345 }], [2, { top: 375, bottom: 860 }]];
+  expect(mostVisiblePage(pages, 96, 776)).toBe(2);
+  expect(mostVisiblePage(pages, 96, 505)).toBe(1);
+  expect(mostVisiblePage(pages, 900, 920)).toBeNull();
+});
+
+it('brings distant evidence between the sticky toolbar and the phone issue bar', () => {
+  for (const height of [130, 800]) {
+    const rect = { top: 1616, height };
+    const movedTop = rect.top - highlightScrollOffset(rect, 96, 776);
+    expect(movedTop).toBeGreaterThan(96);
+    expect(movedTop + Math.min(height, 600)).toBeLessThan(776);
+  }
 });

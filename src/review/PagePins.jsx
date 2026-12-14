@@ -3,6 +3,7 @@ import { EvidenceCropService } from "../evidence/crops.js";
 import { Button } from "../ui/react.jsx";
 import { SegmentedControl } from "@undrr/undrr-mangrove/components/SegmentedControl.js";
 import { fixCard } from "./workspace.js";
+import { highlightScrollOffset, mostVisiblePage } from "./page-pin-layout.js";
 import { pagePins } from "./page-pins.js";
 import { GutterMarkers } from './PagePinMarkers.jsx';
 import { readingOrderPlacement } from "../evidence/reading-order-placement.js";
@@ -68,7 +69,7 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
   const pages = useMemo(() => {
     const pinsByPage = new Map(pinnedPages.map(page => [page.page, page.pins]));
     const numbers = (report.pages || []).map(page => page.number);
-    return numbers.map(page => ({ page, pins: mode === "none" ? [] : pinsByPage.get(page) || [],
+    return numbers.map(page => ({ page, pins: mode === "issues" ? pinsByPage.get(page) || [] : [],
       order: mode === "order" && hasOrder ? readingOrderPlacement(report, page).regions : [] }));
   }, [pinnedPages, mode, hasOrder, report]);
   const [shown, setShown] = useState(PAGE_BATCH);
@@ -80,13 +81,17 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
     return () => { abort.abort(); service.current?.destroy(); service.current = null; };
   }, [file, report]);
   const selected = special ? null : entries.find(entry => entry.item.id === selectedId)?.number ?? null;
-  const scrollTo = key => requestAnimationFrame(() => requestAnimationFrame(() => pageRefs.current.get(key)?.scrollIntoView({ block: "start", behavior: "smooth" })));
+  const scrollTo = (key, moveFocus = false) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const node = pageRefs.current.get(key);
+    if (moveFocus) node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }));
   /** Bring a page into the rendered list (switching to all pages if needed) and scroll to it. */
-  const jump = page => {
+  const jump = (page, moveFocus = false) => {
     if (!page) return;
     let index = pages.findIndex(item => item.page === page);
     if (index >= shown) setShown(index + PAGE_BATCH);
-    scrollTo(page);
+    scrollTo(page, moveFocus);
   };
   // "Show on page" from the detail or the drawer: scroll here and highlight the spot, instead of opening a modal.
   // Without a spot to highlight (a whole-document issue), go to the top of the page. With a spot, the page places it
@@ -94,23 +99,35 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
   useEffect(() => {
     if (!focus) return;
     setSheetOpen(false);
+    if (focus.target?.overlay === "order" && hasOrder) setMode("order");
+    else if (focus.target) setMode("issues");
     const node = pageRefs.current.get(focus.page), rect = node?.getBoundingClientRect();
     // Pages redraw (with the highlight) only near the screen, so a far-away page is brought close first.
     const far = !rect || rect.bottom < -600 || rect.top > window.innerHeight + 600;
-    if (!focus.quads?.length || !node?.querySelector("img") || far) jump(focus.page);
+    if (!focus.quads?.length || !node?.querySelector("img") || far) jump(focus.page, focus.target?.overlay === "order" || mobile());
   }, [focus?.key]);
   const [current, setCurrent] = useState(pages[0]?.page || 1);
   useEffect(() => onPageChange(current), [current]);
   useEffect(() => {
     let frame = 0;
-    const update = () => { frame = 0;
-      let top = null;
-      for (const [key, node] of pageRefs.current) if (typeof key === "number" && node.getBoundingClientRect().top <= 140) top = top == null ? key : Math.max(top, key);
-      if (top != null) setCurrent(top);
+    const update = () => {
+      frame = 0;
+      const top = workspaceNode.current?.querySelector(".viewer-toolbar")?.getBoundingClientRect().bottom ?? 0;
+      const rects = Array.from(pageRefs.current, ([number, node]) => [number, node.getBoundingClientRect()]);
+      const page = mostVisiblePage(rects, top, window.innerHeight - (mobile() ? 68 : 0));
+      if (page != null) setCurrent(page);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = new ResizeObserver(onScroll);
+    observer.observe(workspaceNode.current);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+    window.addEventListener("resize", onScroll);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   const sentinel = useRef(null);
   useEffect(() => {
@@ -213,9 +230,9 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
     {special === "technical" ? <section className="page-pins-technical" aria-label="Technical details">{technical}</section> : <div className="page-pins-pages">
       {toolbar}
       {!hasOrder && <p className="model-note viewer-note">Reading order isn’t available: this PDF has no tags, so screen readers and AI tools have no reading order to follow. Adding tags (the first fix) gives it one.</p>}
-      {mode === "order" && <p className="model-note viewer-note">Blue numbers show the order screen readers follow. Compare it with the order you expect.</p>}
+      {mode === "order" && <p className="model-note viewer-note">Blue numbers show the order in the PDF’s tags. Screen readers may follow this order. Compare it with the order you expect.</p>}
       {pages.slice(0, shown).map(({ page, pins, order }) => <PinnedPage key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom}
-        focus={focus?.page === page ? focus : null} orderText={mode === "order" ? (report.pages[page - 1]?.logicalBlocks || []).map(block => block.text).filter(Boolean) : null}
+        focus={mode === "issues" && focus?.target?.overlay !== "order" && focus?.page === page ? focus : null} orderText={mode === "order" ? (report.pages[page - 1]?.logicalBlocks || []).map(block => block.text).filter(Boolean) : null}
         onSelect={number => onSelect(byNumber(number).item, mobile())} describe={number => byNumber(number)?.summary}
         pageRef={element => element ? pageRefs.current.set(page, element) : pageRefs.current.delete(page)} />)}
       {shown < pages.length && <div ref={sentinel} className="model-note viewer-more">Loading more pages…</div>}
@@ -279,7 +296,7 @@ function TippedPin({ entry, selected, onSelect }) {
       <span className="page-pins-tooltip-eyebrow">{entry.number}, {TOOLTIP_BUCKET[entry.bucket] || entry.bucket}</span>
       <strong>{entry.title}</strong>
       {entry.summary && <span>{brief(entry.summary)}</span>}
-      <span className="page-pins-tooltip-hint">Click for what to change</span>
+      <span className="page-pins-tooltip-hint">Click for details</span>
     </span>}
   </span>;
 }
@@ -328,24 +345,26 @@ function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, d
       if (!active || !result) return;
       rendered.current = wanted;
       url = URL.createObjectURL(result.blob);
-      setImage({ ...result, url, focusKey: focus?.key ?? null });
+      setImage({ ...result, url, ...wanted });
     }).catch(() => { if (active) setImage({ failed: true }); });
     return () => { active = false; if (url) URL.revokeObjectURL(url); };
   }, [visible, near, page, pins, order, service, zoom, focus?.key]);
+  // Pin and order boxes share one array. Never use indexes from a different overlay.
+  const boxes = image?.pins === pins && image.order === order ? image.boxes : null;
   // Only a render made for this highlight has its box; an older render would place it in the wrong spot.
-  const focusBox = focus?.quads?.length && image?.boxes && image.focusKey === focus.key ? image.boxes[pins.length + order.length] : null;
+  const focusBox = focus?.quads?.length && boxes && image.focusKey === focus.key ? boxes[pins.length + order.length] : null;
   // Once the highlight is drawn, place it at about 40% of the visible height below the sticky toolbar.
   // A box taller than the space starts just below the toolbar.
   const focusRef = useRef(null);
   useEffect(() => {
     const rect = focusRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const top = Math.max(0, document.querySelector(".viewer-toolbar")?.getBoundingClientRect().bottom ?? 0) + 16;
-    const room = window.innerHeight - top - 24;
-    const offset = rect.height >= room ? rect.top - top : rect.top + rect.height / 2 - (top + room * 0.4);
+    if (mobile()) element.current?.focus({ preventScroll: true });
+    const toolbarHeight = document.querySelector(".viewer-toolbar")?.getBoundingClientRect().height ?? 0;
+    const offset = highlightScrollOffset(rect, toolbarHeight, window.innerHeight - (mobile() ? 68 : 0));
     if (Math.abs(offset) > 24) window.scrollTo({ top: window.scrollY + offset, behavior: "smooth" });
   }, [focus?.key, focusBox?.x, focusBox?.y]);
-  return <section className="page-pins-page" ref={node => { element.current = node; pageRef(node); }} aria-label={`Page ${page}`}>
+  return <section className="page-pins-page" tabIndex={-1} ref={node => { element.current = node; pageRef(node); }} aria-label={`Page ${page}`}>
     <div className="page-pins-page-header"><h3>Page {page}</h3></div>
     <div className={`page-pins-zoom${pins.length ? ' has-issue-gutter' : ''}`}>
     <div ref={sheetNode} className="page-pins-sheet" style={{ ...(image?.width ? { aspectRatio: `${image.width} / ${image.height}` } : {}), width: `${zoom * 100}%` }}>
@@ -376,17 +395,17 @@ function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, d
       {image?.url && <img src={image.url} alt={`Page ${page} of the PDF`} />}
       {image?.failed && <p className="model-note">This page could not be shown.</p>}
       {!image && <p className="model-note">Loading page {page}…</p>}
-      {image?.boxes && order.map((region, index) => {
+      {boxes && order.map((region, index) => {
         // A page rendered before the toggle has no boxes for the order regions until it re-renders.
-        const box = image.boxes[pins.length + index];
+        const box = boxes[pins.length + index];
         if (!box) return null;
         return <React.Fragment key={`order-${index}`}>
           <span className="page-pins-order-box" aria-hidden="true" style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.width * 100}%`, height: `${box.height * 100}%` }} />
           {region.label && <span className="page-pins-order-number" aria-hidden="true" style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%` }}>{region.number}</span>}
         </React.Fragment>;
       })}
-      {image?.boxes && pins.map((pin, index) => {
-        const box = image.boxes[index];
+      {boxes && pins.map((pin, index) => {
+        const box = boxes[index];
         if (!box) return null;
         const isSelected = pin.number === selected;
         return <React.Fragment key={pin.number}>
@@ -398,11 +417,11 @@ function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, d
             <span className="page-pins-tooltip-eyebrow">{pin.number}, {TOOLTIP_BUCKET[pin.bucket] || pin.bucket}</span>
             <strong>{pin.title}</strong>
             {describe(pin.number) && <span>{brief(describe(pin.number))}</span>}
-            <span className="page-pins-tooltip-hint">Click for what to change</span>
+            <span className="page-pins-tooltip-hint">Click for details</span>
           </span>}
         </React.Fragment>;
       })}
-      {image?.boxes && <GutterMarkers pins={pins} boxes={image.boxes} size={size} page={page} selected={selected} onSelect={onSelect} tip={tip} setTip={setTip} />}
+      {boxes && <GutterMarkers pins={pins} boxes={boxes} size={size} page={page} selected={selected} onSelect={onSelect} tip={tip} setTip={setTip} />}
     </div>
     </div>
     {orderText?.length > 0 && <details className="viewer-order-text"><summary>Text in reading order ({orderText.length})</summary>

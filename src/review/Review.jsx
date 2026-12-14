@@ -60,7 +60,7 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
     narrow = useMedia("(max-width: 820px)"),
     // The page the viewer is scrolled to, so links to what is already on screen can step aside.
     [viewerPage, setViewerPage] = useState(1),
-    focusFinding = useRef(false),
+    [focusRequest, requestFocus] = useState(0),
     titleRef = useRef(null),
     detailRef = useRef(null);
   const { issueId } = state.reviewCursor;
@@ -120,17 +120,19 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
   }, [finding?.id]);
   useEffect(() => {
     if (detailRef.current) detailRef.current.scrollTop = 0;
-    if (focusFinding.current) {
-      titleRef.current?.focus({ preventScroll: true });
-      if (window.matchMedia("(max-width: 820px)").matches)
-        titleRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
-      focusFinding.current = false;
-    }
   }, [finding?.id]);
+  // Selecting the default issue or returning to the same issue still needs to reveal its detail.
+  useEffect(() => {
+    if (focusRequest) {
+      (titleRef.current || detailRef.current)?.focus({ preventScroll: true });
+      if (window.matchMedia("(max-width: 820px)").matches)
+        detailRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [focusRequest]);
   useEffect(() => setSpecial("overview"), [state.sourceKey]);
   const choose = (item, moveFocus = window.matchMedia("(max-width: 820px)").matches) => {
     setSpecial(null);
-    focusFinding.current = moveFocus;
+    if (moveFocus) requestFocus(value => value + 1);
     controller.setReviewCursor({ category: fixBucket(item), issueId: item.id });
   };
   const kind = finding
@@ -163,7 +165,6 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
   const showOrder = kind === "order" && !finding.comparison?.readingSequenceMissing;
   const detailArticle = finding && (
         <PlaceContext.Provider value={placeContext}><Card as="article" className="problem-frame" data-finding-id={finding.id}>
-      <Button className="review-list-back" onClick={() => { const current = document.querySelector('.page-pins-entry[aria-current="true"]'); current?.scrollIntoView({ block: "center", behavior: "instant" }); current?.focus({ preventScroll: true }); }}>Back to the list</Button>
       <p className="fix-detail-eyebrow"><span className={`fix-dot fix-dot--${bucket}`} aria-hidden="true" />{BUCKETS[bucket].label}{card.where ? `, ${card.where}` : ""}</p>
       <h2 className="review-detail-title" id="finding-title" tabIndex={-1} ref={titleRef}>{card.title}</h2>
       {(task.why || finding.whyItMatters) && <p className="fix-why-caption">{[task.why || finding.whyItMatters].flat()[0]}</p>}
@@ -198,13 +199,13 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
         <DocumentProperties metadata={report.metadata} title={null} only={savedRows} found={foundOnPages(report)} />
       </section>}
       {card.change && <section className="fix-change">
-        <h3>{bucket === "unknown" ? "To check it yourself" : "What to change"}</h3>
+        <h3>{bucket === "unknown" ? "To check it yourself" : bucket === "check" ? "What to check" : "What to change"}</h3>
         <p>{card.change}</p>
       </section>}
       <Actions className="fix-actions">
         <PlacePager places={places} index={placeIndex} onGo={index => inspect(places[index])}
           inline={!!(finding.members || finding.comparison?.figure || finding.comparison?.consistency?.kind === "same-fact")} />
-        <button type="button" className="fix-detail-secondary" onClick={() => setDrawerOpen(true)}>How to fix this</button>
+        <button type="button" className="fix-detail-secondary" onClick={() => setDrawerOpen(true)}>{bucket === "check" ? "How to check this" : "How to fix this"}</button>
       </Actions>
     </Card></PlaceContext.Provider>
   );
@@ -239,8 +240,9 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
   </>;
   const pagesView = () => <PagePins entries={pinEntries} unknown={buckets.unknown} travel={buckets.travel} tips={buckets.tip} travelIntro={BUCKETS.travel.intro} limits={[...buckets.limits.map(reviewLimitText), ...STANDING_LIMITS]} report={report} file={file}
     selectedId={finding?.id} onSelect={(item, moveFocus) => choose(item, moveFocus)} focus={focus} onPageChange={setViewerPage}
-    lead={lead} special={summaryLeads && special === "overview" ? null : special} onSpecial={setSpecial} technical={technical} summaryLeads={summaryLeads}
-    detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding ? "finding-title" : undefined} aria-label={finding ? undefined : "Selected item"} tabIndex={0}>
+    lead={lead} special={summaryLeads && special === "overview" ? null : special} onSpecial={kind => { setSpecial(kind); if (narrow) requestFocus(value => value + 1); }} technical={technical} summaryLeads={summaryLeads}
+    detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
+      <Button className="review-list-back" onClick={() => { const current = document.querySelector('.page-pins-entry[aria-current="true"]'); current?.scrollIntoView({ block: "center", behavior: "instant" }); current?.focus({ preventScroll: true }); }}>Back to the list</Button>
       {special === "overview" && !summaryLeads ? lead
         : special === "technical" ? methodCard
         : special === "properties" ? <PropertiesPanel report={report} entries={pinEntries} onSelect={item => choose(item)} />
