@@ -62,6 +62,8 @@ export function fixSheet(snapshot) {
     evidence:item.source?.path==='readingOrder'?readingOrderEvidence(report):[],
     // A one-region crop cannot show a sequence or page-wide decoration; those stay text-only.
     cropFindingId:item.figureGroup==='decorative' || item.source?.path==='readingOrder'?null:item.figureGroup?item.members[0].id:item.members?null:item.id,
+    // Match each printed description by finding ID even when some previews are unavailable.
+    previewIds:item.figureGroup==='described' && item.members.length>1 ? item.members.slice(0,12).map(member=>member.id) : [],
     members:[...(item.members || []).map(memberLine),...(fixCard(item,report).also || []).map(text=>`Also fixes: ${text}`)]});
   return {headline:summary.headline,handoff:summary.handoff,scope:summary.scope,fix:summary.buckets.fix.map(item=>entry(item,'fix')),check:summary.buckets.check.map(item=>entry(item,'check')),
     unknown:summary.buckets.unknown.map(item=>fixCard(item,report).title), limits:[...summary.buckets.limits.map(reviewLimitText),...STANDING_LIMITS],

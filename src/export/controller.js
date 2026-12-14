@@ -83,7 +83,12 @@ export class ExportController {
             });
             // Crops follow the fix list order so the hand-off items get images first.
             const sheet = fixSheet(snapshot);
-            const order = [...sheet.fix, ...sheet.check].map((item) => item.cropFindingId).filter(Boolean);
+            const entries = [...sheet.fix, ...sheet.check];
+            // Reserve one preview per task before filling spare slots with more descriptions.
+            const order = [
+              ...entries.map((item) => item.cropFindingId).filter(Boolean),
+              ...entries.flatMap((item) => item.previewIds.slice(1)),
+            ];
             const rank = (f) => (order.includes(f.id) ? order.indexOf(f.id) : order.length);
             const candidates = snapshot.normalized.findings
               // A saved image description passes the presence check but still needs a visual comparison.

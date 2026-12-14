@@ -126,3 +126,16 @@ it('adds context around exported figures without changing the outline or model c
   expect(exported.y + exported.height).toBeGreaterThan(original.y + original.height);
   expect(bounds({ figureContext: true, clean: true })).toEqual(original);
 });
+
+it('keeps printed descriptions paired with their source previews after prioritising an image', () => {
+  const items = ['cat', 'coffee'].map((id, i) => ({
+    id, page: i + 1, tagged: true, alt: id, status: 'present', keys: [],
+  }));
+  const r = { ...report(), figureAlternatives: { items },
+    figureDescriptions: { items: items.map(({id}) => ({ id, flags: [] })) },
+    imageScreening: { inferencePerformed: true, descriptions: [{ id: 'coffee', rank: 5, mismatch: true }] } };
+  const entry = fixSheet(captureSnapshot({ report: r })).check.find(item => item.previewIds.length);
+  expect(entry.cropFindingId).toBe('figure:coffee');
+  expect(entry.previewIds).toEqual(['figure:coffee', 'figure:cat']);
+  expect(entry.members).toEqual([expect.stringContaining('“coffee”'), expect.stringContaining('“cat”')]);
+});

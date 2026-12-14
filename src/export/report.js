@@ -63,10 +63,26 @@ export async function createPdfReport(snapshot,{signal,crops=[],fontBytes,includ
         await write(`${item.number}. ${item.title}`,{size:12.5,gap:3,role:'H3'});if(item.where)await write(item.where,{size:9.5,color:pdfColor(palette.muted),gap:4});
         await write(bounded(item.summary,500));
         for(const line of item.evidence)await write(line,{size:9.5,gap:4});
-        await list(item.members.slice(0,12).map(line=>bounded(line,200)),{size:9.5,gap:2});
+        if(item.previewIds.length){
+          if(item.change)await write(`What to check: ${item.change}`);
+          for(const [index,line] of item.members.slice(0,12).entries()){
+            const preview=cropSize(item.previewIds[index]);
+            const label=bounded(line,200);
+            const before=page;
+            ensure(evidenceHeight({evidence:[label]})+(preview?preview.height+44:30));
+            if(page!==before)await heading(`${item.number}. ${item.title} (continued)`);
+            await write(label,{size:9.5,gap:4});
+            if(preview){
+              ensure(preview.height+44);
+              await drawCrop({...preview,crop:{...preview.crop,text:label.split('. Saved description:')[0]}});
+            } else if(index<item.previewIds.length){
+              await write('See the original PDF for this picture.',{size:9,color:pdfColor(palette.muted)});
+            }
+          }
+        } else await list(item.members.slice(0,12).map(line=>bounded(line,200)),{size:9.5,gap:2});
         if(item.members.length>12)await write(`and ${item.members.length-12} more`,{size:9.5});
-        if(item.change)await write(`${key === 'check' ? 'What to check' : 'What to change'}: ${item.change}`);
-        if(size)await drawCrop({...size,crop:{...size.crop,text:`${item.title}. ${item.summary}`}});
+        if(!item.previewIds.length && item.change)await write(`${key === 'check' ? 'What to check' : 'What to change'}: ${item.change}`);
+        if(!item.previewIds.length && size)await drawCrop({...size,crop:{...size.crop,text:`${item.title}. ${item.summary}`}});
         y-=10;
       }
     }
