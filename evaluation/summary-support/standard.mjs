@@ -1,17 +1,9 @@
 // Fixed synthetic pairs only. No models, downloads, or PDF extraction.
-import { readFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { loadCases } from './inputs.mjs';
 import { inspectConsistency } from '../../src/engine/consistency.js';
 
-const files = {
-  'cases.json': '57084ce7b6f89ca6206bae61a1274ab9363560ad6e84f37ac87723dc271992d6',
-  'rates.json': 'ed3bed34a9dc55abc0d2b18b4461c98ca809fa7a249940f4ed33ac3b787084bb',
-};
-for (const [file, expected] of Object.entries(files)) {
-  const bytes = await readFile(new URL(file, import.meta.url));
-  const sha256 = createHash('sha256').update(bytes).digest('hex');
-  if (sha256 !== expected) throw Error('Case set changed');
-  console.log(JSON.stringify({ file, sha256, ...evaluate(JSON.parse(bytes)) }, null, 2));
+for (const { file, sha256, cases } of await loadCases()) {
+  console.log(JSON.stringify({ file, sha256, ...evaluate(cases) }, null, 2));
 }
 
 function evaluate(cases) {

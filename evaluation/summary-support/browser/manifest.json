@@ -1,0 +1,74 @@
+[
+  {
+    "name": "guard",
+    "repo": "Horizon-Labs/hallucination-guard-small",
+    "rev": "de598b4cc414e19b3572160b1aa02e874a5b6a82",
+    "file": "config.json",
+    "size": 2045,
+    "sha": "eb4806cdc640ec59d3b534e78d8cedf9c408fc539112f68aa30e7a78bd71c658",
+    "git": "746cdc812035bd0a6d5dbe86136be87eb1bea712"
+  },
+  {
+    "name": "guard",
+    "repo": "Horizon-Labs/hallucination-guard-small",
+    "rev": "de598b4cc414e19b3572160b1aa02e874a5b6a82",
+    "file": "onnx/model_quantized.onnx",
+    "size": 268409234,
+    "sha": "d055ba5d7ca5e94a793a5b7457ea118d93036a176ae873789430780caae4a7ec",
+    "git": "a7c26442fc38b4329b8704eb835e71324c69fb0d"
+  },
+  {
+    "name": "guard",
+    "repo": "Horizon-Labs/hallucination-guard-small",
+    "rev": "de598b4cc414e19b3572160b1aa02e874a5b6a82",
+    "file": "tokenizer.json",
+    "size": 34363287,
+    "sha": "6b99d3bf966298a637beb18cdd0ff760c73cc6e77bf5d354fd1ce14dd164f0ff",
+    "git": "655c4ce3d2c000966562444421f305240ebcd19b"
+  },
+  {
+    "name": "guard",
+    "repo": "Horizon-Labs/hallucination-guard-small",
+    "rev": "de598b4cc414e19b3572160b1aa02e874a5b6a82",
+    "file": "tokenizer_config.json",
+    "size": 46440,
+    "sha": "ea349495764b24570b4560fe2e4a557e5c0a47e6bce782c2409b1d6445cf8633",
+    "git": "9f755196cd8890b3d1bf9c1a9db9e4151456c19f"
+  },
+  {
+    "name": "nli",
+    "repo": "cross-encoder/nli-deberta-v3-small",
+    "rev": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "file": "config.json",
+    "size": 1052,
+    "sha": "885d0dceae8fa5c136da9209121ec9eb11160488e840de3bc1f29353674e5712",
+    "git": "69a0f734d3ab525dc1eb951b46f1d0f7dd52230c"
+  },
+  {
+    "name": "nli",
+    "repo": "cross-encoder/nli-deberta-v3-small",
+    "rev": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "file": "onnx/model_qint8_arm64.onnx",
+    "size": 172503006,
+    "sha": "a1da6815c8da542d16381c7d84892d409b4b6604d655bb3054ecb15dd8714e6e",
+    "git": "af96cb2855679035eada34f005ee72b6f78f31f1"
+  },
+  {
+    "name": "nli",
+    "repo": "cross-encoder/nli-deberta-v3-small",
+    "rev": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "file": "tokenizer.json",
+    "size": 8656624,
+    "sha": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
+    "git": "12cc2e86bad0e731393847b017b32a7405ebd4f8"
+  },
+  {
+    "name": "nli",
+    "repo": "cross-encoder/nli-deberta-v3-small",
+    "rev": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "file": "tokenizer_config.json",
+    "size": 1346,
+    "sha": "f3eecd07c370ef0bf7dd3780d3cd68cf9c8b00c267e21a208ddcd8f82bfec1a6",
+    "git": "734481711f0d172bd376a6d06c545286d58d8159"
+  }
+]
