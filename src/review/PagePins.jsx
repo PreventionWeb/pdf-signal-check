@@ -19,7 +19,7 @@ const mobile = () => window.matchMedia("(max-width: 820px)").matches;
  * are buttons. Numbers match the PDF download. The side panel shows the selected item's detail (passed in as `detail`).
  */
 export function PagePins({ hasSuggestions = false, entries, tips = [], unknown = [], travel = [], travelIntro = "", limits = [], report, file, selectedId, onSelect: select, detail, focus = null, onPageChange = () => {},
-  renderLead, summaryCount = 0, special = null, onSpecial = () => {}, technical = null, summaryLeads = false }) {
+  onReviewMenu, renderLead, summaryCount = 0, special = null, onSpecial = () => {}, technical = null, summaryLeads = false }) {
   const workspaceNode = useRef(null);
   // Docked panes must fit below the header before the document itself scrolls.
   // A full-viewport cap leaves their bottom clipped, sometimes without overflow.
@@ -229,7 +229,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
   };
   return <div className="page-pins" ref={workspaceNode}>
     <aside id="page-pins-panel" className={`page-pins-panel ${sheetOpen ? "is-open" : ""}`} aria-label="Issues and details">
-      <div className="page-pins-sheet-header"><strong>Issues ({entries.length})</strong><Button onClick={() => setSheetOpen(false)}>Close</Button></div>
+      <div className="page-pins-sheet-header"><Button onClick={onReviewMenu}>Review menu</Button><Button onClick={() => setSheetOpen(false)}>Close</Button></div>
       <nav className="page-pins-legend" aria-labelledby="page-pins-title">
         <h2 id="page-pins-title" className="mg-u-sr-only">Issues in this PDF</h2>
         {!summaryLeads && specialEntry("overview", "Overview", "Summary and downloads")}

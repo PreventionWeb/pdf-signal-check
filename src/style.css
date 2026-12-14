@@ -484,8 +484,6 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 
 .screening-wait { max-width: 76ch; min-height: 300px; margin-block: 16px; }
 
-.review-list-back { display: none; }
-@media (max-width: 820px) { .review-list-back { display: inline-flex; } }
 
 .preview-order-text { max-height: 12rem; overflow: auto; padding-inline-start: 2rem; }
 .preview-order-text li { margin-block: .5rem; }

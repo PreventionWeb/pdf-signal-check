@@ -189,9 +189,10 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   const backToList = () => {
     const panel = detailRef.current?.closest(".page-pins-panel");
     const current = panel?.querySelector('.page-pins-entry[aria-current="true"]');
-    if (!current) return;
+    if (!panel) return;
     // Reveal the beginning of short lists, including Document properties. Keep long-list selections visible.
     panel.scrollTop = 0;
+    if (!current) return;
     if (current.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom)
       current.scrollIntoView({ block: "center", behavior: "instant" });
     current.focus({ preventScroll: true });
@@ -311,9 +312,8 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   </>;
   const pagesView = () => <PagePins hasSuggestions={hasSuggestions} entries={pinEntries} unknown={buckets.unknown} travel={buckets.travel} tips={buckets.tip} travelIntro={BUCKETS.travel.intro} limits={[...buckets.limits.map(reviewLimitText), ...STANDING_LIMITS]} report={report} file={file}
     selectedId={finding?.id} onSelect={(item, moveFocus) => choose(item, moveFocus)} focus={focus} onPageChange={setViewerPage}
-    renderLead={lead} summaryCount={guide.rows.length} special={summaryLeads && special === "overview" ? null : special} onSpecial={openSpecial} technical={technical} summaryLeads={summaryLeads}
+    onReviewMenu={backToList} renderLead={lead} summaryCount={guide.rows.length} special={summaryLeads && special === "overview" ? null : special} onSpecial={openSpecial} technical={technical} summaryLeads={summaryLeads}
     detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "revision" ? "Check a revision" : special === "summary" ? "Review summary claims" : special === "claims" ? "Check a claim" : special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
-      <Button className="review-list-back" onClick={backToList}>Back to the list</Button>
       {special === "overview" && !summaryLeads ? lead()
         : special === "revision" ? <PlaceContext.Provider value={placeContext}>
           <RevisionReview report={report} file={file} titleRef={titleRef} revision={revision} setRevision={setRevision} onInspect={inspect} onClear={() => setFocus(null)} />
