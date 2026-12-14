@@ -56,7 +56,7 @@ export function Setup({ controller, calibrationRef, batchBusy, canCalibrate }) {
           onChange={event => { setTextAI(event.target.checked); if (!event.target.checked) setImageAI(false); }} label="AI text checks" />
         <div className="setup-check-description">
           <p className="setup-check-meta">Granite R2, <Help topic="ai" label="About 52 supported languages" extraText={model.languages.map(code => new Intl.DisplayNames(['en'], { type: 'language' }).of(code)).join(', ')}>52 supported languages</Help>. <strong>{megabytes(textBytes)}</strong> download.</p>
-          <p>AI can flag a heading that seems unrelated to the text below it. It compares excerpts of up to <Help topic="excerptLimit" label="What 512 tokens means">512 tokens</Help> each. It may miss errors or raise false alarms.</p>
+          <p>AI can flag a heading that seems unrelated to the text below it. It compares <Help topic="excerptLimit" label="How much text AI compares">short excerpts</Help>. It may miss errors or raise false alarms.</p>
         </div>
       </div>
       <div className="setup-check-option">

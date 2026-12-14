@@ -261,7 +261,10 @@ function Entry({ state, controller, batchBusy, onAbout, onWatch }) {
     disabled = state.analysisBusy || batchBusy;
   return (
     <div className="document-intake">
-      <IntakeHero onAbout={onAbout} onWatch={onWatch} />
+      <IntakeHero onAbout={onAbout} onWatch={onWatch} disabled={disabled} onStart={() => {
+        document.getElementById("drop-zone")?.scrollIntoView({ block: "center" });
+        document.getElementById("file-input")?.focus({ preventScroll: true });
+      }} />
       {state.report && (
         <Actions>
           <Button onClick={() => controller.go("review")}>
