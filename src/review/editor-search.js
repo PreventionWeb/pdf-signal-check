@@ -35,7 +35,10 @@ function nearby(page, passage) {
   }
   const lines = [];
   if (first) {
-    const before = blocks.slice(Math.max(0, first - 3), first).map(b => b.text).join(' ');
+    const prior = blocks.slice(Math.max(0, first - 3), first);
+    // Headings and graphics are not continuations of a prose excerpt.
+    const start = prior.findLastIndex(b => /^(?:H[1-6]?|Figure)$/.test(b.role)) + 1;
+    const before = prior.slice(start).map(b => b.text).join(' ');
     if (before && !/[.!?]$/.test(before)) lines.push('Before — ' + before.slice(-200));
   }
   if (!/[.!?]$/.test(passage.text)) {

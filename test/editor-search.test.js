@@ -100,3 +100,15 @@ test('keeps the denominator and final qualification in the excerpt and original 
   report.blocks[1].role = 'TD';
   expect(finishExcerpt(report, hit)).toBe(hit);
 });
+
+test('a summary handoff keeps the prose citation clear of adjacent page titles', () => {
+  const p = page(2, 'Readiness review', 'Source notes', 'The storage capacity is 36 million litres.');
+  p.blocks[0].role = 'H1';
+  p.blocks[1].role = 'H2';
+  const result = editorSearch({pages:[p]}, '', {page:1,text:'The storage capacity is 3.6 million litres.'});
+  const match = result.matches.find(m => m.blockIds.length === 1);
+  const text = designerHandoff({name:'Trial.pdf'}, [{result, action:'hold', note:'Verify capacity.', selected:[match]}]);
+  expect(text).toContain('The storage capacity is 36 million litres.');
+  expect(text).not.toContain('Readiness review');
+  expect(text).not.toContain('Source notes');
+});

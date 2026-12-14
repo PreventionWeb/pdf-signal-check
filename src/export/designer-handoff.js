@@ -18,6 +18,7 @@ export function designerHandoff(file, decisions) {
   const lines = [
     'Editorial handoff for design', file.name,
     groups.map(({title, items}) => title + ' (' + items.length + ')').join('  ·  '),
+    'Decisions are numbered by action. Find each line by its quoted wording on the page shown.',
     'These decisions cover only the listed claims. Check the original pages for context. Supporting excerpts are references and may be incomplete.',
   ];
   if (groups[0].items.length) lines.push('Wait for the author to confirm held claims before changing them. Return the revised proof to the editor before publication.');
