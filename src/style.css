@@ -700,6 +700,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
   .page-pins-panel { position: fixed; inset: auto 0 68px 0; z-index: 30; max-height: calc(85dvh - 68px); background: rgb(var(--mg-color-neutral-0));
     border-radius: 16px 16px 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / .2); padding: 12px 16px; transform: translateY(calc(100% + 68px));
     transition: transform var(--mg-motion-duration-fast, .2s) var(--mg-motion-easing-standard, ease); visibility: hidden; }
+  html:has(.page-pins-panel.is-open) { overflow: hidden; }
   .page-pins-panel.is-open { transform: none; visibility: visible; }
   .page-pins-legend { max-height: none; overflow: visible; }
   .page-pins-sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: -12px;
@@ -837,6 +838,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
   .score-gauges-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
   .score-gauges-bonus { border-inline-start: 0; padding-inline-start: 0; margin-inline-start: 0; border-top: 2px dashed rgb(var(--mg-color-neutral-300)); padding-top: 8px; }
 }
+.score-gauges-detail[open] + .score-gauges-row { margin-top: 16px; }
 .score-gauges-detail summary { cursor: pointer; font-weight: 600; margin-top: 12px; min-height: 44px; display: list-item; padding-block: 8px; }
 .score-gauges-detail h3 { font-size: 1rem; margin: 12px 0 4px; }
 .score-gauges-detail ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: .9375rem; }
@@ -917,10 +919,10 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .fix-saved-properties h3 { font-size: 1rem; margin: 16px 0 4px; }
 .fix-saved-properties .document-properties table { margin-top: 0; }
 
-/* The info box that stays beside a highlighted spot until another is chosen. */
-.page-pins-focus-info { pointer-events: none; margin-top: 12px; }
-@media (prefers-reduced-motion: no-preference) { .page-pins-focus-info { animation: focus-info-in .2s ease-out; } }
-@keyframes focus-info-in { from { opacity: 0; } to { opacity: 1; } }
+/* Keep saved descriptions off the original chart and its labels. */
+.page-pins-focus-info { display: grid; gap: 4px; padding: 8px 12px; margin-block: 12px;
+  overflow-wrap: anywhere; border-inline-start: 3px solid rgb(var(--mg-color-interactive));
+  background: rgb(var(--mg-color-interactive) / .06); }
 
 /* Image groups: one shared explanation, then a compact list of pages. */
 .figure-group-intro { margin: 0 0 12px; }
@@ -930,7 +932,6 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 
 /* No recorded position: the whole page is outlined and the info box sits at its top. */
 .page-pins-focus-page { position: absolute; inset: 0; z-index: 3; pointer-events: none; box-shadow: inset 0 0 0 4px rgb(var(--mg-color-interactive)); }
-.page-pins-focus-info--page { top: 12px; left: 12px; margin-top: 0; }
 
 .figure-group-pages { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .figure-group-pages li { margin: 0; }
@@ -1008,8 +1009,6 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .scan-package.is-waiting { animation: scan-breathe 1.6s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .processing-step.is-current .processing-step-mark { animation: none; border-top-color: rgb(var(--mg-color-interactive)); } .scan-package.is-waiting { animation: none; } }
 .scan.is-jump .scan-item { transition: none; animation: none; }
-/* Inside a tall highlight: pinned just within its top edge. */
-.page-pins-focus-info.is-inside { margin: 8px; }
 
 /* Keep the viewer toolbar on one line at 1440 px: no number spinners, and "Page" shown only where there is room. */
 .viewer-page-input input::-webkit-outer-spin-button, .viewer-page-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1030,8 +1029,6 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .fix-ai-note { margin: 0 0 16px; padding: 8px 12px; border-radius: 4px; font-size: .9375rem; line-height: 1.5; background: rgb(var(--mg-color-neutral-100, 245 245 245)); }
 .fix-ai-note .fix-ai-tag { margin: 0 4px 0 0; }
 .fix-ai-note.is-decided { background: rgb(var(--mg-color-interactive) / .08); }
-/* A pin's hover tooltip and the highlight's info box never stack: while the reader hovers a pin, its tooltip wins. */
-.page-pins-sheet:has(.page-pins-tooltip:not(.page-pins-focus-info)) .page-pins-focus-info { display: none; }
 /* Phones: the two download buttons stack at full width rather than squeezing their labels onto two lines. */
 @media (max-width: 480px) { .review-export-menu .flow-actions > .mg-button { flex: 1 1 100%; } }
 /* Rows that take you to a place on the page say so with a chevron. */
@@ -1117,4 +1114,15 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 /* Leave the return button below the sticky sheet header on comparison open. */
 @media (max-width: 820px) {
   .claim-review .review-detail-title { scroll-margin-block-start: 76px; }
+}
+/* At phone scale, the gap between a chart and its value can be only a few pixels. */
+@media (max-width: 820px) {
+  .page-pins-box, .page-pins-focus:not(.excerpt-focus) {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    border-width: 1px;
+    border-radius: 0;
+  }
+  .page-pins-box.is-selected { border-width: 1px; }
 }

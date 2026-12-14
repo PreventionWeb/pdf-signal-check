@@ -442,29 +442,8 @@ function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pag
     <div className={`page-pins-zoom${pins.length ? ' has-issue-gutter' : ''}`}>
     <div ref={sheetNode} className="page-pins-sheet" style={{ aspectRatio: image?.width ? image.width / image.height : ratio, width: `${zoom * 100}%` }}>
       {focusBox && <span key={focus.key} ref={focusRef} className={excerpt ? "page-pins-focus excerpt-focus" : "page-pins-focus"} aria-hidden="true" style={{ left: `${focusBox.x * 100}%`, top: `${focusBox.y * 100}%`, width: `${focusBox.width * 100}%`, height: `${focusBox.height * 100}%` }} />}
-      {/* A spot with no recorded position: outline the whole page and say so, rather than show nothing. */}
-      {focus && !focus.quads?.length && focus.info && image?.url && <>
-        <span key={`page-${focus.key}`} className="page-pins-focus-page" aria-hidden="true" />
-        <span key={`info-${focus.key}`} className="page-pins-tooltip page-pins-focus-info page-pins-focus-info--page" role="note">
-          <span className="page-pins-tooltip-eyebrow">{focus.info.eyebrow}</span>
-          <strong>{focus.info.title}</strong>
-          {focus.info.text && <span>{focus.info.text}</span>}
-          <span className="page-pins-tooltip-hint">The tool couldn’t record exactly where on this page; look across the whole page.</span>
-        </span>
-      </>}
-      {/* What the highlight shows: below the spot, or above it near the foot of the page. A spot taller than about half the
-          screen keeps it inside its top edge, which is the part scrolled into view. Read-only, so it never blocks the page. */}
-      {focusBox && focus.info && !focus.info.statement && (() => {
-        const sheet = element.current?.querySelector(".page-pins-sheet")?.clientHeight || 0;
-        const place = sheet * focusBox.height > window.innerHeight * 0.45 ? "inside" : focusBox.y + focusBox.height > 0.72 ? "above" : "below";
-        const top = place === "below" ? focusBox.y + focusBox.height : focusBox.y;
-        const side = focusBox.x > 0.5 ? { left: "auto", right: `${Math.max(0, 1 - focusBox.x - focusBox.width) * 100}%` } : { left: `${Math.max(0.01, focusBox.x) * 100}%` }; // never past the page edge, where it would be clipped
-        return <span key={`info-${focus.key}`} className={`page-pins-tooltip page-pins-focus-info is-${place}`} role="note" style={{ ...side, top: `${top * 100}%` }}>
-        <span className="page-pins-tooltip-eyebrow">{focus.info.eyebrow}</span>
-        <strong>{focus.info.title}</strong>
-        {focus.info.text && <span>{focus.info.text}</span>}
-      </span>;
-      })()}
+      {focus && !focus.quads?.length && focus.info && image?.url &&
+        <span key={`page-${focus.key}`} className="page-pins-focus-page" aria-hidden="true" />}
       {image?.url && <img src={image.url} alt={`Page ${page} of the PDF`} />}
       {image?.failed && <p className="model-note">This page could not be shown.</p>}
       {!image && <p className="model-note">Loading page {page}…</p>}
@@ -497,6 +476,12 @@ function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pag
       {boxes && <GutterMarkers pins={pins} boxes={boxes} size={size} page={page} selected={selected} onSelect={onSelect} tip={tip} setTip={setTip} />}
     </div>
     </div>
+    {focus?.info && !focus.info.statement && image?.url && (focusBox || !focus.quads?.length) &&
+      <div className="page-pins-focus-info" role="note">
+        <strong>{focus.info.eyebrow} · {focus.info.title}</strong>
+        {focus.info.text && <span>{focus.info.text}</span>}
+        {!focusBox && <span>Check the whole page. The exact location is unavailable.</span>}
+      </div>}
     {orderText?.length > 0 && <details className="viewer-order-text"><summary>Text in reading order ({orderText.length})</summary>
       <ol>{orderText.map((text, index) => <li key={index}>{text}</li>)}</ol></details>}
   </section>;
