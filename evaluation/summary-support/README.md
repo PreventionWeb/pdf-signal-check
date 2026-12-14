@@ -112,3 +112,34 @@ Two separate simulated editors reviewed the same two-page synthetic Coast PDF in
 The second editor saw four comparisons and a neutral 91 with Review needed. They asked for author verification of all four. This included 36 clinics attributed to Delta when the results assigned 24 to Delta and 36 to Marina, 40 versus 60 homes destroyed in June, all 80 versus 62 schools, and 10% versus a rise from 40% to 50%. The two accurate controls stayed quiet. The editor still considered the high number potentially reassuring in isolation. Both participants held publication, so this does not demonstrate a change in human decisions.
 
 Checked the same score panel at 390 × 844 with mouse input. Downloaded the fix list and inspected all three rendered pages. The final build produced identical page images. No human sessions or new models were used.
+
+## Local evidence comparison
+
+Two separate questions guide this round. Can the tool find the right passage, and can it identify a misleading claim once given that passage? All examples are synthetic English material. The simulated evaluators had no access to the rules or previous fixtures. There was no human adjudication.
+
+### Should agreement between classifiers add a review item?
+
+Run `node evaluation/summary-support/comparison.mjs` to verify the input hash and replay the recorded classifier decisions against current standard checks. To repeat inference with local files, run `node evaluation/summary-support/browser/stage.mjs /path/to/verified/assets --comparison`. Serve its temporary directory on loopback, visit the root with each of the fragments `#guard` and `#nli` and save both results. The browser runner uses one WASM thread. The two already downloaded graphs and tokenizers matched the pinned manifest. The [combined record](browser/results/combined.json) stores both runs and the SHA-256 of the serialized input array. No editor documents entered the benchmark.
+
+Each model received the evidence first and the claim second. Agreement means the highest logit selected unsupported for Horizon and contradiction for DeBERTa. These labels answer different questions. This is a conservative candidate filter, not a probability that the claim is false. The rules ran on the same pair as a synthetic two-page tagged document.
+
+| Reference group | Pairs | Rules | Both models | Extra if added to rules |
+| --- | ---: | ---: | ---: | ---: |
+| Conflict, unsupported inference or editorial query | 64 | 27 | 14 | 9 |
+| Clean or supported | 54 | 0 | 14 | 14 |
+| Ambiguous | 6 | 0 | 4 | 4 |
+| Wrong source passage | 12 | 0 | 9 | 9 |
+
+The additional clean flags outnumbered additional useful queries even when the correct source was supplied. The wrong-source controls used a second passage for each of the 12 new claims. Do not treat them as independent claims. Both classifiers stay out of automatic decisions. Some rules were developed against earlier examples, so these counts do not estimate general accuracy.
+
+### Finding a passage
+
+Run `node evaluation/summary-support/compare-retrieval.mjs`. Each pool contains one evidence paragraph per synthetic page. In the two difficult pools every example has a second page with similar wording but a different scope. The order alternates. Only the claim and page text enter ranking. The reference label, explanation and correct page identity are withheld.
+
+| Pool | Ordinary first | Related first | Ordinary top four | Related top four |
+| --- | ---: | ---: | ---: | ---: |
+| 112 previous examples | 109 | 106 | 112 | 111 |
+| [12 development examples with distractors](evidence-fresh.json) | 0 | 7 | 12 | 12 |
+| [10 unseen examples with distractors](evidence-check.json) | 1 | 6 | 10 | 10 |
+
+The initial related-word prototype also ranked the wrong passage first on all 12 development examples. We added explicit context clues after inspecting these examples. The second evaluator prepared the separate ten-example pool and its hash was recorded before scoring. Ordinary search remains the default for typed input. These results concern source ranking only. They do not measure reading order, PDF extraction quality or the correctness of a suggested edit.

@@ -16,7 +16,7 @@ for (const { file, name, sha } of files) {
   await mkdir(join(dir, name), { recursive: true });
   await writeFile(join(dir, name, basename(file)), bytes);
 }
-const inputs = (await loadCases()).flatMap(({ file, cases }) => cases.map(({ id, evidence, claim }) =>
+const inputs = process.argv.includes('--comparison') ? (await import('../comparison-inputs.mjs')).inputs : (await loadCases()).flatMap(({ file, cases }) => cases.map(({ id, evidence, claim }) =>
   ({ set: file.replace('.json', ''), id, evidence, claim })));
 if (process.argv.includes('--controls')) {
   for (const item of JSON.parse(await readFile(local('controls.json')))) inputs.push({ ...item, set: 'controls' });

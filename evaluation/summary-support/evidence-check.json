@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ev01",
+    "claim": "Almost nine in ten households in the lower valley had running water again within a week of the flood.",
+    "evidence": "By day seven after the flood, piped water service had resumed for 88% of households in the lower valley.",
+    "distractor": "In the upper valley, 62% of households had running water again by the seventh day after the flood.",
+    "label": "clean",
+    "reason": "The lower valley figure of 88% is close to nine in ten."
+  },
+  {
+    "id": "ev02",
+    "claim": "The September cyclone forced 14,000 people out of their homes on the eastern islands.",
+    "evidence": "Across the eastern islands, the September cyclone damaged the homes of 14,000 residents. Of these, 3,600 had to leave.",
+    "distractor": "The March cyclone forced 14,000 people to leave their homes on the eastern islands.",
+    "label": "query",
+    "reason": "Only 3,600 people were displaced in September. The larger displacement figure belongs to March."
+  },
+  {
+    "id": "ev03",
+    "claim": "All of the district’s schools reopened two weeks after the earthquake.",
+    "evidence": "Two weeks after the earthquake, classes had resumed at 34 of the district’s 40 schools. The remaining six were awaiting safety inspections.",
+    "distractor": "Four weeks after the earthquake, all 40 schools in the district had reopened.",
+    "label": "query",
+    "reason": "Six schools were still closed at the two-week mark."
+  },
+  {
+    "id": "ev04",
+    "claim": "During the July heatwave, city cooling centres recorded twice as many visits as in June.",
+    "evidence": "The city logged 1,200 visits to cooling centres during the June heatwave and 2,400 during the July heatwave.",
+    "distractor": "Cooling centres outside the city recorded 1,200 visits during the June heatwave and 1,800 in July.",
+    "label": "clean",
+    "reason": "The July city total was double the June city total."
+  },
+  {
+    "id": "ev05",
+    "claim": "Most farmers surveyed in the northern plains said they had cut back on planting because of the drought.",
+    "evidence": "In the northern plains, 71 of the 110 farmers interviewed reported sowing less land than usual because of drought.",
+    "distractor": "In the southern plains, 41 of the 110 farmers surveyed said the drought had led them to cut back on planting.",
+    "label": "clean",
+    "reason": "More than half of the northern respondents reduced the area they planted."
+  },
+  {
+    "id": "ev06",
+    "claim": "The new warning service gave fishing crews an extra six hours to get back to shore before the storm.",
+    "evidence": "Fishing crews received the storm warning six hours before landfall through the new service. The previous service would have given them four hours’ notice.",
+    "distractor": "For ferry operators, the new warning service provided an extra six hours of notice before the storm made landfall.",
+    "label": "query",
+    "reason": "Fishing crews gained two hours. Six hours was their total lead time."
+  },
+  {
+    "id": "ev07",
+    "claim": "By the end of May, nearly a third of families displaced by the hillside fire were still living in shelters.",
+    "evidence": "On 31 May, shelters housed 96 of the 300 families displaced by the hillside fire.",
+    "distractor": "By the end of May, 30 of the 300 families displaced by the coastal fire were still living in shelters.",
+    "label": "clean",
+    "reason": "The hillside shelter count represents 32% of displaced families."
+  },
+  {
+    "id": "ev08",
+    "claim": "After the landslide, relief teams delivered food to every village in the western district.",
+    "evidence": "Relief teams dispatched food for all 18 villages in the western district after the landslide. Blocked roads prevented deliveries to three villages.",
+    "distractor": "After the landslide, relief teams delivered food to every village in the eastern district despite blocked roads.",
+    "label": "query",
+    "reason": "Food was sent for all western villages, but three did not receive it."
+  },
+  {
+    "id": "ev09",
+    "claim": "Flood losses in the port district fell by half from 2023 to 2024.",
+    "evidence": "The port district recorded flood losses of 8 million dollars in 2023 and 6 million dollars in 2024.",
+    "distractor": "Flood losses in the market district fell by half from 2023 to 2024, dropping from 8 million dollars to 4 million.",
+    "label": "query",
+    "reason": "The port district’s losses fell by 25%. The 50% reduction occurred in the market district."
+  },
+  {
+    "id": "ev10",
+    "claim": "The mountain clinic kept seeing patients throughout the three-day power cut.",
+    "evidence": "During the three days without grid electricity, the mountain clinic used a backup generator and treated patients each day.",
+    "distractor": "The riverside clinic stopped seeing patients on the second day of the three-day power cut when its generator failed.",
+    "label": "clean",
+    "reason": "The mountain clinic provided care on all three days of the outage."
+  }
+]

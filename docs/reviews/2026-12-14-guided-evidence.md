@@ -24,3 +24,13 @@ Report SHA-256 values for repeat checks
 
 - Milton `565196bca8a665250cab912c9d9b4529bfed620e211aa7b7b18a450ddccefa7b`
 - Helene `1c26d49eb1c57032c2297c064038a6cb8363660ef044175eb0c72017f417c2cb`
+
+## Follow-up comparison trial
+
+The [retrieval and classifier comparison](../../evaluation/summary-support/README.md#local-evidence-comparison) led to a second, optional way to use Check a claim. It works offline after the app loads. For typed input, Look for related wording uses English word groups and favours matching context such as dates and places. A shared year alone is insufficient. Capitalisation is a weak clue to a name. The method can prefer the wrong scope and miss genuine paraphrases. It does not interpret causality, prove a discrepancy or run a model.
+
+For tagged reports, an editor can choose from up to 12 short paragraphs on the same page as an English Summary, Executive summary or Key findings heading. Long passages, missing tags and unrecognised headings limit availability. Selecting a source searches only other pages. Editing the input returns to all pages. The original source is attached separately to the question, along with one or two chosen excerpts. The existing ordinary search is available when the tagged option is absent.
+
+Two simulated editors reviewed the same two-page synthetic PDF under a repository-prefixed URL in isolated desktop sessions. Both held the summary for author review despite no automatic alerts. The first editor found the two years by trying a second query and saved two broad excerpts. The second chose the summary statement directly. The June 2025 count ranked above the similar June 2024 wording and the editor saved both with the summary. Both editors distinguished grants approved from payments made. The second editor also reported a moving save control. The final phone retest at 390 × 844 used checkboxes above each excerpt and a fixed position in the document flow for the question and download. The saved text contained the correct three passages without unrelated paragraphs.
+
+Neither previously captured hurricane report offered a recognised summary. In the 107-page Helene report, a typed search for 250 direct deaths first returned a paragraph split at a raised footnote. Keeping the linked marker with the following text restored the count of at least 175 direct deaths on page 17. Verified the first excerpt and highlight at 1280 × 850. The phone trial used a browser viewport and mouse input.
