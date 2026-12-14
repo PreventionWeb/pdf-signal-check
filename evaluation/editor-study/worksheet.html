@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>Editorial review · Session worksheet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:2rem 1rem 4rem;max-width:48rem;background:#f3f6f5;color:#142e31;font:1.05rem/1.5 system-ui,sans-serif}
+h1,h2,p{margin:0 0 .75rem}
+h1{font: bold clamp(2rem,6vw,3rem)/1.1 Georgia,serif}
+h2{font-size:1.25rem}
+header{border-top:5px solid #00685e;padding-top:1rem}
+small{display:block;color:#405d5a;margin-bottom:1rem}
+section{padding:1.25rem;background:white;border:1px solid #b5cdca;border-radius:.65rem;margin:1rem 0}
+output{display:block;font-variant-numeric:tabular-nums;font-size:1.5rem;font-weight:bold;margin-bottom:.75rem}
+button,select{font:inherit;padding:.6rem;border-radius:.35rem;max-width:100%}
+button{color:white;background:#00685e;border:0;cursor:pointer;margin:0 .4rem .5rem 0}
+button:disabled{background:#dae4e2;color:#435756;cursor:default}
+label{display:block;margin:.5rem 0}
+select{background:white;color:inherit;border:1px solid #526866}
+:focus-visible{outline:3px solid #a34a00;outline-offset:3px}
+</style>
+<main>
+<header>
+<small>EDITORIAL REVIEW &nbsp; / &nbsp; TWO SHORT ROUNDS</small>
+<h1>What can go to design?</h1>
+</header>
+<p>For each draft line, decide whether to keep it, change it or ask the author. Leave a short note for a designer in your usual local notes app. Include the line, PDF page, reason and any wording or confirmation needed.</p>
+<p>Use the tools assigned for each round. Start when you receive the card. Stop when you save your note or after six minutes, even if unfinished. You can stop at any time.</p>
+<small>Keep this tab open. This worksheet sends nothing and forgets your times and ratings when reloaded. Leave the PDF and your notes on your device.</small>
+<div id="rounds"></div>
+<template>
+<section>
+<h2></h2>
+<output aria-live="off">0:00</output>
+<button type="button">Start</button><button type="button" disabled>Stop</button>
+<p role="status"></p>
+<label>How confident are you in your decisions?</label>
+<select disabled autocomplete="off">
+<option value="">Skip rating</option>
+<option>1 — Not confident</option><option>2</option><option>3</option><option>4</option><option>5 — Very confident</option>
+</select>
+</section>
+</template>
+<h2>After both rounds</h2>
+<p>Which approach would you use for your next publication, and why? What would you still check yourself? Where did you spend extra effort?</p>
+<p>Share only the observations you agreed to share with your facilitator before closing this tab.</p>
+</main>
+<script>
+const starts = [];
+for (const n of [1, 2]) {
+  const panel = document.querySelector('template').content.firstElementChild.cloneNode(true);
+  panel.querySelector('h2').textContent = 'Round ' + n;
+  const [start, stop] = panel.querySelectorAll('button');
+  starts.push(start);
+  start.disabled = n === 2;
+  const rating = panel.querySelector('select');
+  panel.querySelector('label').htmlFor = rating.id = 'confidence-' + n;
+  const message = panel.querySelector('[role=status]');
+  let began, interval;
+  function tick(done = false) {
+    const elapsed = Math.floor((Date.now() - began) / 1000);
+    const seconds = Math.min(360, elapsed);
+    panel.querySelector('output').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    if (!done && elapsed < 360) return;
+    clearInterval(interval);
+    message.textContent = elapsed >= 360 ? 'Time is up. Keep any unfinished work as it is.' : 'Timer stopped. Tell the facilitator if any line is unfinished.';
+    stop.disabled = true;
+    rating.disabled = false;
+    if (n === 1) starts[1].disabled = false;
+  }
+  start.onclick = () => {
+    began = Date.now();
+    start.disabled = true;
+    stop.disabled = false;
+    message.textContent = 'Timing round ' + n + '. Return here to stop.';
+    interval = setInterval(tick, 250);
+  };
+  stop.onclick = () => tick(true);
+  document.querySelector('#rounds').append(panel);
+}
+</script>
+</html>
