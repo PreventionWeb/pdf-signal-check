@@ -275,6 +275,6 @@
     "generated": "2026-12-14",
     "note": "Lyria 3 Pro, generated through OpenRouter",
     "prompt": "Pure acoustic chamber instrumental underscore only. Instrumental only, no vocals, no speech, no background chatter, no drums or percussion. Begins immediately on beat one at 0:00 with clean, dry acoustic pizzicato cello and viola playing a gentle, curious, steady 102 BPM ostinato in D minor with warm Dorian and F major harmonies, joined by soft close-miked felt upright piano chords and a quiet warm low string sustain. Clean studio chamber production inspired by modern European documentary explainers: warm rolled-off highs, spacious midrange pocket for spoken narration, completely steady and understated for seamless looping, no dramatic crescendos or sudden impacts. Create an instrumental bed suitable for looping beneath spoken narration. No vocals or speech.",
-    "processing": "Single-pass 180.06 s bed loudness-normalised to -20 LUFS (mono, 24 kHz, 128 kbit/s MP3). Looped with a 6 s equal-power quarter-sine crossfade, carved with spectral vocal-pocket EQ, and ducked smoothly under narration."
+    "processing": "Single-pass 180.06 s bed loudness-normalised to -20 LUFS (mono, 24 kHz, 128 kbit/s MP3). Trimmed (or looped with a 6 s equal-power quarter-sine crossfade when shorter than the timeline), carved with spectral vocal-pocket EQ, and ducked smoothly under narration."
   }
 }

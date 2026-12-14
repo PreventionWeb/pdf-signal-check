@@ -14,8 +14,14 @@ const splitLongClause = (text, maxChars = 92) => {
   if (text.length <= maxChars) return [text];
   const mid = Math.floor(text.length / 2);
   let best = -1, bestDist = Infinity;
-  for (const match of text.matchAll(/(?:[,;:]\s+|\s+[—–-]\s+|\s+(?:and|but|or|while|before|because|so)\s+)/gi)) {
+  for (const match of text.matchAll(/(?:[,;:]\s+|\s+[—–-]\s+)/g)) {
     const pos = match.index + match[0].length;
+    if (pos < 24 || text.length - pos < 20) continue;
+    const dist = Math.abs(pos - mid);
+    if (dist < bestDist) { best = pos; bestDist = dist; }
+  }
+  for (const match of text.matchAll(/\s+(?:and|but|or|while|before|because|so)\s+/gi)) {
+    const pos = match.index;
     if (pos < 24 || text.length - pos < 20) continue;
     const dist = Math.abs(pos - mid);
     if (dist < bestDist) { best = pos; bestDist = dist; }

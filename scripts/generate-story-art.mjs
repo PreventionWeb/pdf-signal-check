@@ -133,7 +133,7 @@ if kind == "ground":
     x0 = max(0, (nw - tw) // 2)
     y0 = max(0, (nh - th) // 2)
     cropped = resized.crop((x0, y0, x0 + tw, y0 + th))
-    max_bytes = cfg.get("maxBytes", 220 * 1024)
+    max_bytes = int(cfg.get("maxBytes") or 220 * 1024)
     for q in (88, 85, 82, 78, 74):
         cropped.save(dst_path, "JPEG", quality=q, optimize=True, progressive=True)
         if os.path.getsize(dst_path) <= max_bytes:
@@ -315,7 +315,7 @@ if kind == "prop":
 if kind == "edge":
     side = cfg["side"]
     tw, th = int(cfg["width"]), int(cfg["height"])
-    max_bytes = int(cfg.get("maxBytes", 60 * 1024))
+    max_bytes = int(cfg.get("maxBytes") or 60 * 1024)
     a_u8 = out_rgba[:, :, 3]
 
     if side in ("left", "right"):
@@ -686,7 +686,9 @@ async function main() {
   }
 }
 
-main().catch(error => {
-  console.error(error?.stack || String(error));
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch(error => {
+    console.error(error?.stack || String(error));
+    process.exit(1);
+  });
+}

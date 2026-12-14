@@ -14,7 +14,16 @@ export function createMusicMixer(media, musicVolume, { AudioContext = globalThis
     music.connect(output);
     output.connect(context.destination);
     context.createMediaElementSource(media).connect(channels);
-    const setGain = (node, value) => node.gain.setTargetAtTime(value, context.currentTime, 0.015);
+    const setGain = (node, value) => {
+      const now = context.currentTime;
+      node.gain.cancelScheduledValues?.(now);
+      if (context.state === 'running') {
+        node.gain.setTargetAtTime(value, now, 0.015);
+      } else {
+        node.gain.setValueAtTime?.(value, now);
+        node.gain.value = value;
+      }
+    };
     return {
       resume: () => context.resume().catch(() => {}),
       setMusicLevel: value => setGain(music, value),

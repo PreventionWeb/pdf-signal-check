@@ -3,7 +3,7 @@
 //   node --env-file=<path-to-.env> scripts/generate-story-music.mjs
 // Raw WAV output goes to the scratch directory; normalized 128 kbps mono 24 kHz MP3 goes to public/story/audio/music-bed.mp3.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -214,7 +214,7 @@ export function buildMusicManifest({ duration, model, generated, prompt }) {
     generated,
     note: 'Lyria 3 Pro, generated through OpenRouter',
     prompt,
-    processing: `Single-pass ${duration} s bed loudness-normalised to -20 LUFS (mono, 24 kHz, 128 kbit/s MP3). Looped with a 6 s equal-power quarter-sine crossfade, carved with spectral vocal-pocket EQ, and ducked smoothly under narration.`,
+    processing: `Single-pass ${duration} s bed loudness-normalised to -20 LUFS (mono, 24 kHz, 128 kbit/s MP3). Trimmed (or looped with a 6 s equal-power quarter-sine crossfade when shorter than the timeline), carved with spectral vocal-pocket EQ, and ducked smoothly under narration.`,
   };
 }
 
@@ -247,7 +247,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`Saved raw source (${bytes.length} bytes, id=${id || 'n/a'}, usage=${JSON.stringify(usage || {})}): ${rawWav}`);
   }
 
-  const candidateMp3 = values['keep-candidate'] ? `${SCRATCH_DIR}/music-bed-candidate.mp3` : outPath;
+  const candidateMp3 = `${SCRATCH_DIR}/music-bed-candidate.mp3`;
   const duration = convertMusic(rawWav, candidateMp3);
   console.log(`Converted ${candidateMp3}: ${duration} s`);
 
@@ -261,9 +261,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!process.env.OPENROUTER_API_KEY) throw new Error('OPENROUTER_API_KEY needed for Gemini Rule 5 audit (or pass --no-audit).');
     const verdict = await auditWithGemini(candidateMp3);
     console.log(`\n=== Gemini Rule 5 Audit ===\n${verdict}\n`);
+    const verdictLine = verdict.split('\n').reverse().find(line => /\b(PASS|FAIL)\b/i.test(line)) || '';
+    const passedAudit = /\bPASS\b/i.test(verdictLine) && !/\bFAIL\b/i.test(verdictLine);
+    if (!passedAudit) {
+      throw new Error(`Gemini Rule 5 audit did not PASS (candidate kept at ${candidateMp3}).`);
+    }
   }
 
   if (!values['keep-candidate']) {
+    const staged = `${outPath}.pending.mp3`;
+    copyFileSync(candidateMp3, staged);
+    renameSync(staged, outPath);
+    console.log(`Promoted screened bed to ${outPath}`);
     const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
     const generated = new Date().toISOString().slice(0, 10);
     previous.music = buildMusicManifest({ duration, model, generated, prompt: PROMPT });

@@ -84,7 +84,7 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
     ? [{ ...item.chapter, sceneIndex: i, start: playback.timeline[i].start }] : []), [scenes]);
   const initialTime = useRef(playback.timeline[initialScene(scenes.length)].start);
   const defaultMusicLevel = playback.musicMix?.defaultLevel ?? 0.75;
-  const [state, setState] = useState({ time: initialTime.current, playing: false, buffering: false, muted: false, volume: 1, rate: 1, error: '' });
+  const [state, setState] = useState({ time: initialTime.current, playing: false, buffering: false, muted: false, volume: 1, rate: 1, error: '', wipeFrom: -1 });
   const [isFullscreen, setFullscreen] = useState(false);
   const [started, setStarted] = useState(false);
   const [reduced, setReduced] = useState(prefersReducedMotion);
@@ -98,14 +98,19 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
   const sceneWrap = useRef(null), scenePrev = useRef(null), ccBox = useRef(null), ccText = useRef(null);
   const sceneAnimations = useRef([]), backdropAnimations = useRef([]);
   const clockAnchor = useRef({ media: -1, perf: 0 });
-  const mountedRef = useRef({ index: 0, cues: [], ccEnabled: false, started: false, reduced: false, state });
+  const explicitSeekRef = useRef(false);
+  const initialMusicRef = useRef(music);
+  const mountedRef = useRef({ index: 0, cues: [], ccEnabled: false, started: false, reduced: false, showStill: true, wipeFrom: -1, music, state });
 
   const index = sceneAt(playback.timeline, state.time), scene = scenes[index];
   const last = index === scenes.length - 1, ended = state.time >= playback.duration - 0.05;
   const chapterIndex = Math.max(0, chapters.findLastIndex(item => state.time >= item.start));
   const chapter = chapters[chapterIndex];
   const sceneTime = state.time - playback.timeline[index].start;
-  const prevIndex = index > 0 && !reduced && started && sceneTime * 1000 < DEFAULT_TRANSITION_MS ? index - 1 : -1;
+  const showStill = reduced || !started || ((!state.playing || state.buffering) && sceneTime < 0.01);
+  const prevIndex = !showStill && state.wipeFrom >= 0 && state.wipeFrom === index - 1 && sceneTime * 1000 < DEFAULT_TRANSITION_MS
+    ? state.wipeFrom
+    : -1;
 
   const cues = useMemo(() => subtitleCues(scene.narration || plainCaption(scene.caption), {
     leadInMs: scene.narrationLeadInMs ?? 0,
@@ -113,7 +118,7 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
     holdMs: last ? 2000 : 300,
   }), [scene, index, last]);
 
-  mountedRef.current = { index, cues, ccEnabled, started, reduced, state };
+  mountedRef.current = { index, cues, ccEnabled, started, reduced, showStill, wipeFrom: state.wipeFrom, music, state };
 
   useEffect(() => {
     const update = () => setFullscreen(document.fullscreenElement === player.current);
@@ -137,34 +142,53 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
   }, []);
 
   useEffect(() => {
-    const media = audio.current;
+    // Imperative <audio> per effect avoids React 19 StrictMode / Activity rebinding a closed AudioContext source.
+    const media = document.createElement('audio');
+    media.preload = 'none';
+    audio.current = media;
     const separateFile = playback.musicMix?.file;
+    const initialMusic = initialMusicRef.current;
     const mixer = separateFile
-      ? createMusicMixer(media, music.enabled ? music.level : 0)
+      ? createMusicMixer(media, initialMusic.enabled ? initialMusic.level : 0)
       : null;
     mixerRef.current = mixer;
     setHasMixer(Boolean(mixer));
+    const onMediaPlay = () => mixer?.resume();
+    media.addEventListener('play', onMediaPlay);
     const audioFile = mixer ? separateFile : playback.file;
     const owner = createPlayback(media, {
-      url: new URL(`story/audio/${audioFile}`, document.baseURI).href,
+      url: new URL(`${BASE}story/audio/${audioFile}`, document.baseURI).href,
       duration: playback.duration,
       initialTime: initialTime.current,
       setOutputLevel: mixer?.setOutputLevel,
     });
     controller.current = owner;
-    const unsubscribe = owner.subscribe(() => setState(owner.getSnapshot()));
+    let lastIndex = sceneAt(playback.timeline, initialTime.current);
+    let wipeFrom = -1;
+    const unsubscribe = owner.subscribe(() => {
+      const next = owner.getSnapshot();
+      const nextIndex = sceneAt(playback.timeline, next.time);
+      const localMs = (next.time - playback.timeline[nextIndex].start) * 1000;
+      if (explicitSeekRef.current) {
+        wipeFrom = -1;
+      } else if (next.playing && nextIndex === lastIndex + 1 && localMs >= 0 && localMs < DEFAULT_TRANSITION_MS) {
+        wipeFrom = lastIndex;
+      } else if (nextIndex !== lastIndex || localMs < 0 || localMs >= DEFAULT_TRANSITION_MS) {
+        wipeFrom = -1;
+      }
+      lastIndex = nextIndex;
+      setState({ ...next, wipeFrom });
+    });
     return () => {
       unsubscribe();
+      media.removeEventListener('play', onMediaPlay);
       owner.dispose();
       controller.current = null;
+      media.removeAttribute('src');
+      media.load();
+      audio.current = null;
       mixer?.dispose();
       mixerRef.current = null;
-      if (mixer && media?.parentNode) {
-        // Clone detached <audio> so React StrictMode remounts do not rebind a closed AudioContext source.
-        const fresh = media.cloneNode(true);
-        media.replaceWith(fresh);
-        audio.current = fresh;
-      }
     };
   }, []);
 
@@ -177,8 +201,8 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
   }, []);
 
   const applyVisuals = globalTime => {
-    const { index: curIndex, cues: curCues, ccEnabled: curCc, started: curStarted, reduced: curReduced } = mountedRef.current;
-    const allowMotion = !curReduced && curStarted;
+    const { index: curIndex, cues: curCues, ccEnabled: curCc, started: curStarted, showStill: curStill, wipeFrom: curWipeFrom } = mountedRef.current;
+    const allowMotion = !curStill;
     const activeIndex = sceneAt(playback.timeline, globalTime);
     const localMs = Math.max(0, (globalTime - playback.timeline[curIndex].start) * 1000);
 
@@ -207,8 +231,8 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
       washLayer.current.style.transform = camTransform;
     }
 
-    // Clock-sampled paper-wipe transition during the opening 450 ms of scenes after scene 1.
-    const tr = (curIndex > 0 && activeIndex === curIndex && allowMotion)
+    // Clock-sampled paper-wipe transition only across natural scene boundaries while playing.
+    const tr = (curWipeFrom >= 0 && curWipeFrom === curIndex - 1 && activeIndex === curIndex && allowMotion)
       ? computeTransition('paper-wipe', localMs, DEFAULT_TRANSITION_MS, { sharedBackdrop: true })
       : { active: false };
     if (tr.active && scenePrev.current && sceneWrap.current) {
@@ -234,11 +258,28 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
     if (ccBox.current) ccBox.current.hidden = !cueText;
   };
 
+  const sampleClockTime = () => {
+    const { state: curState } = mountedRef.current;
+    if (!curState.playing || curState.buffering) return curState.time;
+    const media = audio.current;
+    if (media && !media.seeking && media.readyState > 0) {
+      const raw = media.currentTime;
+      const now = performance.now();
+      const rate = media.playbackRate || curState.rate || 1;
+      if (clockAnchor.current.media < 0 || raw !== clockAnchor.current.media) {
+        clockAnchor.current = { media: raw, perf: now };
+      }
+      const elapsed = Math.max(0, (now - clockAnchor.current.perf) / 1000) * rate;
+      return Math.min(playback.duration, Math.min(clockAnchor.current.media + 0.08 * rate, clockAnchor.current.media + elapsed));
+    }
+    return curState.time;
+  };
+
   useLayoutEffect(() => {
     const edges = backdropEdges.current, bounds = stage.current;
     if (!edges || !bounds) return;
     for (const animation of backdropAnimations.current) animation.cancel();
-    playScene(edges, { motion: !reduced && started, bounds });
+    playScene(edges, { motion: !showStill, bounds });
     const animations = edges.getAnimations({ subtree: true });
     backdropAnimations.current = animations;
     for (const animation of animations) animation.pause();
@@ -246,7 +287,7 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
       for (const animation of animations) animation.cancel();
       if (backdropAnimations.current === animations) backdropAnimations.current = [];
     };
-  }, [reduced, started]);
+  }, [reduced, started, showStill]);
 
   useLayoutEffect(() => {
     const element = sceneWrap.current, bounds = stage.current;
@@ -256,24 +297,31 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
     element.style.opacity = '';
     element.style.filter = '';
     for (const animation of sceneAnimations.current) animation.cancel();
-    playScene(element, { motion: !reduced && started, bounds });
+    playScene(element, { motion: !showStill, bounds });
     // Keep ownership after an entry ends: getAnimations() omits non-filling finished effects,
     // but a backward seek still needs to sample those same animations before their cue.
     const animations = element.getAnimations({ subtree: true });
     sceneAnimations.current = animations;
     for (const animation of animations) animation.pause();
-    if (started || initialTime.current > 0) {
-      const url = new URL(location.href); url.searchParams.set('scene', index + 1); history.replaceState(null, '', url);
-    }
     return () => {
       for (const animation of animations) animation.cancel();
       if (sceneAnimations.current === animations) sceneAnimations.current = [];
     };
-  }, [index, reduced, started]);
+  }, [index, reduced, started, showStill]);
+
+  useEffect(() => {
+    if (started || initialTime.current > 0) {
+      const url = new URL(location.href); url.searchParams.set('scene', index + 1); history.replaceState(null, '', url);
+    }
+  }, [index, started]);
 
   useLayoutEffect(() => {
-    applyVisuals(state.time);
-  }, [index, state.time, reduced, started, ccEnabled]);
+    applyVisuals(sampleClockTime());
+  }, [index, reduced, started, showStill, ccEnabled, state.wipeFrom]);
+
+  useLayoutEffect(() => {
+    if (!state.playing || state.buffering) applyVisuals(state.time);
+  }, [state.time, state.playing, state.buffering]);
 
   useEffect(() => {
     if (!state.playing || state.buffering) {
@@ -282,26 +330,20 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
     }
     let raf = 0;
     const step = () => {
-      const media = audio.current;
-      let t = mountedRef.current.state.time;
-      if (media && !media.seeking && media.readyState > 0) {
-        const raw = media.currentTime;
-        const now = performance.now();
-        const rate = media.playbackRate || mountedRef.current.state.rate || 1;
-        if (clockAnchor.current.media < 0 || raw !== clockAnchor.current.media || Math.abs(raw - clockAnchor.current.media) > 0.25) {
-          clockAnchor.current = { media: raw, perf: now };
-        }
-        const elapsed = Math.max(0, (now - clockAnchor.current.perf) / 1000) * rate;
-        t = Math.min(playback.duration, Math.min(clockAnchor.current.media + 0.08 * rate, clockAnchor.current.media + elapsed));
-      }
-      applyVisuals(t);
+      applyVisuals(sampleClockTime());
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [state.playing, state.buffering, chapters]);
 
-  const seek = time => { clockAnchor.current.media = -1; setStarted(true); controller.current?.seek(time); };
+  const seek = time => {
+    clockAnchor.current.media = -1;
+    setStarted(true);
+    explicitSeekRef.current = true;
+    try { controller.current?.seek(time); }
+    finally { explicitSeekRef.current = false; }
+  };
   const go = next => seek(playback.timeline[Math.max(0, Math.min(scenes.length - 1, next))].start);
   const togglePlay = () => {
     setStarted(true);
@@ -312,29 +354,31 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else player.current.requestFullscreen?.().catch(() => {});
   };
+  const leaveFullscreenThen = callback => async () => {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    callback?.();
+  };
   const toggleMute = () => {
     if (state.volume === 0) controller.current?.setVolume(1); else controller.current?.mute();
   };
   const toggleCc = () => {
-    setCcEnabled(prev => {
-      const next = !prev;
-      writeCcPreference(next);
-      return next;
-    });
+    const next = !mountedRef.current.ccEnabled;
+    mountedRef.current.ccEnabled = next;
+    setCcEnabled(next);
+    writeCcPreference(next);
   };
   const updateMusic = patch => {
-    setMusic(prev => {
-      const next = { ...prev, ...patch };
-      mixerRef.current?.setMusicLevel(next.enabled ? next.level : 0);
-      writeMusicPreference(next);
-      return next;
-    });
+    const next = { ...mountedRef.current.music, ...patch };
+    mountedRef.current.music = next;
+    setMusic(next);
+    mixerRef.current?.setMusicLevel(next.enabled ? next.level : 0);
+    writeMusicPreference(next);
   };
   const onKeyDown = event => {
     if (event.key === 'Escape' && settings.current?.open) {
       settings.current.open = false; settings.current.querySelector('summary').focus(); event.preventDefault(); return;
     }
-    if (event.target.closest('.story-settings-panel')) return;
+    if (event.target.closest('.story-settings-panel, .story-transcript, .story-cta')) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input, select, textarea')) return;
     if (event.key.toLowerCase() === 'j') { event.preventDefault(); seek(state.time - 10); }
     if (event.key.toLowerCase() === 'l') { event.preventDefault(); seek(state.time + 10); }
@@ -347,8 +391,6 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
     if (event.key.toLowerCase() === 'c') { event.preventDefault(); toggleCc(); }
     if (event.key.toLowerCase() === 'f') { event.preventDefault(); fullscreen(); }
   };
-
-  const initialCue = ccEnabled && started ? subtitleAt(cues, Math.max(0, sceneTime * 1000)) : '';
 
   return <section ref={player} tabIndex="0" className="story-player" aria-label="Story" aria-roledescription="story player" aria-describedby="story-keyboard-help" onKeyDown={onKeyDown}>
     <StoryDefs />
@@ -368,8 +410,8 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
         </div>
         <div ref={scenePrev} className="story-scene-prev" hidden={prevIndex < 0} aria-hidden="true">{prevIndex >= 0 ? scenes[prevIndex].stage : null}</div>
         <div ref={sceneWrap} key={scene.id} className="story-scene">{scene.stage}</div>
-        <div ref={ccBox} className="story-cc" aria-live="off" hidden={!initialCue}>
-          <span ref={ccText} className="story-cc-text">{initialCue}</span>
+        <div ref={ccBox} className="story-cc" aria-live="off" hidden>
+          <span ref={ccText} className="story-cc-text" />
         </div>
         <p className="mg-u-sr-only">{scene.describe}</p>
         {!started && <button type="button" className="story-start" aria-label="Play video" onClick={event => { event.stopPropagation(); togglePlay(); }}><ControlIcon name="play" /></button>}
@@ -391,7 +433,7 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
             <ControlButton label={state.muted || state.volume === 0 ? 'Unmute' : 'Mute'} icon={state.muted || state.volume === 0 ? 'muted' : 'volume'} aria-keyshortcuts="M" onClick={toggleMute} />
             <label className="story-volume"><span className="mg-u-sr-only">Volume</span>
               <input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={state.muted ? 0 : state.volume}
-                aria-valuetext={`${Math.round((state.muted ? 0 : state.volume) * 100)} percent`}
+                aria-valuetext={`${Math.round((state.muted ? 0 : state.volume) * 100)} per cent`}
                 onChange={event => controller.current?.setVolume(Number(event.target.value))} />
             </label>
           </div>
@@ -408,7 +450,7 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
               </label>
               <label className="story-settings-volume">Volume
                 <input aria-label="Volume in settings" type="range" min="0" max="1" step="0.05" value={state.muted ? 0 : state.volume}
-                  aria-valuetext={`${Math.round((state.muted ? 0 : state.volume) * 100)} percent`}
+                  aria-valuetext={`${Math.round((state.muted ? 0 : state.volume) * 100)} per cent`}
                   onChange={event => controller.current?.setVolume(Number(event.target.value))} />
               </label>
               {hasMixer && <div className="story-music">
@@ -419,7 +461,7 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
                 <label>Music volume
                   <input className="story-music-level" aria-label="Music volume" type="range" min="0" max="1" step="0.05"
                     value={music.level} disabled={!music.enabled}
-                    aria-valuetext={`${Math.round(music.level * 100)} percent`}
+                    aria-valuetext={`${Math.round(music.level * 100)} per cent`}
                     onChange={event => updateMusic({ level: Number(event.target.value) })} />
                 </label>
               </div>}
@@ -443,14 +485,13 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
       <div className="story-caption-row">
         <p id="story-caption" className="story-caption" aria-live="polite"><Caption key={scene.id} caption={scene.caption} /></p>
         {last && <div className="story-cta">
-          <button type="button" className="mg-button mg-button-primary" onClick={onCheck}>Check your own PDF</button>
-          <button type="button" className="mg-button mg-button-secondary mg-button-outline" onClick={onAbout}>Why this matters</button>
+          <button type="button" className="mg-button mg-button-primary" onClick={leaveFullscreenThen(onCheck)}>Check your own PDF</button>
+          <button type="button" className="mg-button mg-button-secondary mg-button-outline" onClick={leaveFullscreenThen(onAbout)}>Why this matters</button>
         </div>}
         {last && <p className="story-launch-url">PreventionWeb.net/signal-check</p>}
       </div>
     </div>
     <p className="story-playback-status" role="status">{state.error || (state.buffering ? 'Loading playback…' : `Chapter ${chapter.number} of ${chapters.length}: ${chapter.title}, Scene ${index + 1} of ${scenes.length}: ${scene.label}`)}</p>
-    <audio ref={audio} preload="none" />
     {reduced && <p className="story-note">Your device is set to reduce motion, so each scene is shown as a still. Playback and audio follow the same timeline.</p>}
     <details className="mg-details story-transcript">
       <summary>Read the transcript</summary>
@@ -463,7 +504,7 @@ export function StoryPlayer({ data, onCheck, onAbout }) {
           <p className="story-describe"><strong>On screen:</strong> {entry.describe}</p>
         </li>)}</ol>
       </div>)}
-      <p className="story-describe">The archival paper backdrop, props, figure, and icon illustrations are AI-generated cut-paper images (Nano Banana Pro, <code>google/gemini-3-pro-image</code>, and Nano Banana 2).{` The narration is a synthetic voice (${narration.voiceNote}). The background music is AI-generated (${narration.music.note}).`}</p>
+      <p className="story-describe">The archival paper backdrop, props, figure, and icon illustrations are AI-generated cut-paper images (Nano Banana Pro, <code>google/gemini-3-pro-image</code>, and Nano Banana 2).{` The narration is a synthetic voice (${narration.voiceNote}).${narration.music?.note ? ` The background music is AI-generated (${narration.music.note}).` : ''}`}</p>
     </details>
   </section>;
 }

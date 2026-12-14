@@ -3,7 +3,7 @@ import { finding, stepNumber, storyScript, yearOf } from './script.js';
 import { A, At, Bubble, C, Chart, Cover, Img, Mini, NoSign, PageSlip, Person, QMark, Sheet, Stamp, StepTag, Strip, Tile, TILE_COLOURS, Torn, Warning } from './art.jsx';
 
 /*
- * The scenes for "Your report says it. Does everyone understand it?". Text values on stage come from
+ * The scenes for "Your report says it. But can everyone understand it?". Text values on stage come from
  * snapshot.json (real engine output on the synthetic samples); the words come from script.js, matched by ID.
  * Static markup is each scene's composed final frame; <A anim> marks how a piece enters, timed to the narration
  * clip for that scene. Pieces with className "sp-wide" are extras that drop out on narrow screens, where only the

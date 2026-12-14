@@ -10,18 +10,26 @@ import { computeCameraPose, computeTransition, formatCameraTransform } from '../
 import { parseCaption, plainCaption, subtitleAt, subtitleCues } from '../src/story/caption.js';
 
 class Media extends EventTarget {
-  currentTime = 0; readyState = 0; muted = false; volume = 1; playbackRate = 1; paused = true; src = '';
+  currentTime = 0; readyState = 0; muted = false; volume = 1; playbackRate = 1; defaultPlaybackRate = 1; paused = true; src = ''; error = null;
   getAttribute() { return this.src; }
-  load() { this.loads = (this.loads || 0) + 1; }
+  removeAttribute(name) { if (name === 'src') this.src = ''; }
+  load() {
+    this.loads = (this.loads || 0) + 1;
+    if (this.playbackRate !== this.defaultPlaybackRate) {
+      this.playbackRate = this.defaultPlaybackRate;
+      this.emit('ratechange');
+    }
+  }
   play() { this.paused = false; this.dispatchEvent(new Event('play')); return this.pendingPlay || Promise.resolve(); }
   pause() { this.paused = true; this.dispatchEvent(new Event('pause')); }
   emit(name) { this.dispatchEvent(new Event(name)); }
 }
 function setup(initialTime = 0) {
-  const media = new Media(); let frame;
+  const media = new Media(); let frame = null, schedules = 0, cancels = 0;
   const player = createPlayback(media, { url: '/soundtrack.mp3', duration: 109, initialTime,
-    requestFrame: callback => { frame = callback; return 1; }, cancelFrame: () => { frame = null; } });
-  return { media, player, tick: now => frame?.(now) };
+    requestFrame: callback => { schedules += 1; frame = callback; return schedules; },
+    cancelFrame: () => { cancels += 1; frame = null; } });
+  return { media, player, tick: now => frame?.(now), counts: () => ({ schedules, cancels, active: Boolean(frame) }) };
 }
 
 it('holds at media time during buffering and keeps paused seeks exact', async () => {
@@ -73,6 +81,38 @@ it('a failed play is visible and never advances a silent animation clock', async
   player.dispose();
 });
 
+it('preserves playback speed chosen before Play or across a load retry', async () => {
+  const { media, player } = setup();
+  player.setRate(1.5);
+  expect(player.getSnapshot().rate).toBe(1.5);
+  expect(media.defaultPlaybackRate).toBe(1.5);
+  await player.play();
+  media.readyState = 4; media.emit('loadedmetadata');
+  expect(media.playbackRate).toBe(1.5);
+  expect(player.getSnapshot().rate).toBe(1.5);
+  media.error = { code: 4 }; media.emit('error');
+  media.error = null;
+  await player.play();
+  media.emit('loadedmetadata');
+  expect(media.playbackRate).toBe(1.5);
+  expect(player.getSnapshot().rate).toBe(1.5);
+  player.dispose();
+});
+
+it('runs the sampling loop only while playing', async () => {
+  const { media, player, counts } = setup();
+  expect(counts()).toEqual({ schedules: 0, cancels: 0, active: false });
+  await player.play();
+  expect(counts()).toEqual({ schedules: 1, cancels: 0, active: true });
+  player.pause();
+  expect(counts()).toEqual({ schedules: 1, cancels: 1, active: false });
+  await player.play();
+  expect(counts()).toEqual({ schedules: 2, cancels: 1, active: true });
+  media.readyState = 4; media.emit('ended');
+  expect(counts()).toEqual({ schedules: 2, cancels: 2, active: false });
+  player.dispose();
+});
+
 it('keeps the assembled soundtrack, scene cues and source audio in step', async () => {
   const read = async name => JSON.parse(await readFile(new URL(`../src/story/${name}`, import.meta.url)));
   const [snapshot, narration, playback] = await Promise.all(['snapshot.json', 'narration.json', 'playback.json'].map(read));
@@ -83,7 +123,10 @@ it('keeps the assembled soundtrack, scene cues and source audio in step', async 
     const bytes = await readFile(new URL(`../public/story/audio/${input.file}`, import.meta.url));
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(input.sha256);
   }
-  expect((await stat(new URL(`../public/story/audio/${playback.file}`, import.meta.url))).size).toBeLessThan(2_621_440);
+  expect((await stat(new URL(`../public/story/audio/${playback.file}`, import.meta.url))).size).toBeLessThan(2_097_152);
+  if (playback.musicMix) {
+    expect((await stat(new URL(`../public/story/audio/${playback.musicMix.file}`, import.meta.url))).size).toBeLessThan(3_145_728);
+  }
   for (const [index, scene] of timeline.entries()) {
     expect(sceneAt(timeline, scene.start)).toBe(index);
     expect(sceneAt(timeline, scene.start + scene.duration - 0.001)).toBe(index);
@@ -137,23 +180,29 @@ it('computes clock-sampled paper-wipe transitions and GPU camera poses', () => {
 });
 
 it('wires dual-channel Web Audio mixing and degrades gracefully when unavailable', () => {
-  const connections = [], targets = [];
+  const connections = [], targets = [], values = [], cancellations = [];
   const node = name => ({
     name,
     connect: (target, channel) => connections.push([name, target.name, channel]),
-    gain: { value: 1, setTargetAtTime: value => targets.push([name, value]) },
+    gain: {
+      value: 1,
+      setTargetAtTime: value => targets.push([name, value]),
+      setValueAtTime: value => values.push([name, value]),
+      cancelScheduledValues: time => cancellations.push([name, time]),
+    },
   });
-  const media = {}, music = node('music');
-  let closed = false;
+  const media = {}, music = node('music'), master = node('master');
+  let closed = false, contextState = 'suspended';
   class FakeAudioContext {
     destination = node('speakers');
-    gains = [music, node('master')];
+    gains = [music, master];
     currentTime = 2;
+    get state() { return contextState; }
     createMediaElementSource(input) { expect(input).toBe(media); return node('media'); }
     createChannelSplitter(count) { expect(count).toBe(2); return node('channels'); }
     createGain() { return this.gains.shift(); }
     close() { closed = true; return Promise.resolve(); }
-    resume() { return Promise.resolve(); }
+    resume() { contextState = 'running'; return Promise.resolve(); }
   }
   const mixer = createMusicMixer(media, 0.75, { AudioContext: FakeAudioContext });
   expect(music.gain.value).toBe(0.75);
@@ -164,6 +213,17 @@ it('wires dual-channel Web Audio mixing and degrades gracefully when unavailable
     ['master', 'speakers', undefined],
     ['media', 'channels', undefined],
   ]);
+  // While suspended, updates apply immediately without a ramp from 1.0 -> 0 on resume.
+  mixer.setMusicLevel(0);
+  mixer.setOutputLevel(0);
+  expect(targets).toEqual([]);
+  expect(values).toEqual([['music', 0], ['master', 0]]);
+  expect(music.gain.value).toBe(0);
+  expect(master.gain.value).toBe(0);
+  expect(cancellations).toEqual([['music', 2], ['master', 2]]);
+
+  // Once running, gain changes ramp smoothly via setTargetAtTime.
+  mixer.resume();
   mixer.setMusicLevel(0.25);
   mixer.setOutputLevel(0.5);
   expect(targets).toEqual([['music', 0.25], ['master', 0.5]]);
@@ -219,4 +279,12 @@ it('builds timed closed-caption cues across lead-in and sentence boundaries', ()
   expect(subtitleAt(cues, 1500)).toBe('Your report says it.');
   expect(subtitleAt(cues, 3200)).toBe('But can everyone understand it?');
   expect(subtitleAt([], 100)).toBe('');
+
+  const longClause = subtitleCues(
+    'Important research findings vanish quickly and leave busy readers with broken tables on their screens.',
+    { durationMs: 6000 },
+  );
+  expect(longClause).toHaveLength(2);
+  expect(longClause[0].text).not.toMatch(/\band$/i);
+  expect(longClause[1].text).toMatch(/^and /i);
 });
