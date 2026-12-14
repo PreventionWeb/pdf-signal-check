@@ -12,12 +12,12 @@ const period = new RegExp(String.raw`\bbetween (?:${month}|\d{4}) and (?:${month
 const fraction = new RegExp(String.raw`(\b${count}) (?:out )?of (${count}) (?=[a-z])`, 'i');
 const universal = new RegExp(String.raw`\ball (${count}) (?=[a-z])`, 'i');
 const share = new RegExp(String.raw`${percent} of (?=[a-z])`, 'i');
-const verb = String.raw`\b(increased|rose|grew|decreased|fell|declined|dropped)`;
+const verb = String.raw`\b(increased|rose|grew|climbed|decreased|fell|declined|dropped)`;
 const endpoints = new RegExp(String.raw`${verb} from ${percent} to ${percent}(?=[\s.,;]|$)`, 'i');
 const change = new RegExp(String.raw`${verb} by (\d{1,3}(?:\.\d{1,3})?)\s*(%|percent\b|per cent\b|percentage points?\b)(?=[\s.,;]|$)`, 'i');
 const integer = value => Number(value.replaceAll(',', ''));
 const precision = value => 0.5 * 10 ** -(value.split('.')[1]?.length || 0);
-const trend = word => /^(increased|rose|grew)$/i.test(word) ? 1 : -1;
+const trend = word => /^(increased|rose|grew|climbed)$/i.test(word) ? 1 : -1;
 const uncertain = /\b(?:about|around|approximately|roughly|nearly|almost|estimated|projected|predicted|forecast|at least|at most|up to|less than|more than|over|under|between|not|never|might|could|would|if)\b|[<>≤≥~≈]/i;
 
 // Move only explicit quantities. Leave the original sentence in the receipt.
@@ -36,9 +36,32 @@ const changePeriod = new RegExp(String.raw`(${change.source}) from (${date}) to 
 // "The county had 200 schools, of which 60 ..." states both the location
 // and denominator. Do not lose either or move dates across unrelated clauses.
 const inventory = new RegExp(String.raw`^(?:in (\d{4}), )?(the (?:county|province|district|region|city|municipality|valley|state|country)) (?:had|operated) (${count}) ((?:[a-z-]+ ){0,3}(?:${population}|health posts|centres|centers|stations|bridges|wells))(?: in (\d{4}))?, (?:of which (${count})|and (${count}) of (?:them|these)) (?=${predicate}\b)`, 'i');
+const fromPeriod = new RegExp(`^from (${date}) to (${date}), `, 'i');
 const leadingPeriod = new RegExp(String.raw`^between (${date}) and (${date}), (.+) (${change.source})(?: relative to (\w+(?: \d{4})?))?\.?$`, 'i');
 
+// Passive availability statements supply the population, both rates and
+// both dates. Keep the service description literal, including modifiers.
+const available = new RegExp(String.raw`^((?:[a-z-]+ ){0,3}(?:water|electricity|power|sanitation|shelter|transport|internet|healthcare)) was available to ${percent} of (${population}) in (${date}) and ${percent} in (${date})\.?$`, 'i');
+const sharedYear = new RegExp(String.raw`between (${month}) and (${month}) (\d{4})\.?$`, 'i');
+const months = 'january february march april may june july august september october november december'.split(' ');
+
+function normalizedTrend(text) {
+  // March to June 2025 is within one year. Do not guess for cross-year periods.
+  text = text.replace(sharedYear, (original, from, to, year) => {
+    const start = months.indexOf(from.toLowerCase()), end = months.indexOf(to.toLowerCase());
+    return start >= 0 && end > start ? `between ${from} ${year} and ${to} ${year}` : original;
+  });
+  return text.replace(/^(?:the )?(?:share|proportion|percentage) of /i, 'share of ')
+    .replace(/\bwith a (current |updated |valid )?((?:[a-z-]+ ){0,2})(plan|permit|certificate|alarm)\b/i, 'with $1$2$3s');
+}
+
 function comparableWording(text) {
+  const service = available.exec(text);
+  if (service) {
+    const [, name, start, group, from, end, to] = service;
+    const movement = Number(end) > Number(start) ? 'rose' : 'fell';
+    text = `share of ${group} with ${name} ${movement} from ${start}% to ${end}% between ${from} and ${to}`;
+  }
   const stock = inventory.exec(text);
   if (stock) {
     const [, early, region, size, group, late, which, them] = stock;
@@ -59,12 +82,14 @@ function comparableWording(text) {
   text = text.replace(postSample, '$2 $1 ');
   text = text.replace(dated, '$1 from $2% to $4% between $3 and $5');
   text = text.replace(changePeriod, '$1 between $5 and $6');
+  text = text.replace(fromPeriod, 'between $1 and $2, ');
   const lead = leadingPeriod.exec(text);
   if (lead) {
     const [, start, end, subject, movement, , , , relativeTo] = lead;
     if (relativeTo && relativeTo.toLowerCase() !== start.toLowerCase()) return null;
     text = `${subject} ${movement} between ${start} and ${end}`;
   }
+  if (change.test(text) || endpoints.test(text)) text = normalizedTrend(text);
   return { text, total };
 }
 

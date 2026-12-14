@@ -93,3 +93,22 @@ The baseline editor reviewed a two-page tagged PDF using standard checks and saw
 A fresh simulated editor reviewed a second version with a conditional shelter capacity in place of one clean control. The editor recovered all five automatic questions and checked the remaining correct 25% relative increase manually. The green 91 score could still reassure a hurried reader. The headline asked for verification and the paired quotations were easier to read than the small preview. In a third version, a survey statement without numerals replaced the first arithmetic example. Checked the new all-versus-surveyed item at 390 × 844 and inspected all three rendered pages of both downloaded handoffs. The standard desktop trial used 1280 × 850 at a repository-prefixed URL. No human participants or model downloads.
 
 Replaying the captured blocks of the [two hurricane reports](../../docs/reviews/2026-12-14-guided-evidence.md) produced no numerical alerts before or after. This is a check for new noise, not evidence that every statement is correct.
+
+## Paraphrase trials
+
+Two simulated editors independently authored fresh English sets. The first targeted paraphrases of numerical statements. The second focused on place comparisons, moving dates and changing grammatical voice. Both received the target families without the implementation or prior cases. Run `node evaluation/summary-support/standard.mjs` to reproduce the current results. The baseline uses the same runner with the engine from 8799e70.
+
+| Set | Baseline queries flagged | First run before reading this set | After using examples for development | Clean flags after development |
+| --- | ---: | ---: | ---: | ---: |
+| [Varied paraphrases](paraphrases.json) | 0/8 | 0/8 | 2/8 | 0/8 |
+| [Close paraphrases](paraphrase-validation.json) | 0/6 | 0/6 | 4/6 | 0/6 |
+
+The final column counts pairs, even when both places had swapped counts. Both sets are now development material. The first runs show that new wording remains a major weakness. The broader original challenge improved from zero to one of six conflicts (h05), with no unsupported generalisations detected. The previous targeted set improved from five to six of six (f1). Other prior pair results were unchanged. Replaying the captured blocks of the two hurricane reports produced no new numerical alerts. Neither these results nor an empty checklist establish factual correctness.
+
+### Publication decision with a high score
+
+Two separate simulated editors reviewed the same two-page synthetic Coast PDF in isolated Chromium sessions at 1280 × 850 under /pdf-signal-check/. The review started on the results screen with standard checks only. The baseline editor held publication over one flagged claim and noticed another manually. The editor reported that green scores of 91 overall and 90 for consistency could reassure a hurried reader.
+
+The second editor saw four comparisons and a neutral 91 with Review needed. They asked for author verification of all four. This included 36 clinics attributed to Delta when the results assigned 24 to Delta and 36 to Marina, 40 versus 60 homes destroyed in June, all 80 versus 62 schools, and 10% versus a rise from 40% to 50%. The two accurate controls stayed quiet. The editor still considered the high number potentially reassuring in isolation. Both participants held publication, so this does not demonstrate a change in human decisions.
+
+Checked the same score panel at 390 × 844 with mouse input. Downloaded the fix list and inspected all three rendered pages. The final build produced identical page images. No human sessions or new models were used.

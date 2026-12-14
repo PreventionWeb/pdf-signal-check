@@ -1,0 +1,86 @@
+[
+  {
+    "id": "p01",
+    "claim": "In Northport, 340 households received emergency shelter kits.",
+    "evidence": "In Northport and Eastbank, 340 and 215 households respectively received emergency shelter kits.",
+    "label": "clean",
+    "reason": "The first count belongs to Northport."
+  },
+  {
+    "id": "p02",
+    "claim": "Relief teams evacuated 760 residents from Lakeview.",
+    "evidence": "Relief teams evacuated 520 residents from Lakeview and 240 residents from Hillcrest.",
+    "label": "query",
+    "reason": "The claim assigns the combined evacuation count to Lakeview alone."
+  },
+  {
+    "id": "p03",
+    "claim": "In Westhaven, 86 families registered for flood relief.",
+    "evidence": "A total of 68 families in Southwick and 86 families in Westhaven registered for flood relief.",
+    "label": "clean",
+    "reason": "The second count explicitly covers Westhaven families."
+  },
+  {
+    "id": "p04",
+    "claim": "In Riverbend, 125 pupils missed school because of flooding.",
+    "evidence": "In Birchfield and Riverbend, 125 and 152 pupils respectively missed school because of flooding.",
+    "label": "query",
+    "reason": "The claim uses Birchfield's count for Riverbend."
+  },
+  {
+    "id": "p05",
+    "claim": "On 18 March 2024, landslides affected 430 residents in Pine Valley.",
+    "evidence": "In Pine Valley, 430 residents were affected by landslides on 18 March 2024.",
+    "label": "clean",
+    "reason": "The change in voice and date placement preserves the event and count."
+  },
+  {
+    "id": "p06",
+    "claim": "In Port Azul, 910 households were affected by storm surges on 7 May 2023.",
+    "evidence": "On 7 May 2023, storm surges affected 610 households in Port Azul and flash floods affected another 300 households there.",
+    "label": "query",
+    "reason": "The storm surge count excludes the 300 households affected by flash floods."
+  },
+  {
+    "id": "p07",
+    "claim": "On 12 August 2025, 280 farm workers were affected by extreme heat in Red Plains.",
+    "evidence": "Extreme heat affected 280 farm workers in Red Plains on 12 August 2025 and another 95 the next day.",
+    "label": "clean",
+    "reason": "The claim covers the first day only and gives the corresponding count."
+  },
+  {
+    "id": "p08",
+    "claim": "Flooding affected 640 residents in Marsh End on 4 June 2024.",
+    "evidence": "On 4 June 2024, 460 residents in Marsh End were affected by flooding, and on 5 June 2024, 640 residents were affected.",
+    "label": "query",
+    "reason": "The claim assigns the second day's count to the first day."
+  },
+  {
+    "id": "p09",
+    "claim": "Between April 2022 and April 2024, the share of coastal schools with evacuation plans rose by 15 percentage points.",
+    "evidence": "The proportion of coastal schools with evacuation plans increased from 45% in April 2022 to 60% in April 2024.",
+    "label": "clean",
+    "reason": "The difference between the two dated shares is 15 percentage points."
+  },
+  {
+    "id": "p10",
+    "claim": "From January 2023 to January 2025, the proportion of rural households receiving flood alerts increased by 10%.",
+    "evidence": "The share of rural households receiving flood alerts rose from 40% in January 2023 to 50% in January 2025.",
+    "label": "query",
+    "reason": "The increase is 10 percentage points or 25% relative to the starting share."
+  },
+  {
+    "id": "p11",
+    "claim": "The proportion of displaced families living in temporary shelters fell by 25% between June 2023 and December 2023.",
+    "evidence": "In June 2023, the share of displaced families living in temporary shelters was 80%, falling to 60% in December 2023.",
+    "label": "clean",
+    "reason": "A decline of 20 percentage points from 80% is a relative decrease of 25%."
+  },
+  {
+    "id": "p12",
+    "claim": "Between September 2021 and September 2023, the share of mountain villages with working warning sirens rose by 12 percentage points.",
+    "evidence": "The proportion of mountain villages with working warning sirens rose from 52% in September 2021 to 64% in September 2022 and 70% in September 2023.",
+    "label": "query",
+    "reason": "The 12-point rise covers only the first year, while the full interval shows an 18-point rise."
+  }
+]

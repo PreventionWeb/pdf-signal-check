@@ -5,6 +5,7 @@
  */
 export const FACT_LIMITS = Object.freeze({ minCharacters: 40, maxCharacters: 320, maxPairs: 6, maxPairVisits: 50_000, maxPairChecks: 50_000, maxVectorOperations: 20_000_000 });
 
+import { scopedCounts } from './scoped-counts.js';
 import { hasSummaryForm, qualificationPattern } from './summary-qualifiers.js';
 import { ratePattern, compareRates } from './reported-rates.js';
 import { readQuantities, scopedQuantities, comparableQuantities, hasRange } from './facts-scope.js';
@@ -24,7 +25,7 @@ export function factCandidates(sentencesByPage, limits = FACT_LIMITS, includeRat
     const text = sentence.text;
     if (text.length < limits.minCharacters || text.length > limits.maxCharacters || CITATION.test(text) || CAPTION.test(text) || LEADERS.test(text)) continue;
     const stated = quantities(text);
-    if (stated.length || (includeRates && (ratePattern(sentence) || hasSummaryForm(sentence)))) candidates.push({ page, text, blockIds: sentence.blockIds, quantities: stated, ...(sentence.context ? { context: sentence.context } : {}) });
+    if (stated.length || (includeRates && (ratePattern(sentence) || hasSummaryForm(sentence) || scopedCounts(sentence).length))) candidates.push({ page, text, blockIds: sentence.blockIds, quantities: stated, ...(sentence.context ? { context: sentence.context } : {}) });
   }
   return candidates;
 }
@@ -138,12 +139,16 @@ export function standardFactSelection(candidates, title, limits = FACT_LIMITS) {
 /** Rules preserve group insertion order, then source i/j order; stop as soon as maxPairs is met. */
 function groupedSelection(candidates, limits, pattern, includeRates = false) {
   const { bounds, coverage, stop, check, parsed } = selection(candidates, limits), groups = new Map(), pairs = [];
-  const rates = new Map(), qualifications = new Map();
+  const rates = new Map(), qualifications = new Map(), places = new Map();
   for (const source of candidates) {
     const entry = pattern(source);
     if (source.quantities?.length !== 0 || !includeRates) {
       if (!groups.has(entry.key)) groups.set(entry.key, []);
       groups.get(entry.key).push({ ...entry, source });
+    }
+    if (includeRates) for (const count of scopedCounts({ text: source.text, context: entry.fact.context })) {
+      if (!places.has(count.key)) places.set(count.key, []);
+      places.get(count.key).push({ count, source });
     }
     const qualification = includeRates && qualificationPattern(source, entry.fact);
     if (qualification) {
@@ -156,13 +161,22 @@ function groupedSelection(candidates, limits, pattern, includeRates = false) {
       rates.get(comparison.key).push({ rate: comparison, source });
     }
   }
-  outer: for (const group of [...groups.values(), ...rates.values(), ...qualifications.values()]) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {
+  outer: for (const group of [...groups.values(), ...rates.values(), ...qualifications.values(), ...places.values()]) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {
     if (pairs.length >= bounds.maxPairs) { stop('result-limit'); break outer; }
     if (coverage.pairVisits >= bounds.maxPairVisits) { stop('pair-visit-limit'); break outer; }
     coverage.pairVisits++;
     const left = group[i], right = group[j], a = left.source, b = right.source;
     if (a.page === b.page) continue;
     if (coverage.pairChecks >= bounds.maxPairChecks) { stop('scope-check-limit'); break outer; }
+    if (left.count) {
+      coverage.pairChecks++;
+      const x = left.count, y = right.count;
+      if (x.value === y.value || (!x.parallel && !y.parallel && x.form === y.form)) continue;
+      if (pairs.some(pair => pair.a === a && pair.b === b && (pair.method !== 'scoped-count' || pair.location === x.location))) continue;
+      pairs.push({ a, b, method: 'scoped-count', location: x.location,
+        values: [{ unit: x.unit, a: x.value, b: y.value }] });
+      continue;
+    }
     if ('marker' in left) {
       coverage.pairChecks++;
       if (!!left.marker === !!right.marker) continue;

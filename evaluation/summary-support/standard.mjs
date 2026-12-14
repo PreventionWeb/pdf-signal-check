@@ -13,6 +13,8 @@ for (const [file, hash] of Object.entries({
   'editor-pairs.json': '342a44f8e02e4bf8bd20c534e4be765197a26f2ddf6570727a064096224c9415',
   'editor-confirm.json': '4614d16695dd097a17a5b5b53af7e1041aab12acaca28bdf05a4df7c4c999135',
   'editor-final.json': '384094330d6b6cb0bad804adb1069f751302d33be7180a89b5572b91ca84b0eb',
+  'paraphrases.json': '5e7e1f94154c9d4f738365b6e569b3c1c1a0fd5c1d808c200bb5a3e34f1f769e',
+  'paraphrase-validation.json': 'd41b350f3dbbf7efe7af99051c17ca88a6cc4b249af7c3505445dd260d1c9902',
 })) {
   const bytes = await readFile(new URL(file, import.meta.url));
   const sha256 = createHash('sha256').update(bytes).digest('hex');

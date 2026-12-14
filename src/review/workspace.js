@@ -679,6 +679,11 @@ function consistencyTask(finding) {
     const [value] = item.values, unit = value.unit === '%' ? '%' : ` ${value.unit}`;
     const opposite = item.method === 'opposite-trends';
     const number = n => Number.isInteger(n) ? n.toLocaleString('en-US') : String(n);
+    if (item.method === 'scoped-count' && item.location) return task(
+      `Check the count for ${item.location}`,
+      `For ${item.location}, one passage reports ${number(value.a)}${unit} and the other reports ${number(value.b)}${unit}.`,
+      'Ask the author to verify the location, dates and count against the source records before changing either passage.',
+      'A figure for one place can easily be attributed to another.');
     const title = opposite
       ? `Check the trend: ${value.a}% ${item.directions[0]} or ${value.b}% ${item.directions[1]}?`
       : `Compare these two numbers: ${number(value.a)}${unit} and ${number(value.b)}${unit}`;
