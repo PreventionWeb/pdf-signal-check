@@ -12,6 +12,8 @@ function nearby(page, passage) {
   const first = blocks.findIndex(b => ids.has(b.id));
   if (first < 0) return '';
   const last = blocks.findLastIndex(b => ids.has(b.id));
+  const selected = blocks.slice(first, last + 1).filter(b => ids.has(b.id));
+  if (selected.some(b => b.role === 'Figure')) return 'Includes text from a figure. Some numbers may be axis labels. Check the original page.';
   const table = blocks.slice(first, last + 1).some(b => b.role === 'TD');
   if (table) {
     let start = first;

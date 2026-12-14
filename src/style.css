@@ -1113,3 +1113,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 
 .batch-filenames { max-height: 9rem; overflow: auto; overflow-wrap: anywhere; }
 .setup-dialog > .model-note { overflow-wrap: anywhere; }
+/* Leave the return button below the sticky sheet header on comparison open. */
+@media (max-width: 820px) {
+  .claim-review .review-detail-title { scroll-margin-block-start: 76px; }
+}

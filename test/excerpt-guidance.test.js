@@ -64,6 +64,7 @@ test('offers a clean prose quote while retaining chart-only search terms and ori
   const matches = search('The project opened 91 village clinics.');
   expect(matches[0]).toMatchObject({text, blockIds:[0]});
   expect(matches.some(m => m.widerContext && m.text.endsWith('19 0 25'))).toBe(true);
+  expect(search('The project opened 25 village clinics.')[0].context).toContain('axis labels');
   expect(search('The project opened 25 village clinics.')[0].text).toContain('25');
 });
 

@@ -87,6 +87,8 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     if (guide && pane && window.matchMedia('(min-width: 1200px)').matches) {
       pane.scrollTop = 0;
       titleRef.current?.focus({ preventScroll: true });
+    } else if (guide && window.matchMedia('(max-width: 820px)').matches) {
+      titleRef.current?.scrollIntoView({ block: 'start' });
     } else status.current?.scrollIntoView({ block: 'start' });
   });
   const edit = item => {
@@ -148,9 +150,9 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
       <Checkbox className="claim-include" label={`Include excerpt ${index + 1} from page ${target.page}`}
       checked={selected.includes(target)} disabled={selected.length === 2 && !selected.includes(target)}
       onChange={event => setSelected(event.target.checked ? [...selected, target] : selected.filter(t => t !== target))} />
+      {selected.at(-1) === target && (excerpts.length > 2 || result.source) &&
+        <Button onClick={showDecision}>Go to decision ({selected.length} selected)</Button>}
     </Passage>
-    {selected.includes(target) && (excerpts.length > 2 || result.source && excerpts.length > 1) &&
-      <Button onClick={showDecision}>Go to decision ({selected.length} selected)</Button>}
   </div>;
   if (pair) {
     const existing = decisions.find(item => item.id === pairId(pair));
