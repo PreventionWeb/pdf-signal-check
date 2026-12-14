@@ -1082,6 +1082,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .summary-invite { margin-block: 16px; padding: 16px; border: 1px solid rgb(var(--mg-color-neutral-200)); }
 .summary-invite strong { display: block; margin-bottom: 6px; }
 .summary-invite p { margin-block: 6px 12px; }
+.summary-invite .claim-source { margin-bottom: 12px; overflow-wrap: anywhere; }
 .summary-invite button { scroll-margin-block: 96px; white-space: normal; }
 .page-pin--summary, .page-pin--claims, .page-pin--revision { background: rgb(var(--mg-color-interactive)); color: rgb(var(--mg-color-neutral-0)); }
 .claim-review { overflow-wrap: anywhere; padding-block: 12px; }
@@ -1089,8 +1090,8 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .claim-review .mg-form-textarea { width: 100%; max-width: 100%; }
 .claim-review .mg-button { margin: 8px 6px 8px 0; }
 .claim-review .claim-include { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-.claim-review .claim-source { display: block; width: 100%; padding: 12px 4px; background: transparent; border: 0; border-bottom: 1px solid rgb(var(--mg-color-neutral-200)); color: rgb(var(--mg-color-interactive)); text-align: start; font: inherit; cursor: pointer; }
-.claim-review .claim-source:hover, .claim-review .claim-source:focus-visible { text-decoration: underline; }
+:is(.summary-invite, .claim-review) .claim-source { display: block; width: 100%; padding: 12px 4px; background: transparent; border: 0; border-bottom: 1px solid rgb(var(--mg-color-neutral-200)); color: rgb(var(--mg-color-interactive)); text-align: start; font: inherit; cursor: pointer; }
+:is(.summary-invite, .claim-review) .claim-source:is(:hover, :focus-visible) { text-decoration: underline; }
 .claim-review .claim-include { scroll-margin-block: 96px; }
 .claim-review .claim-include label { cursor: pointer; }
 .claim-review summary { font-weight: 700; cursor: pointer; }

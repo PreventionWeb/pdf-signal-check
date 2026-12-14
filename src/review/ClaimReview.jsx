@@ -27,17 +27,17 @@ function Passage({ target, terms = [], onInspect, number, compare = false, child
   </section>;
 }
 
-export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow, decisions = [], setDecisions, choices = [], guide, initialPair = null }) {
+export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow, decisions = [], setDecisions, choices = [], guide, initialComparison = null, initialPair = null }) {
   const [pair, setPair] = useState(initialPair);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initialComparison?.query || '');
   const [related, setRelated] = useState(true);
-  const [source, setSource] = useState(null);
-  const [result, setResult] = useState(null);
+  const [source, setSource] = useState(initialComparison?.source || null);
+  const [result, setResult] = useState(initialComparison);
   const [selected, setSelected] = useState([]);
   const [notes, setNotes] = useState({});
   const [action, setAction] = useState('hold');
   const question = notes[action] || '';
-  const [target, setTarget] = useState('');
+  const [target, setTarget] = useState(initialComparison?.query || '');
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState('');
   const status = useRef(null);
@@ -51,6 +51,9 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
   useEffect(() => {
     if (preview) onInspect(preview);
   }, [preview]);
+  useEffect(() => {
+    if (initialComparison && !narrow) onInspect(initialComparison.matches[0]);
+  }, []);
   const showDecision = () => {
     const heading = decision.current;
     const pane = heading.closest('.page-pins-detail-pane');

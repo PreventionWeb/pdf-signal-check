@@ -2,7 +2,7 @@ import React from 'react';
 import { formatBytes } from "../ui/progress.js";
 
 /** Contained Mangrove hero: outcome headline, small filename, where to start, a receipt with the scope caveat, and the report downloads. */
-export function ResultHero({ hasSummaryClaims, revisionStatus, hasSuggestions, overview, titleId, file, exports }) {
+export function ResultHero({ comparisons, hasSummaryClaims, revisionStatus, hasSuggestions, overview, titleId, file, exports }) {
   return <section className="mg-hero mg-hero--split mg-hero--contained result-hero" aria-labelledby={titleId}>
     <div className="mg-hero__split-grid">
     <div className="mg-hero__content">
@@ -13,6 +13,7 @@ export function ResultHero({ hasSummaryClaims, revisionStatus, hasSuggestions, o
       {overview.nextStep && <p className="result-hero-lead">{overview.nextStep}</p>}
       {overview.checkedWith && <p className="result-hero-receipt">{overview.checkedWith}{overview.scope ? ` ${overview.scope}` : ""}</p>}
       {hasSuggestions && <p className="result-hero-receipt">AI found related passages with different figures. Open <strong>Check a claim</strong> to compare them. These suggestions don’t affect the score.</p>}
+      {comparisons}
       {exports}
     </div>
     </div>

@@ -1,7 +1,7 @@
 import { buildDocumentEvidence } from "../engine/topic-retrieval.js";
 import { formatBytes } from "../ui/progress.js";
 import { SemanticEvidenceLab } from "./SemanticEvidenceLab.jsx";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AIComparisonOffer } from "../app/AIComparisonOffer.jsx";
 import { Checks } from "../app/Checks.jsx";
 import { ProcessingPanel } from "../app/ProcessingPanel.jsx";
@@ -23,7 +23,8 @@ import { ResultHero } from "./ResultHero.jsx";
 import { pairId, relatedStatements } from "./claim-evidence.js";
 import { revisionSummary } from "../export/revision.js";
 import { RevisionReview } from "./RevisionReview.jsx";
-import { summaryChoices, summaryProgress } from "./summary-evidence.js";
+import { useSummarySuggestions } from "./use-summary-suggestions.js";
+import { summaryChoices, summaryId, summaryProgress } from "./summary-evidence.js";
 import { ClaimReview } from "./ClaimReview.jsx";
 import { ScoreGauges } from "./ScoreGauges.jsx";
 import { pdfScores } from "./scores.js";
@@ -74,6 +75,12 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   const groups = useMemo(() => reviewGroups(normalized.findings), [normalized]);
   const choices = useMemo(() => summaryChoices(report), [report]);
   const guide = summaryProgress(choices, decisions);
+  const suggestions = useSummarySuggestions(report, choices, state.sourceKey);
+  const pending = guide.rows.filter(row => !row.decision).flatMap(row =>
+    suggestions.filter(item => summaryId(item.source) === summaryId(row.source)));
+  const inviteRef = useRef(null);
+  const [shortcut, setShortcut] = useState(null);
+  const initialComparison = shortcut?.report === report && shortcut.sourceKey === state.sourceKey ? shortcut.result : null;
   const hasSuggestions = useMemo(() => relatedStatements(report).length > 0, [report]);
   const overview = { ...reviewSummary(report, groups), checkedWith: checkedWith(report) };
   const scores = useMemo(() => pdfScores(report), [report]);
@@ -131,7 +138,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   }, [finding?.id]);
   useEffect(() => {
     if (detailRef.current) detailRef.current.scrollTop = 0;
-  }, [finding?.id]);
+  }, [finding?.id, special, initialComparison]);
   // Selecting the default issue or returning to the same issue still needs to reveal its detail.
   useEffect(() => {
     if (focusRequest) {
@@ -165,7 +172,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   const placeContext = { narrow, isShown: target => samePlace(focus?.target, target) && viewerPage === target.page };
   // Wide screens: selecting an issue brings its first place into view, so the reader never has to ask for it.
   // Anything else (Overview, Document properties, an issue with no place) clears the last highlight, so it can't linger on the wrong issue.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!narrow && !special && places[0]) inspect(places[0], { keepDrawer: true });
     // An issue about the whole document or its saved properties starts the viewer at page 1, with nothing highlighted.
     else if (!narrow && !special && finding) setFocus({ page: kind === "order" ? orderReviewPage(report) : 1, quads: [], target: null, key: Date.now() });
@@ -259,17 +266,29 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     </EvidenceDrawer>}
   </>;
   // The summary heads the main column, beside the docked issue list.
-  const openSpecial = kind => {
+  const openSpecial = (kind, result = null) => {
+    setShortcut(previous => result ? { report, sourceKey:state.sourceKey, result, visit:(previous?.visit || 0) + 1 } : null);
     setInitialPair(null);
     setSpecial(kind);
     if (narrow || kind === "summary") requestFocus(value => value + 1);
   };
   const lead = (open = openSpecial) => <>
-    <ResultHero hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
+    <ResultHero comparisons={pending.length > 0 && <Button onClick={() => {
+      inviteRef.current?.scrollIntoView({block:"center"});
+      inviteRef.current?.querySelector("button")?.focus({preventScroll:true});
+    }}>Compare {pending.length} summary {pending.length === 1 ? "figure" : "figures"}</Button>} hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
-    {guide.rows.length > 0 && <section className="summary-invite">
+    {guide.rows.length > 0 && <section ref={inviteRef} className="summary-invite">
       <strong>Before publishing</strong>
+      {pending.length > 0 && <>
+        <p>These summary figures may need a closer look. Compare the passages before deciding.</p>
+        {pending.map(result => <button key={summaryId(result.source)} type="button" className="claim-source"
+          onClick={() => open("summary", result)}>
+          <b>{result.matches[0].guidance.title} · Pages {result.source.page} and {result.matches[0].page}</b><br />
+          {result.source.text}
+        </button>)}
+      </>}
       <Button onClick={() => open("summary")}>Review summary claims</Button>
       <p>{guide.done} of {guide.rows.length} decisions recorded{guide.held > 0 && ` · ${guide.held} held for the author`}</p>
       Compare selected statements with the report before publishing. This optional review doesn’t affect the score.
@@ -289,7 +308,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
           <RevisionReview report={report} file={file} titleRef={titleRef} revision={revision} setRevision={setRevision} onInspect={inspect} onClear={() => setFocus(null)} />
         </PlaceContext.Provider>
         : special === "claims" || special === "summary" ? <PlaceContext.Provider value={placeContext}>
-          <ClaimReview choices={choices} guide={special === "summary" ? guide : null} initialPair={initialPair} decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={JSON.stringify([state.sourceKey, special])} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
+          <ClaimReview initialComparison={special === "summary" ? initialComparison : null} choices={choices} guide={special === "summary" ? guide : null} initialPair={initialPair} decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={JSON.stringify([state.sourceKey, special, special === "summary" && shortcut?.visit])} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
         </PlaceContext.Provider>
         : special === "technical" ? methodCard
         : special === "properties" ? <PropertiesPanel report={report} entries={pinEntries} onSelect={item => choose(item)} />

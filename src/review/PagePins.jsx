@@ -50,7 +50,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
   const onSelect = (item, moveFocus) => { if (mobile()) setSheetOpen(true); select(item, moveFocus); };
   // Inbox-style entries above and below the issues: the overview and the technical record.
   const canSearch = useMemo(() => report.pages.some(page => page.blocks?.some(b => b.text?.trim())), [report]);
-  const chooseSpecial = kind => { if (mobile()) setSheetOpen(true); onSpecial(kind); };
+  const chooseSpecial = (kind, result) => { if (mobile()) setSheetOpen(true); onSpecial(kind, result); };
   const specialEntry = (kind, title, where) => <button type="button" className={`page-pins-entry page-pins-special ${special === kind ? "is-selected" : ""}`}
     aria-current={special === kind ? "true" : undefined} aria-controls="selected-item-analysis" onClick={() => chooseSpecial(kind)}>
     <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡", claims: "⌕", summary: "§", revision: "↻" }[kind] || "i"}</span>
