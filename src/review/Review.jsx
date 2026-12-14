@@ -74,6 +74,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   const { issueId } = state.reviewCursor;
   const groups = useMemo(() => reviewGroups(normalized.findings), [normalized]);
   const choices = useMemo(() => summaryChoices(report), [report]);
+  const held = decisions?.filter(item => item.action === "hold").length || 0;
   const guide = summaryProgress(choices, decisions);
   const suggestions = useSummarySuggestions(report, choices, state.sourceKey);
   const pending = guide.rows.filter(row => !row.decision).flatMap(row =>
@@ -277,13 +278,14 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     if (narrow || kind === "summary") requestFocus(value => value + 1);
   };
   const lead = (open = openSpecial) => <>
-    <ResultHero comparisons={(pending.length > 0 || guide.held > 0) && <div className="editorial-priority">
+    <ResultHero comparisons={(pending.length > 0 || held > 0) && <div className="editorial-priority">
       <p><strong>Before publishing</strong><br />
-        {guide.held > 0 && <>{guide.held} {guide.held === 1 ? "claim is" : "claims are"} on hold for the author. </>}
+        {held > 0 && <>{held} {held === 1 ? "claim is" : "claims are"} on hold for the author. </>}
         {pending.length > 0 && <>Figures in {pending.length} of {guide.rows.length} selected summary claims may need a closer look. </>}
+        {held > 0 && pending.length > 0 && <>Open Check a claim for all saved decisions. </>}
         The PDF score doesn’t verify facts.</p>
       <Button onClick={() => {
-        if (!pending.length) return open("summary");
+        if (!pending.length) return open("claims");
         inviteRef.current?.scrollIntoView({ block: "start" });
         inviteRef.current?.querySelector("button")?.focus({ preventScroll: true });
       }}>{pending.length ? `See ${pending.length} suggested ${pending.length === 1 ? "comparison" : "comparisons"}` : "Review saved decisions"}</Button>
