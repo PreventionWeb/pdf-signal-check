@@ -5,6 +5,7 @@
  */
 export const FACT_LIMITS = Object.freeze({ minCharacters: 40, maxCharacters: 320, maxPairs: 6, maxPairVisits: 50_000, maxPairChecks: 50_000, maxVectorOperations: 20_000_000 });
 
+import { hasSummaryForm, qualificationPattern } from './summary-qualifiers.js';
 import { ratePattern, compareRates } from './reported-rates.js';
 import { readQuantities, scopedQuantities, comparableQuantities, hasRange } from './facts-scope.js';
 
@@ -23,7 +24,7 @@ export function factCandidates(sentencesByPage, limits = FACT_LIMITS, includeRat
     const text = sentence.text;
     if (text.length < limits.minCharacters || text.length > limits.maxCharacters || CITATION.test(text) || CAPTION.test(text) || LEADERS.test(text)) continue;
     const stated = quantities(text);
-    if (stated.length || (includeRates && ratePattern(sentence))) candidates.push({ page, text, blockIds: sentence.blockIds, quantities: stated, ...(sentence.context ? { context: sentence.context } : {}) });
+    if (stated.length || (includeRates && (ratePattern(sentence) || hasSummaryForm(sentence)))) candidates.push({ page, text, blockIds: sentence.blockIds, quantities: stated, ...(sentence.context ? { context: sentence.context } : {}) });
   }
   return candidates;
 }
@@ -137,26 +138,43 @@ export function standardFactSelection(candidates, title, limits = FACT_LIMITS) {
 /** Rules preserve group insertion order, then source i/j order; stop as soon as maxPairs is met. */
 function groupedSelection(candidates, limits, pattern, includeRates = false) {
   const { bounds, coverage, stop, check, parsed } = selection(candidates, limits), groups = new Map(), pairs = [];
-  const rates = new Map();
+  const rates = new Map(), qualifications = new Map();
   for (const source of candidates) {
     const entry = pattern(source);
     if (source.quantities?.length !== 0 || !includeRates) {
       if (!groups.has(entry.key)) groups.set(entry.key, []);
       groups.get(entry.key).push({ ...entry, source });
     }
-    const rate = includeRates && ratePattern(entry.fact);
+    const qualification = includeRates && qualificationPattern(source, entry.fact);
+    if (qualification) {
+      if (!qualifications.has(qualification.key)) qualifications.set(qualification.key, []);
+      qualifications.get(qualification.key).push(qualification);
+    }
+    const rate = includeRates && ratePattern({ text: source.text, context: entry.fact.context });
     if (rate) for (const comparison of rate.scope ? [rate, rate.scope] : [rate]) {
       if (!rates.has(comparison.key)) rates.set(comparison.key, []);
       rates.get(comparison.key).push({ rate: comparison, source });
     }
   }
-  outer: for (const group of [...groups.values(), ...rates.values()]) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {
+  outer: for (const group of [...groups.values(), ...rates.values(), ...qualifications.values()]) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {
     if (pairs.length >= bounds.maxPairs) { stop('result-limit'); break outer; }
     if (coverage.pairVisits >= bounds.maxPairVisits) { stop('pair-visit-limit'); break outer; }
     coverage.pairVisits++;
     const left = group[i], right = group[j], a = left.source, b = right.source;
     if (a.page === b.page) continue;
     if (coverage.pairChecks >= bounds.maxPairChecks) { stop('scope-check-limit'); break outer; }
+    if ('marker' in left) {
+      coverage.pairChecks++;
+      if (!!left.marker === !!right.marker) continue;
+      const marker = left.marker || right.marker;
+      if (left.universal && right.universal) {
+        pairs.push({ a, b, method: 'all-vs-sample', marker, values: [] });
+      } else if (left.measure && right.measure && left.measure.value === right.measure.value && left.measure.unit === right.measure.unit) {
+        const { unit, value } = left.measure;
+        pairs.push({ a, b, method: 'missing-qualification', marker, values: [{ unit, a: value, b: value }] });
+      }
+      continue;
+    }
     if (left.rate) {
       coverage.pairChecks++;
       const result = compareRates(left.rate, right.rate);

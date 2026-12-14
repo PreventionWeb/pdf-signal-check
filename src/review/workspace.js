@@ -660,6 +660,16 @@ function consistencyTask(finding) {
   if (/^contents-/.test(item.kind)) return task(finding.category === 'uncertain' ? 'A contents entry the tool couldn’t match' : 'The contents don’t match the page',
     contentsLine(item, finding), 'Update the table of contents in the source document so it matches the headings, then export again.', contentsWhy);
   if (item.kind === 'same-fact') {
+    if (item.method === 'all-vs-sample') return task(
+      'Check who “all” includes',
+      `The results refer to the group that was ${item.marker}. The summary makes a wider claim.`,
+      'Ask the author who was included. If the evidence only covers the sample, keep that limit in the summary.',
+      'A result for everyone in a sample may not hold for the whole population.');
+    if (item.method === 'missing-qualification') return task(
+      'Check whether the summary needs a qualification',
+      `The results include “${item.marker}”. The summary repeats the figure without that wording.`,
+      'Ask the author whether the same limit or condition applies. If it does, include it alongside the figure in the summary.',
+      'Readers may take a conditional result or estimate as a definite outcome.');
     if (item.method === 'different-populations') return task(
       `Check who the ${item.values[0].a}% refers to`,
       `One passage describes ${item.sample} ${item.population}. The other applies the same percentage to all ${item.population}.`,

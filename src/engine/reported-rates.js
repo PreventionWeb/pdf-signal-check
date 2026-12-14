@@ -20,8 +20,59 @@ const precision = value => 0.5 * 10 ** -(value.split('.')[1]?.length || 0);
 const trend = word => /^(increased|rose|grew)$/i.test(word) ? 1 : -1;
 const uncertain = /\b(?:about|around|approximately|roughly|nearly|almost|estimated|projected|predicted|forecast|at least|at most|up to|less than|more than|over|under|between|not|never|might|could|would|if)\b|[<>≤≥~≈]/i;
 
+// Move only explicit quantities. Leave the original sentence in the receipt.
+// A comma introduces the measured part, which must immediately govern a verb.
+// This excludes "Of 200 homes, 60 people ..." and unrelated numbered groups.
+const population = 'residents|households|people|adults|schools|families|participants|children|women|men|communities|municipalities|clinics|shelters|homes|parents|workers|hospitals|villages|grants';
+const sampled = 'surveyed|responding|interviewed|sampled';
+const predicate = '(?:had|have|has|were|was|are|is|received|reported|completed|opened|reopened|closed|lost|got|used|said|supported|went|lacked|needed|preferred|responded|travelled|returned|remained|evacuated|survived|failed|passed|attended|could)';
+const fronted = new RegExp(String.raw`(^|, )(?:of|among) (?:the )?(${count}) ((?:(?:${sampled}) )?(?:${population})(?: (?:${sampled}|awarded|inspected|assessed))?), (\d{1,3}(?:\.\d{1,3})?\s*(?:%|percent|per cent)|${count}) (?=${predicate}\b)`, 'i');
+const definiteShare = new RegExp(String.raw`(${percent} of )the (?=(?:${population}) ${predicate}\b)`, 'i');
+const postSample = new RegExp(String.raw`\b(${population}) (${sampled}) (?=${predicate}\b)`, 'i');
+const sampleScope = new RegExp(String.raw`^(all|${sampled}) (${population})\b`, 'i');
+const date = String.raw`(?:${month}|\d{4})`;
+const dated = new RegExp(String.raw`${verb} from ${percent} in (${date}) to ${percent} in (${date})(?=[.,;]|$)`, 'i');
+const changePeriod = new RegExp(String.raw`(${change.source}) from (${date}) to (${date})(?=[.]?$)`, 'i');
+// "The county had 200 schools, of which 60 ..." states both the location
+// and denominator. Do not lose either or move dates across unrelated clauses.
+const inventory = new RegExp(String.raw`^(?:in (\d{4}), )?(the (?:county|province|district|region|city|municipality|valley|state|country)) (?:had|operated) (${count}) ((?:[a-z-]+ ){0,3}(?:${population}|health posts|centres|centers|stations|bridges|wells))(?: in (\d{4}))?, (?:of which (${count})|and (${count}) of (?:them|these)) (?=${predicate}\b)`, 'i');
+const leadingPeriod = new RegExp(String.raw`^between (${date}) and (${date}), (.+) (${change.source})(?: relative to (\w+(?: \d{4})?))?\.?$`, 'i');
+
+function comparableWording(text) {
+  const stock = inventory.exec(text);
+  if (stock) {
+    const [, early, region, size, group, late, which, them] = stock;
+    if ((early && late) || /\b(?:about|only|over|under|of|and|or|not|in|per|million|thousand|billion)\b/i.test(group)) return null;
+    const year = early || late;
+    text = (year ? `In ${year}, ` : '') + `${which || them} of ${size} ${group} in ${region} ` + text.slice(stock[0].length);
+  }
+  const moved = fronted.exec(text);
+  let total;
+  if (moved) {
+    total = integer(moved[2]);
+    if (!total || !Number.isSafeInteger(total)) return null;
+    const value = moved[4];
+    const part = /%|cent/i.test(value) ? value + ' of ' : value + ' of ' + moved[2] + ' ';
+    text = text.replace(fronted, moved[1] + part + moved[3] + ' ');
+  }
+  text = text.replace(definiteShare, '$1');
+  text = text.replace(postSample, '$2 $1 ');
+  text = text.replace(dated, '$1 from $2% to $4% between $3 and $5');
+  text = text.replace(changePeriod, '$1 between $5 and $6');
+  const lead = leadingPeriod.exec(text);
+  if (lead) {
+    const [, start, end, subject, movement, , , , relativeTo] = lead;
+    if (relativeTo && relativeTo.toLowerCase() !== start.toLowerCase()) return null;
+    text = `${subject} ${movement} between ${start} and ${end}`;
+  }
+  return { text, total };
+}
+
 export function ratePattern({ text, context = '' }) {
   if (!/\d/.test(text)) return null;
+  const wording = comparableWording(text);
+  if (!wording) return null;
+  text = wording.text;
   const pattern = [endpoints, change, namedTotal, fraction, universal, share].find(rule => rule.test(text));
   if (!pattern) return null;
   const match = pattern.exec(text);
@@ -60,10 +111,10 @@ export function ratePattern({ text, context = '' }) {
   }
   const value = Number(match[1]);
   if (value > 100) return null;
-  const rate = { key: key('share'), claim: { value, error: precision(match[1]) } };
+  const rate = { key: key('share'), claim: { value, error: precision(match[1]), ...(wording.total ? { denominator: wording.total } : {}) } };
   // A repeated percentage with an explicit switch from a sample to everyone
   // warrants checking representativeness, even when the arithmetic agrees.
-  const scope = after.match(/^(all|surveyed|interviewed|sampled|responding) (residents|households|people|adults|schools|families|participants|children|women|men|communities|municipalities)\b/i);
+  const scope = after.match(sampleScope);
   if (scope) {
     const qualifier = scope[1].toLowerCase();
     const scopeKey = JSON.stringify(['scope', context, before.toLowerCase(), value, after.slice(qualifier.length).toLowerCase().replace(/\.$/, '')]);
@@ -84,7 +135,8 @@ export function compareRates(left, right) {
   if (!base || !claim) return null;
   let calculated;
   if ('part' in base) {
-    if (claim.total && claim.total !== base.total) return null;
+    const statedTotal = claim.total ?? claim.denominator;
+    if (statedTotal != null && statedTotal !== base.total) return null;
     calculated = 100 * base.part / base.total;
     if (Math.abs(calculated - claim.value) <= claim.error + 1e-9) return null;
   } else {

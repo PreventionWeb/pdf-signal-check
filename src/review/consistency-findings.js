@@ -25,7 +25,9 @@ const nameEvidence = name => name.role === 'cover' ? name.blockIds?.length || na
 
 const TITLES = { 'contents-page': item => `Contents: ${item.entry.text}`, 'contents-conflict': item => `Contents: ${item.entry.text}`,
   'contents-wording': item => `Contents: ${item.entry.text}`,
-  'same-fact': item => item.method === 'different-populations' ? 'Check the population behind a percentage'
+  'same-fact': item => item.method === 'all-vs-sample' ? 'Check who “all” includes'
+    : item.method === 'missing-qualification' ? 'Check a qualification missing from the summary'
+    : item.method === 'different-populations' ? 'Check the population behind a percentage'
     : item.method === 'reported-rate' ? 'Check a percentage against its source figures'
     : item.method === 'opposite-trends' ? 'Two statements describe opposite trends' : 'Potentially related statements give different numbers',
   decorative: item => `Page ${item.page}: graphic marked as decoration`, draft: () => 'Draft label', leftovers: () => 'Leftover placeholder text',

@@ -347,7 +347,7 @@ export function factSentences(report, { standard = false } = {}) {
 function sameFactRules(report) {
   const facts = factSentences(report, { standard: true });
   const { pairs, coverage } = standardFactSelection(facts, report.metadata?.infoTitle);
-  return { coverage, items: pairs.map((pair, index) => ({ id: `fact:${pair.a.page}:${pair.b.page}:${pair.values[0].a}:${pair.values[0].b}:${index}`,
+  return { coverage, items: pairs.map((pair, index) => ({ id: `fact:${pair.a.page}:${pair.b.page}:${pair.values[0]?.a ?? pair.method}:${pair.values[0]?.b ?? pair.marker}:${index}`,
     kind: 'same-fact', severity: 'concern', ...pair })) };
 }
 
