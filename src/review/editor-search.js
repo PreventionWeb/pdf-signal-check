@@ -1,4 +1,5 @@
 import { crossingParagraph, finishExcerpt } from './summary-layout.js';
+import { excerptGuidance } from './excerpt-guidance.js';
 import { wording } from '../engine/wording.js';
 import { claimToken, findClaimEvidence, normalizeTerm } from './claim-evidence.js';
 import { findRelatedPassages } from './summary-evidence.js';
@@ -154,5 +155,10 @@ export function editorSearch(report, input, source = null, includeRelated = true
   }
   matches.sort((a, b) => Number(broad.has(a)) - Number(broad.has(b)) || priority(b) - priority(a));
   for (const passage of broad) passage.widerContext = true;
+  if (source || (includeRelated && exact.terms.length >= 3)) {
+    for (const match of matches) {
+      if (!match.contrast && !match.widerContext) match.guidance = excerptGuidance(query, match.displayText || match.text);
+    }
+  }
   return { query, source, terms: exact.terms, related: includeRelated, matches, count: matches.length };
 }

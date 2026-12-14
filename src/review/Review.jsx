@@ -265,7 +265,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     if (narrow || kind === "summary") requestFocus(value => value + 1);
   };
   const lead = (open = openSpecial) => <>
-    <ResultHero revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
+    <ResultHero hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
     {guide.rows.length > 0 && <section className="summary-invite">

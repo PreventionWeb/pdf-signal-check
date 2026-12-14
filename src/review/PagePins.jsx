@@ -146,9 +146,10 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     return () => observer.disconnect();
   }, [shown, pages.length]);
   const [pageInput, setPageInput] = useState("");
-  const [enlarge, setEnlarge] = useState(false);
+  const [enlarge, setEnlarge] = useState(null);
   const excerpt = (special === "claims" || special === "summary") && mode === "issues" && !!focus?.quads?.length;
-  const enlarged = excerpt && enlarge;
+  // Fit guided comparisons on wide screens unless the reader has chosen a scale.
+  const enlarged = excerpt && (enlarge ?? (special === "summary" && !summaryLeads));
   const [fitZoom, setFitZoom] = useState(1);
   const total = (report.pages || []).length;
   const zoom = enlarged ? fitZoom : ZOOMS[zoomIndex];
@@ -196,7 +197,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
     </div>
     <SegmentedControl legend="Show on the pages" hideLegend name="viewer-mode" size="small" value={mode} onChange={event => setMode(event.target.value)}
       options={[{ value: "issues", label: "Issues" }, { value: "order", label: "Reading order", disabled: !hasOrder }, { value: "none", label: "Page only" }]} />
-    {excerpt && <button type="button" className="viewer-button" onClick={() => setEnlarge(!enlarge)}>
+    {excerpt && <button type="button" className="viewer-button" onClick={() => setEnlarge(!enlarged)}>
       {enlarged ? "Restore view" : "Enlarge excerpt"}
     </button>}
     <div className="viewer-group viewer-zoom">

@@ -16,6 +16,7 @@ function Passage({ target, terms = [], onInspect, number, compare = false, child
   const pieces = (target.displayText || target.text).split(claimToken);
   return <section className="heading-review-pair">
     {children || <strong>Page {target.page}</strong>}
+    {target.guidance && <p><strong>{target.guidance.title}.</strong> {target.guidance.detail}</p>}
     {target.contrast && <p><strong>Check the wording.</strong> {target.contrast[0] === target.contrast[1]
       ? `Both passages say “${target.contrast[0]}”, but the groups may be in reverse order. Check which group the figure describes.`
       : `Your claim says “${target.contrast[0]}”. This passage says “${target.contrast[1]}”. Compare the groups, their order and any limits on the claim.`}</p>}
@@ -81,6 +82,13 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     onClear();
     requestAnimationFrame(() => titleRef.current?.focus());
   };
+  const revealComparison = () => requestAnimationFrame(() => {
+    const pane = status.current?.closest('.page-pins-detail-pane');
+    if (guide && pane && window.matchMedia('(min-width: 1200px)').matches) {
+      pane.scrollTop = 0;
+      titleRef.current?.focus({ preventScroll: true });
+    } else status.current?.scrollIntoView({ block: 'start' });
+  });
   const edit = item => {
     if (item.result.pair) return openPair(item.result.pair);
     setEditing(item);
@@ -95,7 +103,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     setError('');
     setNotice('');
     onClear();
-    requestAnimationFrame(() => status.current?.scrollIntoView({ block: 'start' }));
+    revealComparison();
   };
   const returnToHandoff = message => {
     setPair(null);
@@ -125,7 +133,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     setTarget(next.query);
     setResult(next);
     if (narrow) textarea?.blur();
-    requestAnimationFrame(() => status.current?.scrollIntoView({ block: 'start' }));
+    revealComparison();
     if (!narrow && next.matches?.length) onInspect(next.matches[0]);
   };
   const start = item => {
@@ -141,7 +149,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
       checked={selected.includes(target)} disabled={selected.length === 2 && !selected.includes(target)}
       onChange={event => setSelected(event.target.checked ? [...selected, target] : selected.filter(t => t !== target))} />
     </Passage>
-    {selected.includes(target) && excerpts.length > 2 &&
+    {selected.includes(target) && (excerpts.length > 2 || result.source && excerpts.length > 1) &&
       <Button onClick={showDecision}>Go to decision ({selected.length} selected)</Button>}
   </div>;
   if (pair) {
