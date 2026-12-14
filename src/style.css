@@ -705,6 +705,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .intake-hero .mg-hero__split-grid { grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); gap: clamp(24px, 4vw, 48px); align-items: center; padding-inline: 0; }
 .intake-hero .mg-hero__title { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
 .intake-hero .mg-hero__summaryText { font-size: 1.0625rem; line-height: 1.55; }
+.intake-hero .mg-hero__content > button { inline-size: fit-content; align-self: start; }
 .intake-hero-note { font-size: .875rem; opacity: .9; }
 /* Mangrove gives split-hero media a 16:9 box below 900px; text points need their natural height. */
 .mg-hero--split .mg-hero__media.intake-hero-points { color: rgb(var(--mg-color-neutral-0)); aspect-ratio: auto; height: auto; overflow: visible; }
