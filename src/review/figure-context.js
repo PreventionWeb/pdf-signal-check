@@ -2,7 +2,7 @@
 // especially when a sentence names a total, a subset and a previous year.
 const scale = /^\s*(thousand|million|billion|trillion)\b/i;
 const forecast = /\b(?:predict(?:s|ed)?|expect(?:s|ed)?|project(?:s|ed)?|forecast(?:s|ed)?|target(?:s|ed)?|planned|aim(?:s|ed)?|would|could|will)\b/i;
-const outcome = /\b(?:reached|served|received|covered|installed|delivered|completed|recorded|trained|benefited|warned|protected|actual|observed|was|were)\b/i;
+const outcome = /\b(?:reached|served|received|covered|installed|delivered|completed|recorded|trained|benefited|warned|protected|actual|observed|saved|avoided|reduced|produced|generated|collected|supplied|was|were)\b/i;
 const old = /\b(?:previous|earlier|prior|original|last year|old|superseded|outdated)\b/i;
 const whole = /\b(?:total|overall|entire|all|district|national|nationwide|country|region|province|across|coastwide)\b/i;
 
@@ -28,17 +28,41 @@ function scaledAmount(text, number) {
   const [whole, fraction = ''] = number.value.split('.');
   const digits = (whole + fraction).replace(/^0+/, '');
   if (!digits) return;
-  return { unit, amount: digits.replace(/0+$/, '') + 'e' + (digits.length + power - fraction.length),
+  return { unit, digits: digits.replace(/0+$/, ''), exponent: digits.length + power - fraction.length,
     label: number.label + ' ' + name[1] };
 }
 
-export function equivalentScale(query, wanted, best) {
+export function compareScales(query, wanted, best) {
   if (wanted.length !== 1 || best.found.length !== 1 || best.overlap < 2) return null;
   const a = scaledAmount(query, wanted[0]);
   const b = scaledAmount(best.sentence, best.found[0]);
-  if (a && b && a.unit === b.unit && a.amount === b.amount) return {
+  if (!a || !b || a.unit !== b.unit || a.digits !== b.digits) return null;
+  if (a.exponent !== b.exponent) {
+    if (best.overlap < 3 || Math.abs(a.exponent - b.exponent) > 3) return null;
+    return {
+      title: 'Check the scale', suggest: true,
+      detail: `Compare ${a.label} with ${b.label}. The amounts differ by a factor of ${10 ** Math.abs(a.exponent - b.exponent)}. Check the decimal point and unit.`,
+    };
+  }
+  return {
     title: 'Same amount after conversion',
     detail: `${a.label} equals ${b.label}. Check that the unit, group and period also match.`,
+  };
+}
+
+const month = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/g;
+
+function periodHint(query, sentence, label) {
+  const claimed = query.match(month), range = [...sentence.matchAll(month)];
+  if (claimed?.length !== 1 || range.length !== 2 || !range.some(m => m[0] === claimed[0])) return null;
+  const [start, end] = range;
+  const between = sentence.slice(start.index + start[0].length, end.index);
+  if (!/^\s*(?:through|to|until|[-–—])\s*$/i.test(between) ||
+      !/\b(?:in|during|for)\s*$/i.test(query.slice(0, query.indexOf(claimed[0]))) ||
+      /\b(?:monthly|each month|per month|every month)\b/i.test(sentence)) return null;
+  return {
+    title: 'Check the period',
+    detail: `Does ${label} cover ${claimed[0]} alone or the full period from ${start[0]} to ${end[0]}?`,
   };
 }
 
@@ -79,6 +103,10 @@ export function figureContext(query, wanted, years, best) {
       };
     }
     if (wanted.length !== 1) continue;
+    if (found.length === 1) {
+      const period = periodHint(query, sentence, label);
+      if (period) return period;
+    }
     const phrase = b.left.split(/,|\band\b/i).at(-1) + ' ' + b.right.split(/,|\b(?:and|against|versus|compared)\b/i)[0];
     if (!forecast.test(query) && outcome.test(query) && forecast.test(phrase)) return {
       title: 'Check the forecast',

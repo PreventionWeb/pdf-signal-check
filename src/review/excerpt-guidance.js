@@ -1,4 +1,4 @@
-import { equivalentScale, figureContext } from './figure-context.js';
+import { compareScales, figureContext } from './figure-context.js';
 import { claimToken, normalizeTerm } from './claim-evidence.js';
 
 // Describe what the editor can see in the quoted text only. A matching
@@ -42,7 +42,7 @@ export function excerptGuidance(query, text) {
     b.shared.length - a.shared.length || b.overlap - a.overlap)[0];
   const missing = wanted.filter(a => !sentences.some(s => s.shared.includes(a)));
   if (!best.shared.length) {
-    const converted = equivalentScale(query, wanted, best);
+    const converted = compareScales(query, wanted, best);
     if (converted) return converted;
     const other = figures(text);
     return {

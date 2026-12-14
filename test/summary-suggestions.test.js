@@ -31,3 +31,20 @@ test('skips incomplete and oversized input without scanning a partial report', (
   expect(suggestionInput({analysisComplete:false}, choices)).toBeNull();
   expect(suggestionInput({analysisComplete:true, pages:[{blocks:Array(30001)}]}, choices)).toBeNull();
 });
+
+test('distinguishes a decimal shift from an equivalent conversion', () => {
+  const claim = 'The public fund holds 0.72 million dollars.';
+  const hint = text => summarySuggestions(setup(claim, text))[0]?.matches[0].guidance;
+  expect(hint('The public fund holds 7.2 million dollars.').detail).toContain('factor of 10');
+  expect(hint('The public fund holds 720 thousand dollars.')).toBeUndefined();
+  expect(hint('The public fund holds 7.2 million euros.')).toBeUndefined();
+});
+
+test('separates measured savings from estimates and one month from a period', () => {
+  const claim = 'Filters saved 58 tonnes of waste in April.';
+  const hint = text => summarySuggestions(setup(claim, text))[0]?.matches[0].guidance.title;
+  expect(hint('We expect filters to save 58 tonnes of waste.')).toBe('Check the forecast');
+  expect(hint('Filters saved 58 tonnes of waste from April to June.')).toBe('Check the period');
+  expect(hint('From April to June, filters saved 58 tonnes of waste each month.')).toBeUndefined();
+  expect(hint('Filters saved 58 tonnes of waste in April and 62 in June.')).toBeUndefined();
+});
