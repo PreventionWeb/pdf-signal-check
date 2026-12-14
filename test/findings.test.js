@@ -74,3 +74,17 @@ it('keeps incomplete attachment scans in records but omits review tasks unless c
  report.attachments.files=[{id:'f1',filename:'data.csv',embedded:true,payloads:[]}];
  expect(findingGroups(normalizeFindings(report).findings).uncertainty.some(f=>f.source.path==='attachments')).toBe(true);
 });
+
+it('keeps unspecified visibility limits separate from a located text concern', async () => {
+  const { fixCard, fixBucket } = await import('../src/review/workspace.js');
+  const { fixerDetails } = await import('../src/review/fixer.js');
+  const visibility = status => normalizeFindings({ checks: [], pages: [], textVisibility: { status, evidence: [] } })
+    .findings.find(item => item.source.path === 'textVisibility');
+  const unknown = visibility('uncertain');
+  expect(fixBucket(unknown)).toBe('unknown');
+  expect(fixCard(unknown).change).toBe('');
+  expect(fixerDetails(unknown, {}).steps).toEqual([]);
+  const concern = visibility('requires-review');
+  expect(fixBucket(concern)).toBe('check');
+  expect(fixCard(concern).change).toBeTruthy();
+});

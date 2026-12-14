@@ -24,7 +24,14 @@ const nameEvidence = name => name.role === 'cover' ? name.blockIds?.length || na
     : [`Saved title: ${name.text}`];
 
 const TITLES = { 'contents-page': item => `Contents: ${item.entry.text}`, 'contents-conflict': item => `Contents: ${item.entry.text}`,
-  'contents-wording': item => `Contents: ${item.entry.text}`, 'same-fact': () => 'Potentially related statements give different numbers', decorative: item => `Page ${item.page}: graphic marked as decoration`, draft: () => 'Draft label', leftovers: () => 'Leftover placeholder text',
+  'contents-wording': item => `Contents: ${item.entry.text}`,
+  'same-fact': item => item.method === 'all-vs-sample' ? 'Check who “all” includes'
+    : item.method === 'opposed-wording' ? 'Check opposing descriptions of the same figure'
+    : item.method === 'missing-qualification' ? 'Check a qualification missing from the summary'
+    : item.method === 'different-populations' ? 'Check the population behind a percentage'
+    : item.method === 'reported-rate' ? 'Check a percentage against its source figures'
+    : item.method === 'opposite-trends' ? 'Two statements describe opposite trends' : 'Potentially related statements give different numbers',
+  decorative: item => `Page ${item.page}: graphic marked as decoration`, draft: () => 'Draft label', leftovers: () => 'Leftover placeholder text',
   stale: () => 'Figures older than the first-page date', language: () => 'Declared language', 'title-language': () => 'Saved title language',
   title: () => 'Placeholder saved title', 'heading-split': () => 'Headings split across two tags', 'heading-label': () => 'Chart labels tagged as headings', keywords: () => 'Keywords with internal codes', 'subject-link': () => 'Description is only a link' };
 export function addConsistencyFindings(report, add) {
@@ -91,6 +98,6 @@ export function addConsistencyFindings(report, add) {
         comparison: { consistency: item, ai: { inferencePerformed: true, model: images.model } } });
     }
   }
-  // semantic.factPairs remain original experimental receipts in Technical details and the full report.
+  // Check a claim can display experimental semantic.factPairs alongside the original technical record.
   // They are intentionally excluded from normalized findings, review tasks and headline counts.
 }

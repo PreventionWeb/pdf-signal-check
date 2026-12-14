@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '../ui/react.jsx';
 import playback from '../story/playback.json';
 import './story-preview.css';
 
@@ -9,15 +10,16 @@ const storyTime = `${storyMinutes}:${String(storyRemainder).padStart(2, '0')}`;
 const storyTimeSpoken = `${storyMinutes} minute${storyMinutes === 1 ? '' : 's'} ${storyRemainder} second${storyRemainder === 1 ? '' : 's'}`;
 
 /** Landing introduction: what the tool is for and why it matters, in the native Mangrove split hero. */
-export function IntakeHero({ onAbout, onWatch }) {
+export function IntakeHero({ onAbout, onWatch, onStart, disabled }) {
   return <section className="mg-hero mg-hero--split mg-hero--split-2-3 result-hero intake-hero" aria-labelledby="flow-title">
     {/* Full-bleed band; the inner container aligns the copy with the page content below. */}
     <div className="mg-container mg-container--slim">
     <div className="mg-hero__split-grid">
       <div className="mg-hero__content">
         <h1 id="flow-title" className="mg-hero__title flow-title" tabIndex={-1}>Help people and their tools understand your PDF</h1>
-        <p className="mg-hero__summaryText">People see the page, listen with a screen reader or find answers through search, research tools and AI chatbots. A PDF can look clear while its hidden structure loses a chart’s meaning, scrambles steps or points to the wrong year.</p>
-        <p>PDF Signal Check looks for these problems and gives you a fix list to send to whoever made the PDF. Review the evidence, correct the source document and check the new export. <a className="intake-hero-link" href="#about" onClick={event => { event.preventDefault(); onAbout(); }}>Why this matters</a></p>
+        <p className="mg-hero__summaryText">A clear page can still confuse a screen reader, search engine or AI tool. Check for missing chart descriptions, scrambled steps and conflicting dates.</p>
+        <Button variant="primary" disabled={disabled} onClick={onStart}>Start a PDF check</Button>
+        <p>Your PDF stays on this device. Get a fix list for the designer, then check the revised PDF. <a className="intake-hero-link" href="#about" onClick={event => { event.preventDefault(); onAbout(); }}>Why this matters</a></p>
         <p className="intake-hero-note">Optional on-device AI compares titles, descriptions and headings with the text, and can sort graphics into broad kinds. The tool doesn’t read charts or guarantee accessibility, search visibility or accurate AI answers.</p>
       </div>
       <div className="mg-hero__media mg-hero__media--html intake-story-preview">

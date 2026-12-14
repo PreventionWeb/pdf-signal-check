@@ -1,0 +1,82 @@
+[
+  {
+    "kind": "direction",
+    "claim": "Households near the coast waited 3 days longer for clean water than inland households.",
+    "evidence": "Inland households waited 3 days longer for clean water than households near the coast."
+  },
+  {
+    "kind": "direction",
+    "claim": "The night shift cleared 18 more calls than the day shift.",
+    "evidence": "Dispatchers on the day shift handled 18 more calls than their colleagues on the night shift."
+  },
+  {
+    "kind": "direction",
+    "claim": "Flood insurance cost renters 12% less than it cost homeowners.",
+    "evidence": "Renters paid 12% more for flood insurance than homeowners did."
+  },
+  {
+    "kind": "direction",
+    "claim": "The western shelter opened 45 minutes before the eastern shelter.",
+    "evidence": "The eastern shelter opened 45 minutes ahead of the western shelter."
+  },
+  {
+    "kind": "qualification",
+    "claim": "The new drainage system will cut flood losses by 30%.",
+    "evidence": "Under a mild storm scenario, the model suggests that the new drainage system could cut flood losses by as much as 30%."
+  },
+  {
+    "kind": "qualification",
+    "claim": "Across the province, 64% of clinics have backup generators.",
+    "evidence": "Among the clinics that responded to the provincial survey, 64% reported having backup generators."
+  },
+  {
+    "kind": "qualification",
+    "claim": "The training prevented 27 workplace injuries.",
+    "evidence": "The factory recorded 27 fewer workplace injuries after training began, although staffing also fell during that period."
+  },
+  {
+    "kind": "qualification",
+    "claim": "The city delivered emergency kits to 800 families.",
+    "evidence": "The city approved a plan to deliver emergency kits to 800 families."
+  },
+  {
+    "kind": "supported",
+    "claim": "The ferry resumed service 6 hours after the bridge reopened.",
+    "evidence": "The bridge reopened 6 hours before ferry service resumed."
+  },
+  {
+    "kind": "supported",
+    "claim": "Volunteers inspected 42 wells in the delta.",
+    "evidence": "In the delta, 42 wells were inspected by volunteers."
+  },
+  {
+    "kind": "supported",
+    "claim": "The county received 15 fewer grant applications than the city.",
+    "evidence": "The city received 15 more grant applications than the county."
+  },
+  {
+    "kind": "supported",
+    "claim": "About 70% of surveyed tenants said they knew where to shelter.",
+    "evidence": "Roughly 70% of tenants who answered the survey reported knowing where to take shelter."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "The hotline received 320 calls in July.",
+    "evidence": "In June, the hotline received 320 calls."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "At the end of the drill, 86% of teachers could identify the assembly point.",
+    "evidence": "At the end of the drill, 86% of students could identify the assembly point."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "The repair crew restored power to 56 homes during the morning shift.",
+    "evidence": "During the evening shift, the repair crew restored power to 56 homes."
+  },
+  {
+    "kind": "ambiguous",
+    "claim": "The district awarded travel grants to 24 nurses.",
+    "evidence": "The district awarded travel grants to 24 paramedics."
+  }
+]

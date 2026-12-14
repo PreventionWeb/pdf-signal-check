@@ -57,7 +57,7 @@ it('builds the designer fix sheet from the captured report in the same buckets a
   expect(sheet.fix.map(item => item.title)).toEqual(['Set the document language']);
   expect(sheet.check.map(item => [item.number, item.title])).toEqual([[2, 'Saved title doesn’t match the cover']]);
   expect(sheet.check[0].summary).toContain('“Report 2025”');
-  expect(sheet.unknown).toContain('The tool couldn’t tell whether hidden text matches the page');
+  expect(sheet.unknown).toContain('The tool couldn’t confirm that all extracted words are visible');
   expect([...sheet.fix, ...sheet.check].every(item => item.change)).toBe(true);
 });
 
@@ -112,4 +112,30 @@ it('bounds order excerpts and labels, records omitted concerns and supports unnu
   expect(plain.evidence[0]).not.toContain('steps');
   expect(plain.evidence.join(' ')).toContain('Heading labels are shortened');
   expect(plain.evidence[0].length).toBeLessThan(300);
+});
+
+it('adds context around exported figures without changing the outline or model crop', async () => {
+  const { evidenceCropBounds } = await import('../src/evidence/geometry.js');
+  const report = { checks: [], pages: [{ number: 1, blocks: [] }] };
+  const viewport = { width: 400, height: 400, transform: [1,0,0,1,0,0] };
+  const target = { page: 1, quads: [[[80,80],[250,80],[250,250],[80,250]]] };
+  const bounds = options => evidenceCropBounds(report, { ...target, ...options }, viewport);
+  const original = bounds({});
+  const exported = bounds({ figureContext: true });
+  expect(exported.points).toEqual(original.points);
+  expect(exported.y + exported.height).toBeGreaterThan(original.y + original.height);
+  expect(bounds({ figureContext: true, clean: true })).toEqual(original);
+});
+
+it('keeps printed descriptions paired with their source previews after prioritising an image', () => {
+  const items = ['cat', 'coffee'].map((id, i) => ({
+    id, page: i + 1, tagged: true, alt: id, status: 'present', keys: [],
+  }));
+  const r = { ...report(), figureAlternatives: { items },
+    figureDescriptions: { items: items.map(({id}) => ({ id, flags: [] })) },
+    imageScreening: { inferencePerformed: true, descriptions: [{ id: 'coffee', rank: 5, mismatch: true }] } };
+  const entry = fixSheet(captureSnapshot({ report: r })).check.find(item => item.previewIds.length);
+  expect(entry.cropFindingId).toBe('figure:coffee');
+  expect(entry.previewIds).toEqual(['figure:coffee', 'figure:cat']);
+  expect(entry.members).toEqual([expect.stringContaining('“coffee”'), expect.stringContaining('“cat”')]);
 });

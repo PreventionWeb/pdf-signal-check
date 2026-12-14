@@ -1,4 +1,5 @@
 import { profileReceipt, profileReasons, findingGroups } from '../review/workspace.js';
+import { formatBytes } from '../ui/progress.js';
 import { PRODUCT_NAME, PRESENTATION_BRAND, cssColor } from '../brand.js';
 import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
@@ -46,8 +47,8 @@ export async function createPdfReport(snapshot,{signal,crops=[],fontBytes,includ
       structure.artifact(page,()=>page.drawRectangle({x:x-4,y:y-size.height-4,width:size.width+8,height:size.height+8,borderColor:pdfColor(palette.muted),borderWidth:.6}));
       const figure=structure.element('Figure',{alt:size.crop.text || size.crop.caption || `Source evidence on page ${size.crop.page}`});structure.mark(page,figure,()=>page.drawImage(image,{x,y:y-size.height,width:size.width,height:size.height}));y-=size.height+10;
       await write(`${size.crop.pageContext?'Full':'Part of'} page ${size.crop.page}${size.crop.pageContext?'; the exact location could not be isolated':', outlined in blue'}.`,{size:8.5,color:pdfColor(palette.muted),gap:4});};
-    newPage();await write(sheet.headline,{size:20,color:pdfColor(palette.interactive),gap:6,role:'H1'});await write(snapshot.source.name,{size:12});
-    await write(`Checked ${(report.analyzedAt || snapshot.capturedAt).slice(0,10)} with ${PRODUCT_NAME}. Send this fix list to whoever edits the original document. Ask for an updated PDF, then check it again. This tool does not change the PDF.`,{size:9.5,color:pdfColor(palette.muted)});
+    newPage();await write(sheet.headline,{size:20,color:pdfColor(palette.interactive),gap:6,role:'H1'});await write(Number.isFinite(snapshot.source.bytes) ? `${snapshot.source.name}, ${formatBytes(snapshot.source.bytes)}` : snapshot.source.name,{size:12});
+    await write(`Checked ${(report.analyzedAt || snapshot.capturedAt).slice(0,10)} with ${PRODUCT_NAME}. ${sheet.handoff} This tool does not change the PDF.`,{size:9.5,color:pdfColor(palette.muted)});
     if(sheet.scope)await write(sheet.scope,{size:9.5,color:pdfColor(palette.muted)});
     for(const [key,label,intro] of [['fix','Fix','Problems found in this PDF.'],['check','Check','Possible problems. Look at each one and decide.']]){
       if(!sheet[key].length)continue;
@@ -56,14 +57,32 @@ export async function createPdfReport(snapshot,{signal,crops=[],fontBytes,includ
       await heading(`${label} (${sheet[key].length})`);await write(intro,{size:9.5,color:pdfColor(palette.muted)});
       for(const item of sheet[key]){throwIfAborted(signal);const size=item.cropFindingId?cropSize(item.cropFindingId):null;
         // Keep an item's text and its image on the same page.
+        const previousPage = page;
         ensure(Math.min(height-120,(size ? size.height+40 : 0)+140+evidenceHeight(item)));
+        if (previousPage !== page) await heading(`${label} (continued)`);
         await write(`${item.number}. ${item.title}`,{size:12.5,gap:3,role:'H3'});if(item.where)await write(item.where,{size:9.5,color:pdfColor(palette.muted),gap:4});
         await write(bounded(item.summary,500));
         for(const line of item.evidence)await write(line,{size:9.5,gap:4});
-        await list(item.members.slice(0,12).map(line=>bounded(line,200)),{size:9.5,gap:2});
+        if(item.previewIds.length){
+          if(item.change)await write(`What to check: ${item.change}`);
+          for(const [index,line] of item.members.slice(0,12).entries()){
+            const preview=cropSize(item.previewIds[index]);
+            const label=bounded(line,200);
+            const before=page;
+            ensure(evidenceHeight({evidence:[label]})+(preview?preview.height+44:30));
+            if(page!==before)await heading(`${item.number}. ${item.title} (continued)`);
+            await write(label,{size:9.5,gap:4});
+            if(preview){
+              ensure(preview.height+44);
+              await drawCrop({...preview,crop:{...preview.crop,text:label.split('. Saved description:')[0]}});
+            } else if(index<item.previewIds.length){
+              await write('See the original PDF for this picture.',{size:9,color:pdfColor(palette.muted)});
+            }
+          }
+        } else await list(item.members.slice(0,12).map(line=>bounded(line,200)),{size:9.5,gap:2});
         if(item.members.length>12)await write(`and ${item.members.length-12} more`,{size:9.5});
-        if(item.change)await write(`What to change: ${item.change}`);
-        if(size)await drawCrop({...size,crop:{...size.crop,text:`${item.title}. ${item.summary}`}});
+        if(!item.previewIds.length && item.change)await write(`${key === 'check' ? 'What to check' : 'What to change'}: ${item.change}`);
+        if(!item.previewIds.length && size)await drawCrop({...size,crop:{...size.crop,text:`${item.title}. ${item.summary}`}});
         y-=10;
       }
     }

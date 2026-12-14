@@ -1,3 +1,4 @@
+import { pageLimitLabel } from "../engine/limits.js";
 import { APP_VERSION, BUILD_TIMESTAMP, buildLabel } from "../build-info.js";
 import { SiteNavigation } from "./SiteNavigation.jsx";
 import { formatBytes } from "../ui/progress.js";
@@ -38,6 +39,9 @@ export function App() {
     privacyRef = useRef(null),
     openerRef = useRef(null),
     previousStage = useRef(state.stage);
+  // Keep added decisions when the results pane unmounts, only for this source.
+  const [handoff, setHandoff] = useState(null);
+  if (handoff && handoff.sourceKey !== state.sourceKey) setHandoff(null);
   // About is a separate page at #about so it can be linked and the browser back button returns to the app.
   const isAbout = () => ["#about", "#about-video"].includes(globalThis.location?.hash);
   const [about, setAbout] = useState(isAbout);
@@ -70,7 +74,7 @@ export function App() {
         onClear: () => controller.clearBatch(),
       }),
   );
-  const batchState = useSyncExternalStore(batch.subscribe, batch.getSnapshot);
+  useSyncExternalStore(batch.subscribe, batch.getSnapshot);
   useEffect(() => {
     const prevent = (e) => e.preventDefault();
     window.addEventListener("dragover", prevent);
@@ -191,6 +195,10 @@ export function App() {
               {["checks", "review", "processing-model"].includes(state.stage) && state.report && (
                 <ReviewLoader
                   key={state.sourceKey}
+                  decisions={handoff?.items ?? []}
+                  setDecisions={items => setHandoff(previous => ({ ...previous, sourceKey: state.sourceKey, items }))}
+                  revision={handoff?.revision}
+                  setRevision={revision => setHandoff(previous => ({ ...previous, sourceKey: state.sourceKey, revision }))}
                   state={{ ...state, batchBusy: batch.busy }}
                   controller={controller}
                   exportRef={exportRef}
@@ -253,7 +261,10 @@ function Entry({ state, controller, batchBusy, onAbout, onWatch }) {
     disabled = state.analysisBusy || batchBusy;
   return (
     <div className="document-intake">
-      <IntakeHero onAbout={onAbout} onWatch={onWatch} />
+      <IntakeHero onAbout={onAbout} onWatch={onWatch} disabled={disabled} onStart={() => {
+        document.getElementById("drop-zone")?.scrollIntoView({ block: "center" });
+        document.getElementById("file-input")?.focus({ preventScroll: true });
+      }} />
       {state.report && (
         <Actions>
           <Button onClick={() => controller.go("review")}>
@@ -295,7 +306,7 @@ function Entry({ state, controller, batchBusy, onAbout, onWatch }) {
           <div className="mg-card__content">
             <div className="mg-card__meta"><span className="mg-card__label">Your PDF</span></div>
             <h2 className="mg-card__title" id="upload-title">Check your own PDF</h2>
-            <p className="mg-card__summary">Drag a PDF onto this box or choose one from your device. Up to 50 MB and 500 pages. It never leaves this device.</p>
+            <p className="mg-card__summary">Drag one or more PDFs here or choose them from your device. Each PDF can have up to {pageLimitLabel} pages and be up to 50 MB. Very complex PDFs may need to be checked in chapters. Your files stay on this device.</p>
             {/* The visually hidden file input is the focusable control; its label is styled as the primary button. */}
             <label className="mg-button mg-button-primary upload-button" htmlFor="file-input">Choose a PDF</label>
             <input

@@ -183,6 +183,8 @@ export function reviewSummary(report, groups) {
   const fix = buckets.fix.length, check = buckets.check.length;
   const headline = !report.analysisComplete ? 'The check could not finish'
     : fix ? `${plural(fix, 'thing')} to fix${check ? `, ${check} to check` : ''}`
+      : check && buckets.check.every(item => item.comparison?.consistency?.kind === 'same-fact')
+        ? `Verify ${plural(check, 'comparison')} before publishing`
       : check ? `Nothing confirmed to fix, ${plural(check, 'thing')} to check`
         : report.checks?.some(check => check.status === 'fail') ? 'This PDF needs work'
           : 'No problems auto-detected';
@@ -190,7 +192,9 @@ export function reviewSummary(report, groups) {
   const first = buckets.fix[0] || buckets.check[0];
   const firstCard = first ? fixCard(first, report) : null;
   const also = firstCard?.also?.length || 0;
-  const nextStep = firstCard?.title
+  const nextStep = first?.comparison?.consistency?.kind === 'same-fact'
+    ? 'Ask the author to verify the figures against the source data before publishing. The score cannot confirm which statement is correct.'
+    : firstCard?.title
     ? `Start with: ${firstCard.title.replace(/\s*\(\d+[^)]*\)$/, '')}.${also ? ` Doing this should also fix ${plural(also, 'other item')}.` : ''}`
     : tasks.length ? ''
     : 'Download a report to keep the results, including successful checks.';
@@ -207,7 +211,12 @@ export function reviewSummary(report, groups) {
   const counts = Object.fromEntries(Object.entries(buckets).map(([key, items]) => [key, items.length]));
   // Standing tool limits are listed under Couldn’t check but never counted: the count is undecided items only.
   counts.couldntCheck = counts.unknown;
-  return { headline, nextStep, scope, tasks, buckets, criticalCount, counts };
+  const handoff = fix
+    ? 'Send this list with the original PDF to whoever edits the source document. Ask for an updated PDF, then check it again.'
+    : check
+      ? 'Review the flagged items. Only ask for a new PDF if something needs changing. Check any revised PDF again.'
+      : 'Keep this report with the PDF. Review the limits below before deciding whether to publish.';
+  return { headline, nextStep, scope, tasks, buckets, criticalCount, counts, handoff };
 }
 
 const documentPaths = /^(metadataConsistency|deterministicTitle|authorConsistency|machineMetadata|semantic\.(subject|keywords|keywordItems|title|titleAI)|checks\.(title|language)|consistency\.(placeholder|language))/;
@@ -226,6 +235,7 @@ export function fixCard(item, report = {}) {
   const task = reviewTask(item);
   const card = { title: task.title, summary: task.summary || item.summary, change: task.action, where: fixLocation(item) };
   const path = item.source?.path || '';
+  if (item.comparison?.consistency?.kind === 'same-fact') return { ...card, change: task.detailAction };
   if (item.comparison?.consistency?.left || item.consistencyGroup === 'review:consistency:minor-names') {
     const members = item.members || [item];
     const pages = [...new Set(members.flatMap(member => member.comparison?.consistency?.right?.pages || []))].sort((a, b) => a - b);
@@ -237,7 +247,7 @@ export function fixCard(item, report = {}) {
     const page = report.metadataConsistency?.publicationCandidates?.[0]?.text;
     return { ...card, title: 'Saved title doesn’t match the cover',
       summary: saved && page ? `The title saved in the PDF is “${quote(saved)}”, but the first page shows “${quote(page)}”.` : card.summary,
-      change: 'In the source document’s properties, set the Title to the full publication title, including year and edition. Then export again.' };
+      change: 'Confirm the title, year and edition with the editor. Correct the cover or the saved Title in the source document if needed, then export again.' };
   }
   if (identityPaths.test(path) && item.outcome !== 'suspected-mismatch' && item.outcome !== 'match' && item.comparison?.candidates?.length) {
     const authors = path === 'authorConsistency';
@@ -270,7 +280,7 @@ export function fixCard(item, report = {}) {
     const page = report.authorConsistency?.evidence?.[0]?.text;
     return { ...card, title: 'Saved authors don’t match the page',
       summary: saved && page ? `The authors saved in the PDF are “${quote(saved)}”, but the page lists “${quote(page)}”.` : card.summary,
-      change: 'In the source document’s properties, set the Author field to the publication’s authors. Then export again.' };
+      change: 'Confirm the authors with the editor. Correct the byline or the saved Author field in the source document if needed, then export again.' };
   }
   const failed = item.outcome === 'fail';
   const check = item.source?.checkId;
@@ -294,7 +304,9 @@ export function fixCard(item, report = {}) {
     summary: 'The PDF has no tags: the hidden labels that tell screen readers and AI tools which text is a heading, paragraph, list or table. A visible table of contents doesn’t add them.',
     also: item.related?.map(related => related.source?.checkId === 'coverage' ? 'Text that screen readers can’t reach' : 'The missing reading order'),
     change: 'In the source document, use heading, list and table styles, then export with PDF tags turned on (often called an accessible or tagged PDF).' };
-  if (path === 'textVisibility' && fixBucket(item) === 'unknown') return { ...card, title: 'The tool couldn’t tell whether hidden text matches the page' };
+  if (path === 'textVisibility' && fixBucket(item) === 'unknown') return { ...card, title: 'The tool couldn’t confirm that all extracted words are visible',
+    summary: 'The tool can’t always tell if words are covered up, outside the page or the same colour as the background. This result alone doesn’t mean any words are hidden.',
+    change: '' };
   // Undecided results are never tasks: say what the tool couldn’t decide instead of telling the person to check it.
   if (fixBucket(item) === 'unknown' && /^Check (that |whether )?/.test(card.title) && !item.members)
     return { ...card, title: card.title.replace(/^Check (that |whether )?/, (match, word) => `The tool couldn’t check ${word ? 'whether ' : ''}`) };
@@ -305,10 +317,10 @@ export function fixCard(item, report = {}) {
   const drawingOnly = report.readingOrder?.findings?.length && report.readingOrder.findings.every(finding => finding.detector === 'numbered-step-drawing-order');
   if (path === 'readingOrder' && item.outcome === 'requires-review' && drawingOnly) return { ...card, title: 'Text is drawn out of order',
     summary: 'The numbered steps are in sequence in the tags, but the text is drawn in a different order. Tools that extract text in drawing order may scramble the steps. Review both sequences; this does not confirm the whole reading order.',
-    change: 'Ask the designer to re-export from the source document with each column or section in one text frame, or fix the content order in a PDF editor (Acrobat: Content or Reading Order panel). Then export again.' };
+    change: 'Compare the extracted steps with the intended sequence. If they are scrambled, keep each column or section in one text frame in the source document and export again.' };
   if (path === 'readingOrder' && item.outcome === 'requires-review') return { ...card, title: 'Text may be read in the wrong order',
     summary: 'Screen readers and AI tools may read this content in a different order from the page layout.',
-    change: 'Ask the designer to fix the reading order: in the source document, or in Acrobat’s Reading Order or Tags panel. Then export again.' };
+    change: 'Follow the steps or headings in the order the tags give them. If that changes the meaning, correct the reading order in the source document and export again.' };
   if (item.consistencyGroup === 'review:consistency:decorative') {
     const pages = item.members.map(member => member.comparison.consistency.page);
     return { ...card, where: pages.length === 1 ? `Page ${pages[0]}` : `Pages ${pageList(pages)}` };
@@ -330,7 +342,7 @@ export function reviewTask(finding) {
     const flagged = finding.members.filter(member => descriptionConcern(member) > 0).length;
     const descriptions = {
       missing: ['Add descriptions for images', `${count} image${count === 1 ? '' : 's'} labelled as meaningful ${count === 1 ? 'has' : 'have'} no useful text description${placeholders ? ` (${placeholders} only ${placeholders === 1 ? 'has' : 'have'} a placeholder such as “${quote(finding.members.find(member => member.comparison.description?.unusable).comparison.figure.alt.split('\n')[0])}”)` : ''}. People and tools that cannot see them may miss important information.`, 'Add useful alt text or equivalent nearby text. Mark an image as decorative only if it conveys no essential information.'],
-      described: ['Review image descriptions', `${count} image${count === 1 ? '' : 's'} ${count === 1 ? 'has a saved description' : 'have saved descriptions'}.${flagged ? ` Start with the first ${flagged}: ${flagged === 1 ? 'its description is' : 'their descriptions are'} shared with other images or ${flagged === 1 ? 'doesn’t' : 'don’t'} seem to match ${flagged === 1 ? 'its' : 'their'} picture or caption.` : ''} Review whether each description explains the important information; presence alone does not establish accuracy.`, 'Compare each image with its saved description. For charts, include key values and relationships or a data table.'],
+      described: ['Review image descriptions', `${count} image${count === 1 ? '' : 's'} ${count === 1 ? 'has a saved description' : 'have saved descriptions'}.${flagged ? ` Start with the first ${flagged}: ${flagged === 1 ? 'its description is' : 'their descriptions are'} shared with other images or ${flagged === 1 ? 'doesn’t' : 'don’t'} seem to match ${flagged === 1 ? 'its' : 'their'} picture or caption.` : ''} Review whether each description explains the important information; presence alone does not establish accuracy.`, 'Compare each image with its saved description. For charts, check the key values and relationships. If the description conveys the important information, no change is needed.'],
       unlabelled: ['Decide whether unlabelled graphics are content or decoration', `Graphics on ${count} page${count === 1 ? '' : 's'} could not be linked to an image label. Check their intended role.`, 'Label meaningful graphics and add useful descriptions. Mark backgrounds, borders and purely decorative shapes as artifacts.'],
       decorative: ['Decide whether these decorative graphics carry information', `On ${count} page${count === 1 ? '' : 's'}, graphics are marked as decoration and the tool can’t tell from their shape and surroundings whether they carry information.${finding.decorativeFine ? ` It judged ${finding.decorativeFine} other decorative graphic${finding.decorativeFine === 1 ? '' : 's'} to be lines, panels, logos or backgrounds, which are fine as decoration.` : ''}`, 'Look at each one. Keep purely decorative graphics marked as artifacts. If a graphic conveys information, give it an image label and a useful description.'],
     };
@@ -535,7 +547,7 @@ function travelTask(finding) {
   }
   if (path === 'figureData' && finding.category === 'opportunity') {
     const pages = [...new Set(c.figures || [])], count = (c.figures || []).length;
-    return task(`Share the data behind charts (${count})`,
+    return task('If any images are charts, share their data',
       `${count === 1 ? `The image labelled as a figure on page ${pages[0]} has` : `${count} images labelled as figures, on page${pages.length === 1 ? '' : 's'} ${pages.join(', ')}, have`} no data table nearby and no data file attached. If ${count === 1 ? 'it is a chart' : 'they are charts'}, a table or data file makes exact values easier for people and research tools to reuse.`,
       'For charts, add the values as a table near the chart, or attach the data as a CSV file when you export. Photos and illustrations don’t need this.',
       'A description explains the chart’s main finding; a data table or file lets people and software inspect and reuse its values. This check doesn’t confirm that a nearby table holds the chart’s values.');
@@ -593,6 +605,32 @@ export function consistencyLine(finding) {
   return `${ROLES[item.left.role]} “${quote(item.left.text)}”; ${ROLES[item.right.role]} “${quote(item.right.text)}”: ${kind}`;
 }
 /** Plain-language task for a consistency advisory: what disagrees, and the single change to make. */
+function rateTask({ base, claim, calculated }) {
+  const format = value => value.toLocaleString('en-US', { maximumFractionDigits: 3 });
+  const result = value => {
+    const rounded = Number(value.toFixed(3));
+    if (rounded === 0 && value !== 0) return 'less than 0.001%';
+    return `${Math.abs(rounded - value) > 1e-9 ? 'about ' : ''}${format(rounded)}%`;
+  };
+  if ('part' in base) {
+    const share = `${format(base.part)} of ${format(base.total)}`;
+    if (claim.total) return [`Check “all ${format(base.total)}” against “${share}”`,
+      `One passage says the entire group. The other gives a count of ${share}.`,
+      'Check the records for the same group and period. If only part of the group qualified, give the verified count in the summary.',
+      'A claim about everyone can hide people or places left out.'];
+    return [`Check ${format(claim.value)}% against ${share}`, `${share} is ${result(calculated)}. The other passage reports ${format(claim.value)}%.`,
+      'Confirm the group, dates and total with the author. Check whether the percentage was weighted. If both passages use the same basis, reconcile them against the source records.',
+      'A share of a sample can differ from a share of the whole population.'];
+  }
+  const points = Number((base.end - base.start).toFixed(3));
+  const difference = `${format(Math.abs(points))} percentage point${Math.abs(points) === 1 ? '' : 's'}`;
+  const relative = base.start ? ` That is a ${points > 0 ? 'rise' : 'fall'} of ${result(Math.abs(100 * points / base.start))} relative to the starting value.` : '';
+  return ['Check the percentage change',
+    `Going from ${format(base.start)}% to ${format(base.end)}% is a ${points > 0 ? 'rise' : 'fall'} of ${difference}.${relative}`,
+    'Verify the starting value and dates. Use percentage points for the difference between rates, or percent for the change relative to the starting value.',
+    'A change in percentage points and a relative change answer different questions.'];
+}
+
 function consistencyTask(finding) {
   const path = finding.source?.path || '';
   if (!path.startsWith('consistency.') && !path.startsWith('review.consistency')) return null;
@@ -622,11 +660,44 @@ function consistencyTask(finding) {
   if (/^contents-/.test(item.kind)) return task(finding.category === 'uncertain' ? 'A contents entry the tool couldn’t match' : 'The contents don’t match the page',
     contentsLine(item, finding), 'Update the table of contents in the source document so it matches the headings, then export again.', contentsWhy);
   if (item.kind === 'same-fact') {
+    if (item.method === 'all-vs-sample') return task(
+      'Check who “all” includes',
+      `The results refer to the group that was ${item.marker}. The summary makes a wider claim.`,
+      'Ask the author who was included. If the evidence only covers the sample, keep that limit in the summary.',
+      'A result for everyone in a sample may not hold for the whole population.');
+    if (item.method === 'opposed-wording') return task(
+      'Check the wording around this figure',
+      `One passage says “${item.markers[0]}” and the other says “${item.markers[1]}”. The figures match.`,
+      'Compare the groups, dates and source notes. Ask the author which description applies before changing either passage.',
+      'The wording can reverse a comparison or change how certain a result sounds.');
+    if (item.method === 'missing-qualification') return task(
+      'Check whether the summary needs a qualification',
+      `The results include “${item.marker}”. The summary repeats the figure without that wording.`,
+      'Ask the author whether the same limit or condition applies. If it does, include it alongside the figure in the summary.',
+      'Readers may take a conditional result or estimate as a definite outcome.');
+    if (item.method === 'different-populations') return task(
+      `Check who the ${item.values[0].a}% refers to`,
+      `One passage describes ${item.sample} ${item.population}. The other applies the same percentage to all ${item.population}.`,
+      'Check whether the sample represents the whole group. If the evidence only covers the sample, name that group in the summary.',
+      'A result for a sample may not apply to everyone.');
+    if (item.method === 'reported-rate') return task(...rateTask(item.calculation));
     const [value] = item.values, unit = value.unit === '%' ? '%' : ` ${value.unit}`;
-    return task(`Compare these two numbers: ${value.a}${unit} and ${value.b}${unit}`,
-      `Page ${item.a.page} says “${quote(item.a.text)}” and page ${item.b.page} says “${quote(item.b.text)}”. ${item.method === 'identical-wording' ? 'The sentences are worded the same apart from the number' : 'The AI found potentially related statements'}, but they give different numbers.`,
-      'Compare the population, measure, time period and scope of both statements first. If they make the same claim, check the source data and correct any error or explain the difference. Then export again.',
-      `Readers and AI tools may quote either number. ${item.method === 'identical-wording' ? '' : 'Text similarity does not prove the same claim: these statements may describe different things.'}`.trim());
+    const opposite = item.method === 'opposite-trends';
+    const number = n => Number.isInteger(n) ? n.toLocaleString('en-US') : String(n);
+    if (item.method === 'scoped-count' && item.location) return task(
+      `Check the count for ${item.location}`,
+      `For ${item.location}, one passage reports ${number(value.a)}${unit} and the other reports ${number(value.b)}${unit}.`,
+      'Ask the author to verify the location, dates and count against the source records before changing either passage.',
+      'A figure for one place can easily be attributed to another.');
+    const title = opposite
+      ? `Check the trend: ${value.a}% ${item.directions[0]} or ${value.b}% ${item.directions[1]}?`
+      : `Compare these two numbers: ${number(value.a)}${unit} and ${number(value.b)}${unit}`;
+    return task(title,
+      opposite ? 'One passage reports a rise and the other a fall. Check what each uses as its starting point.' : 'These passages give different figures. Check whether they count the same thing.',
+      opposite
+        ? 'Check the start and end dates and recalculate the change from the source data. Correct the direction or explain why the comparisons differ.'
+        : 'Compare the group, place and period. If they match, verify both figures against the source data. Correct any error or explain the difference before publishing.',
+      opposite ? 'Readers could take away opposite conclusions about what changed.' : 'Readers may quote either number. Different definitions or reporting periods could explain the difference.');
   }
   if (item.left) {
     const left = `the ${ROLES[item.left.role]} “${quote(item.left.text)}”`, right = `the ${ROLES[item.right.role]} “${quote(item.right.text)}”`;

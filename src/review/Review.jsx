@@ -1,14 +1,14 @@
 import { buildDocumentEvidence } from "../engine/topic-retrieval.js";
 import { formatBytes } from "../ui/progress.js";
 import { SemanticEvidenceLab } from "./SemanticEvidenceLab.jsx";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AIComparisonOffer } from "../app/AIComparisonOffer.jsx";
 import { Checks } from "../app/Checks.jsx";
 import { ProcessingPanel } from "../app/ProcessingPanel.jsx";
 import { profileReceipt, profileReasons, reviewSummary, reviewTask, reviewLimitEvidence, reviewLimitText, STANDING_LIMITS, reviewGroups, fixCard, fixBucket } from "./workspace.js";
 import { normalizeFindings } from "./findings.js";
 import { aiInvolvement, checkedWith, findingProvenance, screeningProvenance, screeningLanguageNote, groupedFindingProvenance } from "./provenance.js";
-import { Button, Card, Actions, Tag, Notice } from "../ui/react.jsx";
+import { Button, Card, Actions, Tag } from "../ui/react.jsx";
 import { Help } from "../help/Help.jsx";
 import { IdentityComparison } from "./IdentityComparison.jsx";
 import { OrderComparison, OrderTechnical } from "./OrderComparison.jsx";
@@ -20,9 +20,16 @@ import { FigureContext } from "./FigureContext.jsx";
 import { FigureGroup } from "./FigureGroup.jsx";
 import { ConsistencyDetail } from "./ConsistencyDetail.jsx";
 import { ResultHero } from "./ResultHero.jsx";
+import { pairId, relatedStatements } from "./claim-evidence.js";
+import { revisionSummary } from "../export/revision.js";
+import { RevisionReview } from "./RevisionReview.jsx";
+import { useSummarySuggestions } from "./use-summary-suggestions.js";
+import { summaryChoices, summaryId, summaryProgress } from "./summary-evidence.js";
+import { ClaimReview } from "./ClaimReview.jsx";
 import { ScoreGauges } from "./ScoreGauges.jsx";
 import { pdfScores } from "./scores.js";
 import { fixerDetails } from "./fixer.js";
+import { orderReviewPage } from "./order-comparison.js";
 import { ExportMenu } from "../export/ExportMenu.jsx";
 import { PagePins, PropertiesPanel, propertyLabels, foundOnPages } from "./PagePins.jsx";
 import { DocumentProperties } from "./DocumentProperties.jsx";
@@ -47,24 +54,35 @@ const BUCKETS = {
   tip: { label: "Tip", intro: "" },
 };
 
-export function Review({ state, controller, exportRef, onReturnBatch }) {
+export function Review({ state, controller, exportRef, onReturnBatch, decisions, setDecisions, revision, setRevision }) {
   const { report, file } = state,
     normalized = useMemo(() => normalizeFindings(report), [report]),
     // Where the page viewer should scroll and highlight: set by every "Show on page" action.
     [focus, setFocus] = useState(null),
     [drawerOpen, setDrawerOpen] = useState(false),
     // Inbox-style selection: the Overview and Technical details entries, or null when an issue is selected.
+    [initialPair, setInitialPair] = useState(null),
     [special, setSpecial] = useState("overview"),
     // Below 1200 px there is no third pane, so the summary leads the main column instead of being an inbox entry (below 820 px the list is a bottom sheet).
     summaryLeads = useMedia("(max-width: 1199px)"),
     narrow = useMedia("(max-width: 820px)"),
     // The page the viewer is scrolled to, so links to what is already on screen can step aside.
     [viewerPage, setViewerPage] = useState(1),
-    focusFinding = useRef(false),
+    [focusRequest, requestFocus] = useState(0),
     titleRef = useRef(null),
     detailRef = useRef(null);
   const { issueId } = state.reviewCursor;
   const groups = useMemo(() => reviewGroups(normalized.findings), [normalized]);
+  const choices = useMemo(() => summaryChoices(report), [report]);
+  const held = decisions?.filter(item => item.action === "hold").length || 0;
+  const guide = summaryProgress(choices, decisions);
+  const suggestions = useSummarySuggestions(report, choices, state.sourceKey);
+  const pending = guide.rows.filter(row => !row.decision).flatMap(row =>
+    (suggestions || []).filter(item => summaryId(item.source) === summaryId(row.source)));
+  const inviteRef = useRef(null);
+  const [shortcut, setShortcut] = useState(null);
+  const initialComparison = shortcut?.report === report && shortcut.sourceKey === state.sourceKey ? shortcut.result : null;
+  const hasSuggestions = useMemo(() => relatedStatements(report).length > 0, [report]);
   const overview = { ...reviewSummary(report, groups), checkedWith: checkedWith(report) };
   const scores = useMemo(() => pdfScores(report), [report]);
   const { buckets } = overview;
@@ -110,7 +128,8 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
       quads: t.quads?.length ? t.quads : page ? candidateBlocks(page, t).flatMap((b) => (b.quad ? [b.quad] : [])) : [],
       // The info box beside the highlight: which issue this is and what this spot shows.
       info: special || !card ? null : { eyebrow: `${BUCKETS[bucket].label}, Page ${t.page}`, title: card.title,
-        text: t.label || t.note || brief(t.text) },
+        text: t.label || t.note || brief(t.text),
+        statement: finding?.comparison?.consistency?.kind === 'same-fact' ? t.text : null },
       target: t,
       key: Date.now(),
     });
@@ -120,17 +139,23 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
   }, [finding?.id]);
   useEffect(() => {
     if (detailRef.current) detailRef.current.scrollTop = 0;
-    if (focusFinding.current) {
-      titleRef.current?.focus({ preventScroll: true });
+  }, [finding?.id, special, initialComparison]);
+  // Selecting the default issue or returning to the same issue still needs to reveal its detail.
+  useEffect(() => {
+    if (focusRequest) {
+      (titleRef.current || detailRef.current)?.focus({ preventScroll: true });
       if (window.matchMedia("(max-width: 820px)").matches)
-        titleRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
-      focusFinding.current = false;
+        detailRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
     }
-  }, [finding?.id]);
-  useEffect(() => setSpecial("overview"), [state.sourceKey]);
+  }, [focusRequest]);
+  useEffect(() => {
+    setSpecial("overview");
+    setShortcut(null);
+  }, [state.sourceKey]);
   const choose = (item, moveFocus = window.matchMedia("(max-width: 820px)").matches) => {
+    setInitialPair(null);
     setSpecial(null);
-    focusFinding.current = moveFocus;
+    if (moveFocus) requestFocus(value => value + 1);
     controller.setReviewCursor({ category: fixBucket(item), issueId: item.id });
   };
   const kind = finding
@@ -151,19 +176,30 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
   const placeContext = { narrow, isShown: target => samePlace(focus?.target, target) && viewerPage === target.page };
   // Wide screens: selecting an issue brings its first place into view, so the reader never has to ask for it.
   // Anything else (Overview, Document properties, an issue with no place) clears the last highlight, so it can't linger on the wrong issue.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!narrow && !special && places[0]) inspect(places[0], { keepDrawer: true });
     // An issue about the whole document or its saved properties starts the viewer at page 1, with nothing highlighted.
-    else if (!narrow && !special && finding) setFocus({ page: 1, quads: [], target: null, key: Date.now() });
+    else if (!narrow && !special && finding) setFocus({ page: kind === "order" ? orderReviewPage(report) : 1, quads: [], target: null, key: Date.now() });
     else setFocus(null);
   }, [finding?.id, special, narrow]);
   const ai = finding && !special ? aiInvolvement(finding, report) : null;
   const savedRows = finding && !places.length && kind !== "title" && kind !== "authors" ? propertyLabels(finding) : [];
   const drawerTargets = finding?.members ? finding.members.flatMap(member => member.targets || []) : targets;
   const showOrder = kind === "order" && !finding.comparison?.readingSequenceMissing;
+  const drawerLabel = bucket === "unknown" ? "Why this is uncertain" : bucket === "check" ? "How to check this" : "How to fix this";
+  const backToList = () => {
+    const panel = detailRef.current?.closest(".page-pins-panel");
+    const current = panel?.querySelector('.page-pins-entry[aria-current="true"]');
+    if (!panel) return;
+    // Reveal the beginning of short lists, including Document properties. Keep long-list selections visible.
+    panel.scrollTop = 0;
+    if (!current) return;
+    if (current.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom)
+      current.scrollIntoView({ block: "center", behavior: "instant" });
+    current.focus({ preventScroll: true });
+  };
   const detailArticle = finding && (
         <PlaceContext.Provider value={placeContext}><Card as="article" className="problem-frame" data-finding-id={finding.id}>
-      <Button className="review-list-back" onClick={() => { const current = document.querySelector('.page-pins-entry[aria-current="true"]'); current?.scrollIntoView({ block: "center", behavior: "instant" }); current?.focus({ preventScroll: true }); }}>Back to the list</Button>
       <p className="fix-detail-eyebrow"><span className={`fix-dot fix-dot--${bucket}`} aria-hidden="true" />{BUCKETS[bucket].label}{card.where ? `, ${card.where}` : ""}</p>
       <h2 className="review-detail-title" id="finding-title" tabIndex={-1} ref={titleRef}>{card.title}</h2>
       {(task.why || finding.whyItMatters) && <p className="fix-why-caption">{[task.why || finding.whyItMatters].flat()[0]}</p>}
@@ -172,10 +208,10 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
       {/* Say plainly when on-device AI flagged this or helped, and how. */}
       {ai && <p className={`fix-ai-note ${ai.decided ? "is-decided" : ""}`}><span className="fix-ai-tag">AI</span>{ai.decided ? " Flagged with on-device AI. " : " "}{ai.text}</p>}
       {card.also?.length > 0 && <div className="fix-also"><p>Doing this should also fix:</p><ul>{card.also.map(text => <li key={text}>{text}</li>)}</ul></div>}
-      {finding.figureGroup ? <FigureGroup key={finding.id} finding={finding} places={places} index={placeIndex} onGo={index => inspect(places[index])} />
+      {finding.figureGroup ? <FigureGroup key={finding.id} finding={finding} index={placeIndex} onGo={index => inspect(places[index])} />
         : /^(heading-|same-image)/.test(finding.comparison?.consistency?.kind || "") && places.length ? <PlaceTextList places={places} index={placeIndex} onGo={index => inspect(places[index])}
             label={{ "heading-split": "Headings split in two", "heading-label": "Labels tagged as headings", "same-image": "The two descriptions" }[finding.comparison.consistency.kind]} />
-        : finding.source?.path?.startsWith("consistency.") || finding.consistencyGroup ? <ConsistencyDetail finding={finding} file={file} report={report} onInspect={inspect} />
+        : finding.source?.path?.startsWith("consistency.") || finding.consistencyGroup ? <ConsistencyDetail finding={finding} onInspect={inspect} />
         : finding.members ? <section aria-label="Headings" className="heading-review-list">
           {finding.members.map(member => <section key={member.id} className="heading-review-pair">
             <h3>{member.comparison?.query || member.title.replace(/^Heading: /, "")}</h3>
@@ -183,13 +219,13 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
             <ShowOnPage target={member.targets?.[0]} onInspect={inspect} />
           </section>)}
         </section>
-        : kind === "title" || kind === "authors" ? <IdentityComparison kind={kind} report={report} file={file} targets={targets} onInspect={inspect} compact />
-        : showOrder ? <OrderComparison report={report} file={file} onInspect={inspect} compact />
+        : kind === "title" || kind === "authors" ? <IdentityComparison kind={kind} report={report} onInspect={inspect} />
+        : showOrder ? <OrderComparison report={report} onInspect={inspect} />
         : kind === "attachments" ? <AttachmentInventory inventory={report.attachments} compact />
         : finding.source?.path === "hiddenInstructions" ? <HiddenInstructions matches={finding.comparison?.matches || []} onInspect={inspect} />
         : finding.source?.checkId === "coverage" && places.length ? <PlaceTextList places={places} index={placeIndex} onGo={index => inspect(places[index])} label="Text screen readers may skip" />
         : finding.source?.path?.startsWith("semantic.") ? <SemanticExcerpts finding={finding} />
-        : finding.comparison?.figure ? <FigureContext key={finding.id} finding={finding} file={file} report={report} targets={targets} onInspect={inspect} />
+        : finding.comparison?.figure ? <FigureContext key={finding.id} finding={finding} targets={targets} onInspect={inspect} />
         : kind === "order" ? null
         : null}
       {/* Issues about saved properties show what is saved now, so the reader needn't open Document properties. */}
@@ -198,19 +234,26 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
         <DocumentProperties metadata={report.metadata} title={null} only={savedRows} found={foundOnPages(report)} />
       </section>}
       {card.change && <section className="fix-change">
-        <h3>{bucket === "unknown" ? "To check it yourself" : "What to change"}</h3>
+        <h3>{bucket === "unknown" ? "To check it yourself" : bucket === "check" ? "What to check" : "What to change"}</h3>
         <p>{card.change}</p>
       </section>}
+      {bucket === "check" && finding.comparison?.consistency?.kind === "same-fact" &&
+        <Button variant="primary" onClick={() => {
+          setInitialPair(finding.comparison.consistency);
+          setSpecial("claims");
+          requestFocus(value => value + 1);
+        }}>{decisions?.some(item => item.id === pairId(finding.comparison.consistency))
+          ? "Edit designer decision" : "Record a decision for the designer"}</Button>}
       <Actions className="fix-actions">
         <PlacePager places={places} index={placeIndex} onGo={index => inspect(places[index])}
           inline={!!(finding.members || finding.comparison?.figure || finding.comparison?.consistency?.kind === "same-fact")} />
-        <button type="button" className="fix-detail-secondary" onClick={() => setDrawerOpen(true)}>How to fix this</button>
+        <button type="button" className="fix-detail-secondary" onClick={() => setDrawerOpen(true)}>{drawerLabel}</button>
       </Actions>
     </Card></PlaceContext.Provider>
   );
   const overlays = <>
-    {drawerOpen && finding && <EvidenceDrawer title={card.title} onClose={() => setDrawerOpen(false)}>
-      <FixerSections finding={finding} report={report} method={method} change={card.change} detail={task.detailAction} targets={drawerTargets} onInspect={inspect} />
+    {drawerOpen && finding && <EvidenceDrawer label={drawerLabel} title={card.title} onClose={() => setDrawerOpen(false)}>
+      <FixerSections finding={finding} report={report} method={method} change={card.change} detail={bucket === "unknown" ? null : task.detailAction} targets={drawerTargets} onInspect={inspect} />
       {headingGroup ? <section aria-label="Headings and the text the AI compared">
         {headingGroup.sharedModel && <p className="model-note">Model used for these headings: {headingGroup.sharedModel.label || headingGroup.sharedModel.id}.</p>}
         {headingGroup.members.map(({ finding: member, method: memberMethod }) => <section key={member.id} className="heading-review-pair">
@@ -228,20 +271,58 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
     </EvidenceDrawer>}
   </>;
   // The summary heads the main column, beside the docked issue list.
-  const lead = <>
-    <ResultHero overview={overview} file={file}
-      exports={<ExportMenu ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
+  const openSpecial = (kind, result = null) => {
+    setShortcut(previous => result ? { report, sourceKey:state.sourceKey, result, visit:(previous?.visit || 0) + 1 } : null);
+    setInitialPair(null);
+    setSpecial(kind);
+    if (narrow || kind === "summary") requestFocus(value => value + 1);
+  };
+  const lead = (open = openSpecial) => <>
+    <ResultHero comparisons={(pending.length > 0 || held > 0) && <div className="editorial-priority">
+      <p><strong>Before publishing</strong><br />
+        {held > 0 && <>{held} {held === 1 ? "claim is" : "claims are"} on hold for the author. </>}
+        {pending.length > 0 && <>Figures in {pending.length} of {guide.rows.length} selected summary claims may need a closer look. </>}
+        {held > 0 && pending.length > 0 && <>Open Check a claim for all saved decisions. </>}
+        The PDF score doesn’t verify facts.</p>
+      <Button onClick={() => {
+        if (!pending.length) return open("claims");
+        inviteRef.current?.scrollIntoView({ block: "start" });
+        inviteRef.current?.querySelector("button")?.focus({ preventScroll: true });
+      }}>{pending.length ? `See ${pending.length} suggested ${pending.length === 1 ? "comparison" : "comparisons"}` : "Review saved decisions"}</Button>
+    </div>} hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
+      exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
-    <ScoreGauges scores={scores} />
+    {guide.rows.length > 0 && <section ref={inviteRef} className="summary-invite">
+      <strong>Check the summary</strong>
+      {pending.length > 0 && <>
+        <p>Choose a claim to compare the original wording, or review the list in page order.</p>
+        {pending.map(result => <button key={summaryId(result.source)} type="button" className="claim-source"
+          onClick={() => open("summary", result)}>
+          <b>{result.matches[0].guidance.title} · Pages {result.source.page} and {result.matches[0].page}</b><br />
+          {result.source.text}
+        </button>)}
+      </>}
+      <Button onClick={() => open("summary")}>Review summary claims ({guide.rows.length})</Button>
+      <p>{guide.done} of {guide.rows.length} decisions recorded{guide.held > 0 && ` · ${guide.held} held for the author`}</p>
+      {suggestions === null && guide.done < guide.rows.length && <p>Automatic comparisons aren’t available for this review. You can still compare claims one at a time.</p>}
+      These comparisons are separate from PDF issues. Your decisions go in the designer handoff, outside the PDF fix list.
+    </section>}
+    <ScoreGauges scores={scores} counts={overview.counts} />
     <AIComparisonOffer state={state} controller={controller} />
     {!state.modelBusy && (["error", "not-run", "canceled"].includes(state.screeningAttempt?.status)) &&
       <Checks state={state} controller={controller} batchBusy={state.batchBusy} coverage={groups.coverage} showSettings={false} />}
   </>;
-  const pagesView = () => <PagePins entries={pinEntries} unknown={buckets.unknown} travel={buckets.travel} tips={buckets.tip} travelIntro={BUCKETS.travel.intro} limits={[...buckets.limits.map(reviewLimitText), ...STANDING_LIMITS]} report={report} file={file}
+  const pagesView = () => <PagePins hasSuggestions={hasSuggestions} entries={pinEntries} unknown={buckets.unknown} travel={buckets.travel} tips={buckets.tip} travelIntro={BUCKETS.travel.intro} limits={[...buckets.limits.map(reviewLimitText), ...STANDING_LIMITS]} report={report} file={file}
     selectedId={finding?.id} onSelect={(item, moveFocus) => choose(item, moveFocus)} focus={focus} onPageChange={setViewerPage}
-    lead={lead} special={summaryLeads && special === "overview" ? null : special} onSpecial={setSpecial} technical={technical} summaryLeads={summaryLeads}
-    detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding ? "finding-title" : undefined} aria-label={finding ? undefined : "Selected item"} tabIndex={0}>
-      {special === "overview" && !summaryLeads ? lead
+    onReviewMenu={backToList} renderLead={lead} summaryCount={guide.rows.length} special={summaryLeads && special === "overview" ? null : special} onSpecial={openSpecial} technical={technical} summaryLeads={summaryLeads}
+    detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "revision" ? "Check a revision" : special === "summary" ? "Review summary claims" : special === "claims" ? "Check a claim" : special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
+      {special === "overview" && !summaryLeads ? lead()
+        : special === "revision" ? <PlaceContext.Provider value={placeContext}>
+          <RevisionReview report={report} file={file} titleRef={titleRef} revision={revision} setRevision={setRevision} onInspect={inspect} onClear={() => setFocus(null)} />
+        </PlaceContext.Provider>
+        : special === "claims" || special === "summary" ? <PlaceContext.Provider value={placeContext}>
+          <ClaimReview initialComparison={special === "summary" ? initialComparison : null} choices={choices} guide={special === "summary" ? guide : null} initialPair={initialPair} decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={JSON.stringify([state.sourceKey, special, special === "summary" && shortcut?.visit])} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
+        </PlaceContext.Provider>
         : special === "technical" ? methodCard
         : special === "properties" ? <PropertiesPanel report={report} entries={pinEntries} onSelect={item => choose(item)} />
         : detailArticle || <p className="model-note">Choose an item to see what to change.</p>}
@@ -327,20 +408,6 @@ function PageLocations({ targets, onInspect }) {
     {limit < targets.length && <Button onClick={() => setLimit(value => value + 12)}>Show more locations ({targets.length - limit} remaining)</Button>}
   </section>;
 }
-function Guidance({ text }) {
-  return Array.isArray(text) ? (
-    <ul>
-      {text.map((t, i) => (
-        <li key={i}>{typeof t === "string" ? t : JSON.stringify(t)}</li>
-      ))}
-    </ul>
-  ) : (
-    <p>
-      {text ||
-        "Compare the recovered evidence with the source document, then export a revised PDF and recheck it."}
-    </p>
-  );
-}
 /** For the person fixing it: what was found, where to change it, field names, and how the tool decided. */
 function FixerSections({ finding, report, method, change, detail, targets = [], onInspect }) {
   const matches = finding.comparison?.matches || [];
@@ -358,7 +425,7 @@ function FixerSections({ finding, report, method, change, detail, targets = [], 
       {targets.length > 0 && <PageLocations targets={targets} onInspect={onInspect} />}
     </section>
     {(details.steps.length > 0 || (detail && detail !== change)) && <section className="fixer-section">
-      <h3>Where to change it</h3>
+      <h3>{fixBucket(finding) === "check" ? "If a change is needed" : "Where to change it"}</h3>
       {detail && detail !== change && <p>{detail}</p>}
       {details.steps.length > 0 && <dl className="fixer-steps">{details.steps.map(([tool, step]) => <React.Fragment key={tool}><dt>{tool}</dt><dd>{step}</dd></React.Fragment>)}</dl>}
     </section>}

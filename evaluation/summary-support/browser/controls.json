@@ -1,0 +1,8 @@
+[
+  {"id":"p1","evidence":"The river flooded three villages in May.","claim":"The river flooded three villages in May."},
+  {"id":"p2","evidence":"The village school opened in June 2020.","claim":"The village school opened in 2020."},
+  {"id":"p3","evidence":"The team inspected the bridge and the nearby tunnel.","claim":"The team inspected the bridge."},
+  {"id":"n1","evidence":"The village school opened in June 2020.","claim":"The village school opened in June 1990."},
+  {"id":"n2","evidence":"The team did not inspect the bridge.","claim":"The team inspected the bridge."},
+  {"id":"n3","evidence":"Exactly 30 people attended the drill.","claim":"Exactly 40 people attended the drill."}
+]

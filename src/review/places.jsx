@@ -36,11 +36,11 @@ export function findingPlaces(finding, targets, kind) {
 }
 
 /** A per-item link inside a list: hidden on the item the viewer is showing, a button otherwise. */
-export function ShowOnPage({ target, onInspect }) {
+export function ShowOnPage({ target, onInspect, excerpt }) {
   const { isShown, narrow } = useContext(PlaceContext);
   if (!target?.page) return null;
   if (!narrow && isShown(target)) return <span className="place-shown">Highlighted on page {target.page}</span>;
-  return <Button onClick={() => onInspect(target)}>Show on page {target.page}</Button>;
+  return <Button onClick={() => onInspect(target)}>Show {excerpt ? `excerpt ${excerpt} on` : 'on'} page {target.page}</Button>;
 }
 
 /** The actions-row control: a pager across several places, or a way back to the only one. */

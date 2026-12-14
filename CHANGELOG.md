@@ -2,6 +2,15 @@
 
 Updates to PDF Signal Check, newest first. Entries use dates rather than release versions and describe changes merged to `main`. The initial entry groups the work delivered with the first preview.
 
+## 2026-12-14
+
+- Standard checks now flag more potential conflicts in counts, percentages and trends. Compare the original passages to check dates, populations and units before requesting a correction.
+- Editors can review suggested summary claims or search for a claim, save questions for the author, and send a designer one handoff with approved changes and items on hold. Reopen saved decisions to check a revised PDF.
+- Raised the page limit from 500 to 1,200 per PDF. If a file exceeds a processing limit, the app explains how to check smaller sections and which comparisons may be lost.
+- Results show whether optional AI ran and what still needs human review. A high PDF score cannot verify facts.
+- Improved keyboard navigation on mobile, made highlighted passages easier to find and fixed flicker in the speed test download bar.
+- Refined the introductory video's pacing, cut-paper illustrations and audio mix.
+
 ## 2026-12-01
 
 Missing publishing details now appear under Make it travel further and are excluded from fix and check totals in the review, batch summary and concise PDF.

@@ -1,3 +1,4 @@
+import { pageLimitLabel } from "../engine/limits.js";
 import { formatProgress, formatBytes } from '../ui/progress.js';
 import React, { useSyncExternalStore } from "react";
 import {
@@ -88,7 +89,7 @@ function QueueItem({ item, state, controller, pending }) {
         </div>
       )}
       {item.error && <p className="error-message">{item.error}</p>}
-      {item.summary && (
+      {item.summary && !item.summary.limitReached && (
         <>
           {counts?.version === 2 ? <p><strong>Fix ({counts.fix})</strong>, Check ({counts.check}), Couldn’t check ({counts.couldntCheck})</p>
             : <p>Open the report to see its Fix and Check items.</p>}
@@ -123,7 +124,7 @@ function QueueItem({ item, state, controller, pending }) {
             id={`batch-open-${item.id}`}
             onClick={() => controller.open(item.id)}
           >
-            Open report
+            {item.summary?.limitReached ? "How to check this PDF" : "Open report"}
           </Button>
         ) : (
           item.summary && (
@@ -281,7 +282,7 @@ export function BatchPanel({ controller }) {
         controller={controller}
         state={state}
         name="admission"
-        defaultOpen={!queue.configuration}
+        defaultOpen={!queue.configuration && !queue.items.length}
         id="batch-admission"
         className="batch-admission"
         summary={queue.items.length ? "Add PDFs to this queue" : "Choose PDFs"}
@@ -311,7 +312,7 @@ export function BatchPanel({ controller }) {
             }}
           />
           <p className="model-note">
-            Up to 20 files, 300 MB total, 50 MB each, engine limit 500 pages
+            Up to 20 files, 300 MB total, 50 MB each, engine limit {pageLimitLabel} pages
             per file
           </p>
         </Card>
@@ -324,13 +325,13 @@ export function BatchPanel({ controller }) {
         controller={controller}
         state={state}
         name="configuration"
-        defaultOpen={!queue.configuration}
+        defaultOpen={!queue.configuration && settings.useAI}
         id="batch-configuration"
         className="batch-configuration"
         summary={
           queue.configuration
             ? "Run settings and download receipt"
-            : "AI checks and download consent"
+            : settings.useAI ? "AI checks and download consent" : "Standard checks only · Change settings"
         }
       >
         <FormGroup
@@ -348,40 +349,40 @@ export function BatchPanel({ controller }) {
             }
           />
           <p>Standard checks run for every PDF. Eligible AI comparisons run one PDF at a time after download consent. Skipping AI applies only to this batch.</p>
-          <p className="model-note">
-            {model.label.replaceAll(' · ', ', ')}: {(model.graphBytes / 1e6).toFixed(2)} MB model +{" "}
-            {(model.tokenizerBytes / 1e6).toFixed(2)} MB tokenizer; runtime
-            approximately 26.86 MB uncompressed, separate. {model.language}. {model.tradeoff}
-          </p>
-          <p className="model-note">
-            Each PDF’s declared language controls model eligibility. Missing or
-            unsupported language stays uncertain; no model is silently
-            substituted. Relatedness is advisory and thresholds are provisional.
-            PDF text stays on this device; assets download from external hosts.
-          </p>
-          <FormGroup
-            legend="Screening checks"
-            disabled={locked || !settings.useAI}
-            className="screening-checks"
-          >
-            {checkChoices.map(([key, label]) => (
-              <Checkbox
-                key={key}
-                id={`batch-check-${key}`}
-                label={label}
-                checked={settings.checks.includes(key)}
-                disabled={locked || !settings.useAI}
-                onChange={(event) =>
-                  controller.setSettings({
-                    checks: event.target.checked
-                      ? [...settings.checks, key]
-                      : settings.checks.filter((check) => check !== key),
-                  })
-                }
-              />
-            ))}
-          </FormGroup>
-          {settings.useAI && (
+          {settings.useAI && <>
+            <p className="model-note">
+              {model.label.replaceAll(' · ', ', ')}: {(model.graphBytes / 1e6).toFixed(2)} MB model +{" "}
+              {(model.tokenizerBytes / 1e6).toFixed(2)} MB tokenizer; runtime
+              approximately 26.86 MB uncompressed, separate. {model.language}. {model.tradeoff}
+            </p>
+            <p className="model-note">
+              Each PDF’s declared language controls model eligibility. Missing or
+              unsupported language stays uncertain; no model is silently
+              substituted. Relatedness is advisory and thresholds are provisional.
+              PDF text stays on this device; assets download from external hosts.
+            </p>
+            <FormGroup
+              legend="Screening checks"
+              disabled={locked || !settings.useAI}
+              className="screening-checks"
+            >
+              {checkChoices.map(([key, label]) => (
+                <Checkbox
+                  key={key}
+                  id={`batch-check-${key}`}
+                  label={label}
+                  checked={settings.checks.includes(key)}
+                  disabled={locked || !settings.useAI}
+                  onChange={(event) =>
+                    controller.setSettings({
+                      checks: event.target.checked
+                        ? [...settings.checks, key]
+                        : settings.checks.filter((check) => check !== key),
+                    })
+                  }
+                />
+              ))}
+            </FormGroup>
             <Checkbox
               id="batch-consent"
               label="Allow the displayed model, tokenizer and runtime downloads for this batch."
@@ -389,7 +390,7 @@ export function BatchPanel({ controller }) {
               disabled={locked}
               onChange={(event) => controller.setConsent(event.target.checked)}
             />
-          )}
+          </>}
         </FormGroup>
         {queue.configuration && (
           <p className="frozen-settings">
@@ -424,8 +425,15 @@ export function BatchPanel({ controller }) {
     <section className="batch-panel">
       <section className="batch-overview" aria-label="Queue progress">
         <h3>
-          {finished} of {queue.items.length} PDFs finished
+          {!queue.configuration && pending.length
+            ? `${pending.length} ${pending.length === 1 ? 'PDF' : 'PDFs'} ready to check`
+            : `${finished} of ${queue.items.length} PDFs finished`}
         </h3>
+        {!queue.configuration && pending.length > 0 && (
+          <ul className="batch-filenames" aria-label="PDFs ready to check">
+            {pending.map(item => <li key={item.id}>{item.name}</li>)}
+          </ul>
+        )}
         <p>
           {count("completed")} complete, {count("failed")} incomplete or failed,{" "}
           {count("canceled")} cancelled, {count("skipped")} skipped,{" "}

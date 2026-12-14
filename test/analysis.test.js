@@ -1,3 +1,4 @@
+import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { analyzePdf, finalize } from '../src/engine/analyze.js';
 import { compareTitles, normalizeTitle } from '../src/engine/titles.js';
@@ -84,3 +85,25 @@ describe('title identity rules', () => {
     expect(compareTitles({ infoTitle: 'Mountain Observatory Annual Report 2025' }, [{ text: 'Harbor Observatory Annual Report 2025', page: 1, source: 'tagged H1' }]).status).toBe('suspected-mismatch');
   });
 });
+
+it('stops before scanning over-limit files and distinguishes a processing budget stop', async () => {
+  const bytes = await makePdf();
+  const over = await analyzePdf(bytes, {maxPages: 0});
+  expect(over.limitReached).toMatchObject({kind:'pages', maximum:0, inspected:0});
+  const dense = await analyzePdf(bytes, {maxOperators:0});
+  expect(dense).toMatchObject({accepted:false,analysisComplete:false,limitReached:{kind:'complexity',inspected:0}});
+  expect((await analyzePdf(bytes)).limitReached).toBeUndefined();
+});
+
+it('inspects the last allowed page and stops before reading a longer book', async () => {
+  const book = await PDFDocument.create();
+  for (let i = 0; i < 1200; i++) book.addPage([200,300]);
+  const within = await analyzePdf(await book.save());
+  expect(within.analysisComplete).toBe(true);
+  expect(within.pages.at(-1).number).toBe(1200);
+  book.addPage([200,300]);
+  const over = await analyzePdf(await book.save());
+  expect(over.limitReached).toMatchObject({kind:'pages',maximum:1200,inspected:0});
+  expect(over.accepted).toBe(false);
+  expect(over.pages).toHaveLength(0);
+}, 30000);

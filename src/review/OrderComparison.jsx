@@ -1,37 +1,34 @@
 import React from "react";
-import { orderComparisonData } from "./order-comparison.js";
+import { orderComparisonData, orderReviewPage } from "./order-comparison.js";
 import { Button } from "../ui/react.jsx";
 import { HelpLabel } from "../help/Help.jsx";
 
-export function OrderComparison({ report, file, onInspect, compact = false }) {
+export function OrderComparison({ report, onInspect }) {
   const data = orderComparisonData(report);
+  const reviewPage = orderReviewPage(report, data);
   const recoveredTaggedText = report.pages?.some(page => page.logicalBlocks?.some(block => block.text?.trim()));
   if (!recoveredTaggedText) return null;
   return (
     <section className="order-map">
-      <h3 className="order-map-heading">{compact ? data.available ? `Page ${data.page}` : 'Reading order' : data.available ? 'Same page, two recovered sequences' : 'Reading-order evidence'}</h3>
+      <h3 className="order-map-heading">{data.available ? `Page ${data.page}` : 'Reading order'}</h3>
       {!data.available ? (
         <div className="order-map-unavailable">
-          <p>{compact ? 'Open the page to see the numbered order screen readers will follow.' : recoveredTaggedText ? 'Tagged text was recovered. Inspect its reading sequence on the page; a comparison diagram is unavailable.' : 'No machine-readable reading sequence was recovered. Inspect the page and check its structure labels.'}</p>
+          <p>Open the page to see the order in the PDF’s tags.</p>
         </div>
       ) : (
         <>
-          {!compact && <p className="order-map-intro">
-            Page {data.page}, The same recovered headings, connected by their
-            PDF tags.
-          </p>}
           <div className="order-map-lanes">
             {[
               [
                 "tagged",
-                compact ? "Order screen readers follow" : "Tag-tree order",
-                compact ? "From the PDF’s tags." : "Readers using tags may follow this sequence.",
+                "Order in the PDF’s tags",
+                "Screen readers may follow this order.",
                 data.tagged,
               ],
               [
                 "drawing",
-                compact ? "Order the text is drawn" : "Page drawing order",
-                compact ? data.anomalyLane === "drawing" ? "Many text-extraction and AI tools read in this order." : "Usually close to the visual order, but not guaranteed." : "Text recovered from drawing instructions; not intended order.",
+                "Order the text is drawn",
+                data.anomalyLane === "drawing" ? "Some tools extract text in this order." : "Usually close to the visual order, but not guaranteed.",
                 data.drawing,
               ],
             ].map(([kind, label, description, entries]) => (
@@ -74,10 +71,7 @@ export function OrderComparison({ report, file, onInspect, compact = false }) {
           </div>
           {data.anomalies.map((a) => (
             <p key={a.to} className="order-map-anomaly">
-              {compact ? a.plain || a.text : a.text}{" "}
-              {compact ? null : data.numbered
-                ? "Dependent instructions may be read in the wrong order."
-                : "This spatial clue needs manual inspection."}
+              {a.plain || a.text}
             </p>
           ))}
           {data.omittedItems > 0 && (
@@ -85,14 +79,9 @@ export function OrderComparison({ report, file, onInspect, compact = false }) {
               {data.omittedItems} additional items are in the full evidence.
             </p>
           )}
-          {!compact && <p className="order-map-limitation">
-            Neither recovered sequence proves the intended visual reading order.
-            Inspect the page and the source document.
-          </p>}
         </>
       )}
-      <Button variant={compact ? "primary" : "secondary"} onClick={() => onInspect({ page: data.available ? data.page : report.readingOrder?.findings?.[0]?.page || 1, label: 'Recovered reading order', overlay: 'order' })}>{compact ? `Show reading order on page ${data.available ? data.page : report.readingOrder?.findings?.[0]?.page || 1}` : 'Inspect reading order on the page'}</Button>
-      {!compact && <OrderTechnical report={report} onInspect={onInspect} />}
+      <Button variant="primary" onClick={() => onInspect({ page: reviewPage, label: 'Recovered reading order', overlay: 'order' })}>Show reading order on page {reviewPage}</Button>
     </section>
   );
 }

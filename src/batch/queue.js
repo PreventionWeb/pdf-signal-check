@@ -3,7 +3,7 @@ import {normalizeFindings} from '../review/findings.js';
 import {ReportStore} from './report-store.js';
 const clone=value=>structuredClone(value);
 const outcome=value=>value?{status:value.status,method:value.method||null,inferencePerformed:value.inferencePerformed===true}:null;
-const summary=report=>({screeningSelection:clone(report.screeningSelection||null),profile:report.profile,accepted:report.accepted,analysisComplete:report.analysisComplete,pages:report.file?.pages,
+const summary=report=>({limitReached:clone(report.limitReached||null),screeningSelection:clone(report.screeningSelection||null),profile:report.profile,accepted:report.accepted,analysisComplete:report.analysisComplete,pages:report.file?.pages,
  checks:(report.checks||[]).map(c=>({id:c.id,status:c.status})),
  advisories:{title:outcome(report.metadataConsistency),authors:outcome(report.authorConsistency),order:outcome(report.readingOrder),visibility:outcome(report.textVisibility)},
  findingCounts:normalizeFindings(report).counts,
@@ -64,7 +64,7 @@ export function createSequentialQueue({analyze,screen,hash,reportStore=new Repor
           report.screeningSelection={useAI:Boolean(configuration?.useAI),modelId:configuration?.modelId||null,checks:[...(configuration?.checks||[])]};
           if(configuration?.useAI&&report.analysisComplete!==true)report.semantic={status:'skipped',requestedChecks:[...(configuration.checks||[])],model:null,inferencePerformed:false,skipReason:'analysis-incomplete',reason:'Structural analysis did not complete; the requested AI screening was not performed.'};
           report.sourceIdentity={queueItemId:item.id,sha256:sourceHash,attemptEpoch:epoch,requestedConfiguration:clone(item.requestedConfiguration)};
-          finish(item);item.resultStatus=report.analysisComplete===true?'completed':'failed';if(item.resultStatus==='failed')item.error=(report.checks||[]).filter(c=>c.status==='fail'||c.status==='indeterminate').map(c=>c.summary).filter(Boolean).join('; ')||'Analysis did not complete; compliance was not established.';item.summary=summary(report);item.actualModel=report.semantic?.inferencePerformed===true?report.semantic.model||null:null;item.phase=item.resultStatus;
+          finish(item);item.resultStatus=report.analysisComplete===true?'completed':'failed';if(item.resultStatus==='failed')item.error=report.limitReached?.kind==='pages'?report.limitReached.reason:report.limitReached?'This PDF reached a processing limit. Export smaller chapters and check each file.':(report.checks||[]).filter(c=>c.status==='fail'||c.status==='indeterminate').map(c=>c.summary).filter(Boolean).join('; ')||'Analysis did not complete; compliance was not established.';item.summary=summary(report);item.actualModel=report.semantic?.inferencePerformed===true?report.semantic.model||null:null;item.phase=item.resultStatus;
           const admission=reportStore.put(item.id,report);
           if(!admission.stored){pending={item,report,bytes:admission.bytes};paused=true;item.status='awaiting-budget';item.detailRetained=false;emit('budget-pressure',{id:item.id,requiredSerializedBytes:admission.bytes});}
           else{item.status=item.resultStatus;item.detailRetained=true;emit(item.status==='failed'?'item-failed':'item-completed',{id:item.id});}

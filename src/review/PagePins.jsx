@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EvidenceCropService } from "../evidence/crops.js";
 import { Button } from "../ui/react.jsx";
 import { SegmentedControl } from "@undrr/undrr-mangrove/components/SegmentedControl.js";
 import { fixCard } from "./workspace.js";
+import { excerptZoom, highlightScrollOffset, mostVisiblePage } from "./page-pin-layout.js";
 import { pagePins } from "./page-pins.js";
 import { GutterMarkers } from './PagePinMarkers.jsx';
 import { readingOrderPlacement } from "../evidence/reading-order-placement.js";
@@ -17,8 +18,8 @@ const mobile = () => window.matchMedia("(max-width: 820px)").matches;
  * The fix list placed on the PDF pages. The grouped legend is the accessible equivalent of the page images; pins
  * are buttons. Numbers match the PDF download. The side panel shows the selected item's detail (passed in as `detail`).
  */
-export function PagePins({ entries, tips = [], unknown = [], travel = [], travelIntro = "", limits = [], report, file, selectedId, onSelect: select, detail, focus = null, onPageChange = () => {},
-  lead = null, special = null, onSpecial = () => {}, technical = null, summaryLeads = false }) {
+export function PagePins({ hasSuggestions = false, entries, tips = [], unknown = [], travel = [], travelIntro = "", limits = [], report, file, selectedId, onSelect: select, detail, focus = null, onPageChange = () => {},
+  onReviewMenu, renderLead, summaryCount = 0, special = null, onSpecial = () => {}, technical = null, summaryLeads = false }) {
   const workspaceNode = useRef(null);
   // Docked panes must fit below the header before the document itself scrolls.
   // A full-viewport cap leaves their bottom clipped, sometimes without overflow.
@@ -46,19 +47,50 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
   }, []);
   // On narrow screens the list and detail live in a bottom sheet; choosing anything opens it.
   const [sheetOpen, setSheetOpen] = useState(false);
-  const onSelect = (item, moveFocus) => { if (mobile()) setSheetOpen(true); select(item, moveFocus); };
+  const panelRef = useRef(null), opener = useRef(null), toggle = useRef(null);
+  const openSheet = () => {
+    if (!mobile() || sheetOpen) return;
+    opener.current = document.activeElement;
+    setSheetOpen(true);
+  };
+  const closeSheet = () => {
+    setSheetOpen(false);
+    const target = opener.current;
+    (target?.getClientRects().length && target !== document.body ? target : toggle.current)?.focus();
+  };
+  const onSelect = (item, moveFocus) => { openSheet(); select(item, moveFocus); };
   // Inbox-style entries above and below the issues: the overview and the technical record.
-  const chooseSpecial = kind => { if (mobile()) setSheetOpen(true); onSpecial(kind); };
+  const canSearch = useMemo(() => report.pages.some(page => page.blocks?.some(b => b.text?.trim())), [report]);
+  const chooseSpecial = (kind, result) => { openSheet(); onSpecial(kind, result); };
   const specialEntry = (kind, title, where) => <button type="button" className={`page-pins-entry page-pins-special ${special === kind ? "is-selected" : ""}`}
     aria-current={special === kind ? "true" : undefined} aria-controls="selected-item-analysis" onClick={() => chooseSpecial(kind)}>
-    <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡" }[kind] || "i"}</span>
+    <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡", claims: "⌕", summary: "§", revision: "↻" }[kind] || "i"}</span>
     <span><span className="fix-card-title">{title}</span><span className="fix-card-where">{where}</span></span>
   </button>;
-  useEffect(() => {
-    if (!sheetOpen) return undefined;
-    const close = event => { if (event.key === "Escape") setSheetOpen(false); };
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+  useLayoutEffect(() => {
+    if (!sheetOpen) return;
+    const panel = panelRef.current;
+    const narrow = window.matchMedia("(max-width: 820px)");
+    const reset = () => { if (!narrow.matches) setSheetOpen(false); };
+    panel.querySelector("button")?.focus({ preventScroll: true });
+    const handleKey = event => {
+      if (event.defaultPrevented || event.target.closest?.("dialog")) return;
+      if (event.key === "Escape") return closeSheet();
+      if (event.key !== "Tab") return;
+      const controls = Array.from(panel.querySelectorAll("button, a[href], input, select, textarea, summary, [tabindex]"))
+        .filter(node => node.tabIndex >= 0 && !node.matches(":disabled") && node.getClientRects().length);
+      const first = controls[0], last = controls.at(-1);
+      if (!panel.contains(event.target) || event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    };
+    narrow.addEventListener("change", reset);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      narrow.removeEventListener("change", reset);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [sheetOpen]);
   const { pages: pinnedPages, unlocated } = useMemo(() => pagePins(entries, report), [entries, report]);
   // The viewer: which pages, what to draw over them, and how large.
@@ -67,8 +99,15 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
   const hasOrder = useMemo(() => (report.pages || []).some(page => page.logicalBlocks?.some(block => block.text?.trim())), [report]);
   const pages = useMemo(() => {
     const pinsByPage = new Map(pinnedPages.map(page => [page.page, page.pins]));
-    const numbers = (report.pages || []).map(page => page.number);
-    return numbers.map(page => ({ page, pins: mode === "none" ? [] : pinsByPage.get(page) || [],
+    // Reserve the rotated page footprint before lazy rendering so earlier pages
+    // loading during a long jump cannot push the destination off screen.
+    const numbers = (report.pages || []).map(({ number, view, rotation }) => {
+      const [x, y, right, top] = view || [];
+      const width = right - x, height = top - y;
+      const ratio = width > 0 && height > 0 ? (rotation % 180 ? height / width : width / height) : undefined;
+      return { page: number, ratio };
+    });
+    return numbers.map(({ page, ratio }) => ({ page, ratio, pins: mode === "issues" ? pinsByPage.get(page) || [] : [],
       order: mode === "order" && hasOrder ? readingOrderPlacement(report, page).regions : [] }));
   }, [pinnedPages, mode, hasOrder, report]);
   const [shown, setShown] = useState(PAGE_BATCH);
@@ -80,13 +119,17 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
     return () => { abort.abort(); service.current?.destroy(); service.current = null; };
   }, [file, report]);
   const selected = special ? null : entries.find(entry => entry.item.id === selectedId)?.number ?? null;
-  const scrollTo = key => requestAnimationFrame(() => requestAnimationFrame(() => pageRefs.current.get(key)?.scrollIntoView({ block: "start", behavior: "smooth" })));
+  const scrollTo = (key, moveFocus = false) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const node = pageRefs.current.get(key);
+    if (moveFocus) node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }));
   /** Bring a page into the rendered list (switching to all pages if needed) and scroll to it. */
-  const jump = page => {
+  const jump = (page, moveFocus = false) => {
     if (!page) return;
     let index = pages.findIndex(item => item.page === page);
     if (index >= shown) setShown(index + PAGE_BATCH);
-    scrollTo(page);
+    scrollTo(page, moveFocus);
   };
   // "Show on page" from the detail or the drawer: scroll here and highlight the spot, instead of opening a modal.
   // Without a spot to highlight (a whole-document issue), go to the top of the page. With a spot, the page places it
@@ -94,23 +137,35 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
   useEffect(() => {
     if (!focus) return;
     setSheetOpen(false);
+    if (focus.target?.overlay === "order" && hasOrder) setMode("order");
+    else if (focus.target) setMode("issues");
     const node = pageRefs.current.get(focus.page), rect = node?.getBoundingClientRect();
     // Pages redraw (with the highlight) only near the screen, so a far-away page is brought close first.
     const far = !rect || rect.bottom < -600 || rect.top > window.innerHeight + 600;
-    if (!focus.quads?.length || !node?.querySelector("img") || far) jump(focus.page);
+    if (!focus.quads?.length || !node?.querySelector("img") || far) jump(focus.page, focus.target?.overlay === "order" || mobile());
   }, [focus?.key]);
   const [current, setCurrent] = useState(pages[0]?.page || 1);
   useEffect(() => onPageChange(current), [current]);
   useEffect(() => {
     let frame = 0;
-    const update = () => { frame = 0;
-      let top = null;
-      for (const [key, node] of pageRefs.current) if (typeof key === "number" && node.getBoundingClientRect().top <= 140) top = top == null ? key : Math.max(top, key);
-      if (top != null) setCurrent(top);
+    const update = () => {
+      frame = 0;
+      const top = workspaceNode.current?.querySelector(".viewer-toolbar")?.getBoundingClientRect().bottom ?? 0;
+      const rects = Array.from(pageRefs.current, ([number, node]) => [number, node.getBoundingClientRect()]);
+      const page = mostVisiblePage(rects, top, window.innerHeight - (mobile() ? 68 : 0));
+      if (page != null) setCurrent(page);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = new ResizeObserver(onScroll);
+    observer.observe(workspaceNode.current);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+    window.addEventListener("resize", onScroll);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   const sentinel = useRef(null);
   useEffect(() => {
@@ -121,7 +176,46 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
     return () => observer.disconnect();
   }, [shown, pages.length]);
   const [pageInput, setPageInput] = useState("");
-  const total = (report.pages || []).length, zoom = ZOOMS[zoomIndex];
+  const [enlarge, setEnlarge] = useState(false);
+  const excerpt = (special === "claims" || special === "summary") && mode === "issues" && !!focus?.quads?.length;
+  // Keep surrounding lines in view until the reader asks to enlarge an excerpt.
+  const enlarged = excerpt && enlarge;
+  const [fitZoom, setFitZoom] = useState(1);
+  const total = (report.pages || []).length;
+  const zoom = enlarged ? fitZoom : ZOOMS[zoomIndex];
+  const smaller = ZOOMS.findLastIndex(value => value < zoom);
+  const larger = ZOOMS.findIndex(value => value > zoom);
+  // Every preceding sheet resizes too. Keep the same point under the
+  // viewport centre, even when the editor has scrolled away from a highlight.
+  const zoomAnchor = useRef(null);
+  const changeZoom = index => {
+    if (ZOOMS[index] === zoom && !enlarged) return;
+    setEnlarge(false);
+    const sheet = pageRefs.current.get(current)?.querySelector(".page-pins-sheet");
+    const toolbar = workspaceNode.current?.querySelector(".viewer-toolbar");
+    if (sheet && toolbar) {
+      const rect = sheet.getBoundingClientRect();
+      const clip = sheet.parentElement.getBoundingClientRect();
+      const top = toolbar.getBoundingClientRect().bottom;
+      const bottom = window.innerHeight - (mobile() ? 68 : 0);
+      const left = Math.max(rect.left, clip.left), right = Math.min(rect.right, clip.right);
+      if (Math.min(bottom, rect.bottom) > Math.max(top, rect.top) && right > left) {
+        const x = (left + right) / 2, y = (top + bottom) / 2;
+        const v = Math.max(0, Math.min(1, (y - rect.top) / rect.height));
+        zoomAnchor.current = { sheet, x, y, u: (x - rect.left) / rect.width, v };
+      }
+    }
+    setZoomIndex(index);
+  };
+  useLayoutEffect(() => {
+    const anchor = zoomAnchor.current;
+    zoomAnchor.current = null;
+    if (!anchor?.sheet.isConnected) return;
+    const { sheet, x, y, u, v } = anchor;
+    const rect = sheet.getBoundingClientRect();
+    sheet.parentElement.scrollLeft += rect.left + rect.width * u - x;
+    window.scrollTo({ top: window.scrollY + rect.top + rect.height * v - y, behavior: "instant" });
+  }, [zoom]);
   const position = pages.findIndex(item => item.page === current);
   const toolbar = <div className="viewer-toolbar" role="toolbar" aria-label="Page viewer">
     <div className="viewer-group viewer-pages">
@@ -133,10 +227,13 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
     </div>
     <SegmentedControl legend="Show on the pages" hideLegend name="viewer-mode" size="small" value={mode} onChange={event => setMode(event.target.value)}
       options={[{ value: "issues", label: "Issues" }, { value: "order", label: "Reading order", disabled: !hasOrder }, { value: "none", label: "Page only" }]} />
+    {excerpt && <button type="button" className="viewer-button" onClick={() => setEnlarge(!enlarged)}>
+      {enlarged ? "Restore view" : "Enlarge excerpt"}
+    </button>}
     <div className="viewer-group viewer-zoom">
-      <button type="button" className="viewer-button" aria-label="Zoom out" disabled={zoomIndex === 0} onClick={() => setZoomIndex(index => index - 1)}>−</button>
-      <button type="button" className="viewer-button viewer-zoom-value" aria-label={`Zoom ${Math.round(zoom * 100)}%, reset to fit width`} onClick={() => setZoomIndex(0)}>{zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}</button>
-      <button type="button" className="viewer-button" aria-label="Zoom in" disabled={zoomIndex === ZOOMS.length - 1} onClick={() => setZoomIndex(index => index + 1)}>+</button>
+      <button type="button" className="viewer-button" aria-label="Zoom out" disabled={smaller < 0} onClick={() => changeZoom(smaller)}>−</button>
+      <button type="button" className="viewer-button viewer-zoom-value" aria-label={`Zoom ${Math.round(zoom * 100)}%, reset to fit width`} onClick={() => changeZoom(0)}>{zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}</button>
+      <button type="button" className="viewer-button" aria-label="Zoom in" disabled={larger < 0} onClick={() => changeZoom(larger)}>+</button>
     </div>
   </div>;
   // Legend selection also brings the item's page into view; on narrow screens the detail comes first instead.
@@ -161,12 +258,15 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
     </li>;
   };
   return <div className="page-pins" ref={workspaceNode}>
-    <aside id="page-pins-panel" className={`page-pins-panel ${sheetOpen ? "is-open" : ""}`} aria-label="Issues and details">
-      <div className="page-pins-sheet-header"><strong>Issues ({entries.length})</strong><Button onClick={() => setSheetOpen(false)}>Close</Button></div>
+    <aside ref={panelRef} role={sheetOpen ? "dialog" : undefined} aria-modal={sheetOpen || undefined} id="page-pins-panel" className={`page-pins-panel ${sheetOpen ? "is-open" : ""}`} aria-label="Issues and details">
+      <div className="page-pins-sheet-header"><Button onClick={onReviewMenu}>Review menu</Button><Button onClick={closeSheet}>Close</Button></div>
       <nav className="page-pins-legend" aria-labelledby="page-pins-title">
         <h2 id="page-pins-title" className="mg-u-sr-only">Issues in this PDF</h2>
         {!summaryLeads && specialEntry("overview", "Overview", "Summary and downloads")}
         {specialEntry("properties", "Document properties", "Title, author, language and other saved details")}
+        {summaryCount > 0 && specialEntry("summary", "Review summary claims", "Compare selected statements with other pages")}
+        {canSearch && specialEntry("claims", "Check a claim", hasSuggestions ? "Review AI suggestions and build a designer handoff" : "Compare passages and build a designer handoff")}
+        {specialEntry("revision", "Check a revision", "Compare this PDF with earlier decisions")}
         {!entries.length && <p className="fix-bucket-empty">Nothing to fix or check was found automatically.</p>}
         {["fix", "check"].map(bucket => {
           const items = entries.filter(entry => entry.bucket === bucket);
@@ -204,27 +304,30 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
         </details>}
         {tips.map(item => <p key={item.id} className="fix-tip"><strong>Tip:</strong> the reading order looks right to this tool, but only a person can confirm it. Listen to a page with a screen reader, or <button type="button" className="fix-tip-link" onClick={() => onSelect(item, mobile())}>see the reading order</button>.</p>)}
         {specialEntry("technical", "Technical details", "How this PDF was checked")}
-        <p className="fix-list-note">This tool doesn’t change your PDF. Fix the source document, export again and check the new PDF.</p>
+        <p className="fix-list-note">This tool doesn’t change your PDF. If changes are needed, edit the source document, export again and check the new PDF.</p>
       </nav>
       {detail}
     </aside>
     <div className="page-pins-main">
-    {summaryLeads && lead}
+    {summaryLeads && renderLead?.(chooseSpecial)}
     {special === "technical" ? <section className="page-pins-technical" aria-label="Technical details">{technical}</section> : <div className="page-pins-pages">
       {toolbar}
       {!hasOrder && <p className="model-note viewer-note">Reading order isn’t available: this PDF has no tags, so screen readers and AI tools have no reading order to follow. Adding tags (the first fix) gives it one.</p>}
-      {mode === "order" && <p className="model-note viewer-note">Blue numbers show the order screen readers follow. Compare it with the order you expect.</p>}
-      {pages.slice(0, shown).map(({ page, pins, order }) => <PinnedPage key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom}
-        focus={focus?.page === page ? focus : null} orderText={mode === "order" ? (report.pages[page - 1]?.logicalBlocks || []).map(block => block.text).filter(Boolean) : null}
+      {mode === "order" && <p className="model-note viewer-note">Blue numbers show the order in the PDF’s tags. Screen readers may follow this order. Compare it with the order you expect.</p>}
+      {pages.slice(0, shown).map(({ page, ratio, pins, order }) => <PinnedPage ratio={ratio} key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom} excerpt={excerpt} enlarged={enlarged} setFitZoom={setFitZoom}
+        focus={mode === "issues" && focus?.target?.overlay !== "order" && focus?.page === page ? focus : null} orderText={mode === "order" ? (report.pages[page - 1]?.logicalBlocks || []).map(block => block.text).filter(Boolean) : null}
         onSelect={number => onSelect(byNumber(number).item, mobile())} describe={number => byNumber(number)?.summary}
         pageRef={element => element ? pageRefs.current.set(page, element) : pageRefs.current.delete(page)} />)}
       {shown < pages.length && <div ref={sentinel} className="model-note viewer-more">Loading more pages…</div>}
     </div>}
     </div>
     {/* Narrow screens: a persistent bar opens the list and the selected item's detail as a bottom sheet. */}
-    <button type="button" className="page-pins-sheet-toggle" aria-controls="page-pins-panel" aria-expanded={sheetOpen} onClick={() => setSheetOpen(open => !open)}>
-      <span>Issues ({entries.length}){selected ? `, item ${selected} selected` : ""}</span><span aria-hidden="true">{sheetOpen ? "▾" : "▴"}</span>
-    </button>
+    <div className="page-pins-sheet-toggle">
+      <button type="button" aria-controls="page-pins-panel" aria-expanded={sheetOpen} ref={toggle} onClick={sheetOpen ? closeSheet : openSheet}>
+        Issues ({entries.length}) <span aria-hidden="true">{sheetOpen ? "▾" : "▴"}</span>
+      </button>
+      {canSearch && <button type="button" aria-controls="selected-item-analysis" onClick={() => chooseSpecial("claims")}>Check a claim{hasSuggestions && " · AI"}</button>}
+    </div>
   </div>;
 }
 
@@ -279,12 +382,12 @@ function TippedPin({ entry, selected, onSelect }) {
       <span className="page-pins-tooltip-eyebrow">{entry.number}, {TOOLTIP_BUCKET[entry.bucket] || entry.bucket}</span>
       <strong>{entry.title}</strong>
       {entry.summary && <span>{brief(entry.summary)}</span>}
-      <span className="page-pins-tooltip-hint">Click for what to change</span>
+      <span className="page-pins-tooltip-hint">Click for details</span>
     </span>}
   </span>;
 }
 const brief = text => { const value = String(text || "").trim(); if (value.length <= 160) return value; const cut = value.slice(0, 159); return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120))}…`; };
-function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, describe = () => null, zoom = 1, focus = null, orderText = null }) {
+function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pageRef, describe = () => null, zoom = 1, excerpt = false, enlarged = false, setFitZoom, focus = null, orderText = null }) {
   const element = useRef(null);
   const sheetNode = useRef(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -328,65 +431,63 @@ function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, d
       if (!active || !result) return;
       rendered.current = wanted;
       url = URL.createObjectURL(result.blob);
-      setImage({ ...result, url, focusKey: focus?.key ?? null });
+      setImage({ ...result, url, ...wanted });
     }).catch(() => { if (active) setImage({ failed: true }); });
     return () => { active = false; if (url) URL.revokeObjectURL(url); };
   }, [visible, near, page, pins, order, service, zoom, focus?.key]);
+  // Pin and order boxes share one array. Never use indexes from a different overlay.
+  const boxes = image?.pins === pins && image.order === order ? image.boxes : null;
   // Only a render made for this highlight has its box; an older render would place it in the wrong spot.
-  const focusBox = focus?.quads?.length && image?.boxes && image.focusKey === focus.key ? image.boxes[pins.length + order.length] : null;
+  const focusBox = focus?.quads?.length && boxes && image.focusKey === focus.key ? boxes[pins.length + order.length] : null;
   // Once the highlight is drawn, place it at about 40% of the visible height below the sticky toolbar.
   // A box taller than the space starts just below the toolbar.
   const focusRef = useRef(null);
+  useLayoutEffect(() => {
+    if (!enlarged || !focusBox) return;
+    // Observe the available width, independent of the zoomed sheet.
+    const pane = sheetNode.current.parentElement;
+    const observer = new ResizeObserver(([entry]) => {
+      setFitZoom(excerptZoom(focusBox.width, entry.contentRect.width, pane.clientWidth));
+    });
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [enlarged, focusBox?.width, setFitZoom]);
   useEffect(() => {
     const rect = focusRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const top = Math.max(0, document.querySelector(".viewer-toolbar")?.getBoundingClientRect().bottom ?? 0) + 16;
-    const room = window.innerHeight - top - 24;
-    const offset = rect.height >= room ? rect.top - top : rect.top + rect.height / 2 - (top + room * 0.4);
+    if (enlarged) {
+      // Keep short lines centred, or start at the left edge of a long line.
+      const pane = sheetNode.current.parentElement;
+      const inset = Math.max(12, (pane.clientWidth - rect.width) / 2);
+      pane.scrollLeft += rect.left - pane.getBoundingClientRect().left - inset;
+    }
+    if (mobile()) element.current?.focus({ preventScroll: true });
+    const toolbarHeight = document.querySelector(".viewer-toolbar")?.getBoundingClientRect().height ?? 0;
+    const offset = highlightScrollOffset(rect, toolbarHeight, window.innerHeight - (mobile() ? 68 : 0));
     if (Math.abs(offset) > 24) window.scrollTo({ top: window.scrollY + offset, behavior: "smooth" });
-  }, [focus?.key, focusBox?.x, focusBox?.y]);
-  return <section className="page-pins-page" ref={node => { element.current = node; pageRef(node); }} aria-label={`Page ${page}`}>
+  }, [focus?.key, focusBox?.x, focusBox?.y, enlarged, enlarged && zoom]);
+  return <section className="page-pins-page" tabIndex={-1} ref={node => { element.current = node; pageRef(node); }} aria-label={`Page ${page}`}>
     <div className="page-pins-page-header"><h3>Page {page}</h3></div>
+    {focusBox && focus.info?.statement && <p className="heading-review-excerpt" role="note">“{focus.info.statement}”</p>}
     <div className={`page-pins-zoom${pins.length ? ' has-issue-gutter' : ''}`}>
-    <div ref={sheetNode} className="page-pins-sheet" style={{ ...(image?.width ? { aspectRatio: `${image.width} / ${image.height}` } : {}), width: `${zoom * 100}%` }}>
-      {focusBox && <span key={focus.key} ref={focusRef} className="page-pins-focus" aria-hidden="true" style={{ left: `${focusBox.x * 100}%`, top: `${focusBox.y * 100}%`, width: `${focusBox.width * 100}%`, height: `${focusBox.height * 100}%` }} />}
-      {/* A spot with no recorded position: outline the whole page and say so, rather than show nothing. */}
-      {focus && !focus.quads?.length && focus.info && image?.url && <>
-        <span key={`page-${focus.key}`} className="page-pins-focus-page" aria-hidden="true" />
-        <span key={`info-${focus.key}`} className="page-pins-tooltip page-pins-focus-info page-pins-focus-info--page" role="note">
-          <span className="page-pins-tooltip-eyebrow">{focus.info.eyebrow}</span>
-          <strong>{focus.info.title}</strong>
-          {focus.info.text && <span>{focus.info.text}</span>}
-          <span className="page-pins-tooltip-hint">The tool couldn’t record exactly where on this page; look across the whole page.</span>
-        </span>
-      </>}
-      {/* What the highlight shows: below the spot, or above it near the foot of the page. A spot taller than about half the
-          screen keeps it inside its top edge, which is the part scrolled into view. Read-only, so it never blocks the page. */}
-      {focusBox && focus.info && (() => {
-        const sheet = element.current?.querySelector(".page-pins-sheet")?.clientHeight || 0;
-        const place = sheet * focusBox.height > window.innerHeight * 0.45 ? "inside" : focusBox.y + focusBox.height > 0.72 ? "above" : "below";
-        const top = place === "below" ? focusBox.y + focusBox.height : focusBox.y;
-        const side = focusBox.x > 0.5 ? { left: "auto", right: `${Math.max(0, 1 - focusBox.x - focusBox.width) * 100}%` } : { left: `${Math.max(0.01, focusBox.x) * 100}%` }; // never past the page edge, where it would be clipped
-        return <span key={`info-${focus.key}`} className={`page-pins-tooltip page-pins-focus-info is-${place}`} role="note" style={{ ...side, top: `${top * 100}%` }}>
-        <span className="page-pins-tooltip-eyebrow">{focus.info.eyebrow}</span>
-        <strong>{focus.info.title}</strong>
-        {focus.info.text && <span>{focus.info.text}</span>}
-      </span>;
-      })()}
+    <div ref={sheetNode} className="page-pins-sheet" style={{ aspectRatio: image?.width ? image.width / image.height : ratio, width: `${zoom * 100}%` }}>
+      {focusBox && <span key={focus.key} ref={focusRef} className={excerpt ? "page-pins-focus excerpt-focus" : "page-pins-focus"} aria-hidden="true" style={{ left: `${focusBox.x * 100}%`, top: `${focusBox.y * 100}%`, width: `${focusBox.width * 100}%`, height: `${focusBox.height * 100}%` }} />}
+      {focus && !focus.quads?.length && focus.info && image?.url &&
+        <span key={`page-${focus.key}`} className="page-pins-focus-page" aria-hidden="true" />}
       {image?.url && <img src={image.url} alt={`Page ${page} of the PDF`} />}
       {image?.failed && <p className="model-note">This page could not be shown.</p>}
       {!image && <p className="model-note">Loading page {page}…</p>}
-      {image?.boxes && order.map((region, index) => {
+      {boxes && order.map((region, index) => {
         // A page rendered before the toggle has no boxes for the order regions until it re-renders.
-        const box = image.boxes[pins.length + index];
+        const box = boxes[pins.length + index];
         if (!box) return null;
         return <React.Fragment key={`order-${index}`}>
           <span className="page-pins-order-box" aria-hidden="true" style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.width * 100}%`, height: `${box.height * 100}%` }} />
           {region.label && <span className="page-pins-order-number" aria-hidden="true" style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%` }}>{region.number}</span>}
         </React.Fragment>;
       })}
-      {image?.boxes && pins.map((pin, index) => {
-        const box = image.boxes[index];
+      {boxes && pins.map((pin, index) => {
+        const box = boxes[index];
         if (!box) return null;
         const isSelected = pin.number === selected;
         return <React.Fragment key={pin.number}>
@@ -398,13 +499,19 @@ function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, d
             <span className="page-pins-tooltip-eyebrow">{pin.number}, {TOOLTIP_BUCKET[pin.bucket] || pin.bucket}</span>
             <strong>{pin.title}</strong>
             {describe(pin.number) && <span>{brief(describe(pin.number))}</span>}
-            <span className="page-pins-tooltip-hint">Click for what to change</span>
+            <span className="page-pins-tooltip-hint">Click for details</span>
           </span>}
         </React.Fragment>;
       })}
-      {image?.boxes && <GutterMarkers pins={pins} boxes={image.boxes} size={size} page={page} selected={selected} onSelect={onSelect} tip={tip} setTip={setTip} />}
+      {boxes && <GutterMarkers pins={pins} boxes={boxes} size={size} page={page} selected={selected} onSelect={onSelect} tip={tip} setTip={setTip} />}
     </div>
     </div>
+    {focus?.info && !focus.info.statement && image?.url && (focusBox || !focus.quads?.length) &&
+      <div className="page-pins-focus-info" role="note">
+        <strong>{focus.info.eyebrow} · {focus.info.title}</strong>
+        {focus.info.text && <span>{focus.info.text}</span>}
+        {!focusBox && <span>Check the whole page. The exact location is unavailable.</span>}
+      </div>}
     {orderText?.length > 0 && <details className="viewer-order-text"><summary>Text in reading order ({orderText.length})</summary>
       <ol>{orderText.map((text, index) => <li key={index}>{text}</li>)}</ol></details>}
   </section>;
@@ -417,7 +524,7 @@ export const foundOnPages = report => {
     Language: report.consistency ? (language?.name ? `The text reads as ${language.name}` : "The text’s language couldn’t be worked out") : null };
 };
 /** Document properties in the detail pane: every saved value, with pins for the issues about each one. */
-export function PropertiesPanel({ report, entries, selectedNumber = null, onSelect }) {
+export function PropertiesPanel({ report, entries, onSelect }) {
   return <article className="properties-panel">
     <p className="fix-detail-eyebrow">Document properties</p>
     <h2 className="review-detail-title" tabIndex={-1}>What is saved in this PDF</h2>
@@ -425,7 +532,7 @@ export function PropertiesPanel({ report, entries, selectedNumber = null, onSele
     <DocumentProperties metadata={report.metadata} title={null} found={foundOnPages(report)} annotate={label => {
       const related = entries.filter(entry => propertyFor(entry.item) === label);
       return related.length > 0 && <span className="page-pins-property-pins">{related.map(entry =>
-        <TippedPin key={entry.number} entry={entry} selected={entry.number === selectedNumber} onSelect={() => onSelect(entry.item)} />)}</span>;
+        <TippedPin key={entry.number} entry={entry} onSelect={() => onSelect(entry.item)} />)}</span>;
     }} />
   </article>;
 }

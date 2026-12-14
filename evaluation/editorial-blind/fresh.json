@@ -1,0 +1,46 @@
+[
+  {
+    "kind": "text",
+    "claim": "The utility replaced 18 km of mains in June, 6 km more than in May.",
+    "evidence": "Crews replaced 12 km of mains in May and 18 km in June.",
+    "hold": false,
+    "reason": "June's 18 km exceeded May's 12 km by 6 km."
+  },
+  {
+    "kind": "text",
+    "claim": "The new settling tanks saved 47 million litres in their first year.",
+    "evidence": "Engineers expect the new settling tanks to save 47 million litres in year one.",
+    "hold": true,
+    "reason": "The estimate gives expected savings and supplies no measured result."
+  },
+  {
+    "kind": "chart",
+    "chartLabel": "East bank valves tested",
+    "chartValue": 218,
+    "claim": "Crews tested 20 more valves on the east bank than on the west bank.",
+    "evidence": "The chart shows 218 valves tested on the east bank and 198 on the west bank.",
+    "hold": false,
+    "reason": "The difference between the two banks was 20 valves."
+  },
+  {
+    "kind": "text",
+    "claim": "The new ridge reservoir holds 3.6 million litres.",
+    "evidence": "The ridge reservoir opened with a storage capacity of 36 million litres.",
+    "hold": true,
+    "reason": "The claim understates the reservoir's capacity by a factor of ten."
+  },
+  {
+    "kind": "text",
+    "claim": "The share of hydrants due for repair fell by 4 percentage points.",
+    "evidence": "Hydrants awaiting repair accounted for 13% in March and 9% in April.",
+    "hold": false,
+    "reason": "The drop from 13% to 9% equals 4 percentage points."
+  },
+  {
+    "kind": "text",
+    "claim": "The utility installed 642 household meters in September alone.",
+    "evidence": "From July through September, the utility installed 642 household meters.",
+    "hold": true,
+    "reason": "The count covers three months and gives no separate figure for September."
+  }
+]

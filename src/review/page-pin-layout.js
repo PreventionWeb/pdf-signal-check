@@ -31,3 +31,32 @@ export function layoutPinMarkers(pins, boxes, height) {
   for (let i = result.length - 2; i >= 0; i--) result[i].y = Math.min(result[i].y, result[i + 1].y - GAP);
   return result;
 }
+
+// A short final page may never reach the toolbar, even at the end of the document.
+export function mostVisiblePage(rects, top, bottom) {
+  let page = null, largest = 0;
+  for (const [number, rect] of rects) {
+    const visible = Math.min(bottom, rect.bottom) - Math.max(top, rect.top);
+    if (visible > largest) {
+      largest = visible;
+      page = number;
+    }
+  }
+  return page;
+}
+
+// When the overview still fills the screen the toolbar can be far below it.
+// Reserve only its height, since the toolbar sticks to the top after scrolling.
+export function highlightScrollOffset(rect, toolbarHeight, availableHeight) {
+  const top = toolbarHeight + 16;
+  const room = availableHeight - top - 24;
+  return rect.height >= room ? rect.top - top : rect.top + rect.height / 2 - (top + room * 0.4);
+}
+
+// Reserve the outline and a little breathing room on both ends of a line.
+// Fit the highlighted text, including on pages with a separate pin gutter.
+export function excerptZoom(fraction, sheetWidth, paneWidth) {
+  const width = fraction * sheetWidth;
+  if (!(width > 0) || !(paneWidth > 0)) return 1;
+  return Math.max(1, Math.min(4, Math.floor(100 * (paneWidth - 42) / width) / 100));
+}

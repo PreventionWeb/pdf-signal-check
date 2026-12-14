@@ -17,3 +17,16 @@ it('reports actual image execution separately from usable judgments, without cha
   expect(checkedWith({ imageScreening: { inferencePerformed: true, judgmentsPerformed: false } })).toContain('ran, but produced no usable image judgments');
   expect(checkedWith({ imageScreening: { inferencePerformed: true } })).not.toContain('no usable');
 });
+
+it('separates text and image execution when only one model ran', () => {
+  const imageScreening = {inferencePerformed:true, judgmentsPerformed:true};
+  for (const status of ['error','skipped','completed']) {
+    const receipt = checkedWith({semantic:{status, inferencePerformed:false}, imageScreening});
+    expect(receipt).toContain('image AI ran');
+    expect(receipt).not.toMatch(/No AI ran|text AI .*compared/);
+  }
+  const semantic = {model:{id:'local',label:'Local'}, status:'completed', inferencePerformed:true};
+  expect(checkedWith({semantic})).toContain('compared selected excerpts');
+  expect(checkedWith({semantic:{...semantic,status:'error'}})).not.toContain('compared selected excerpts');
+  expect(checkedWith({})).toContain('No AI ran');
+});

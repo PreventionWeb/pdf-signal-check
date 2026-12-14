@@ -53,14 +53,30 @@ export function fixSheet(snapshot) {
   let number=0;
   const memberLine=member=>{const figure=member.comparison?.figure,consistency=member.comparison?.consistency;
     if(consistency)return consistency.left?consistencyLine(member):consistencyMemberText(consistency);
-    if(figure)return `Page ${figure.page}, ${figure.decorative?'decorative graphics':figure.tagged?`image ${member.comparison.figureNumber || 1}`:'unlabelled graphics'}`;
+    if(figure){
+      const location = `Page ${figure.page}, ${figure.decorative?'decorative graphics':figure.tagged?`image ${member.comparison.figureNumber || 1}`:'unlabelled graphics'}`;
+      return figure.tagged && figure.alt ? `${location}. Saved description: “${figure.alt}”` : location;
+    }
     const page=member.targets?.[0]?.page;return `“${member.comparison?.query || member.title.replace(/^Heading: /,'')}”${page?`, page ${page}`:''}`;};
+  const evidenceFor = item => {
+    if (item.source?.path === 'readingOrder') return readingOrderEvidence(report);
+    const pair = item.comparison?.consistency;
+    if (pair?.kind !== 'same-fact') return [];
+    return [pair.a, pair.b].flatMap(side => [
+      `Page ${side.page} — “${side.text}”`,
+      ...(side.context && side.context !== report.metadata?.infoTitle ? [`Context on page ${side.page} — ${side.context}`] : []),
+    ]);
+  };
   const entry=(item,bucket)=>({number:++number,bucket,...fixCard(item,report),
-    evidence:item.source?.path==='readingOrder'?readingOrderEvidence(report):[],
-    // A one-region crop cannot show a sequence or page-wide decoration; those stay text-only.
-    cropFindingId:item.figureGroup==='decorative' || item.source?.path==='readingOrder'?null:item.figureGroup?item.members[0].id:item.members?null:item.id,
+    evidence:evidenceFor(item),
+    // A one-region crop cannot show both statements, a sequence or page-wide decoration; those stay text-only.
+    cropFindingId:item.comparison?.consistency?.kind==='same-fact' || item.figureGroup==='decorative' || item.source?.path==='readingOrder'?null:item.figureGroup?item.members[0].id:item.members?null:item.id,
+    // Match each printed description by finding ID even when some previews are unavailable.
+    previewIds:item.figureGroup==='described' && item.members.length>1 ? item.members.slice(0,12).map(member=>member.id) : [],
     members:[...(item.members || []).map(memberLine),...(fixCard(item,report).also || []).map(text=>`Also fixes: ${text}`)]});
-  return {headline:summary.headline,scope:summary.scope,fix:summary.buckets.fix.map(item=>entry(item,'fix')),check:summary.buckets.check.map(item=>entry(item,'check')),
+  const hasNumbers = summary.buckets.check.some(item => item.comparison?.consistency?.kind === 'same-fact');
+  const scope = [summary.scope, hasNumbers && 'Standard checks compare figures across pages without AI. They can miss reworded claims and cannot verify the original data.'].filter(Boolean).join(' ');
+  return {headline:summary.headline,handoff:summary.handoff,scope,fix:summary.buckets.fix.map(item=>entry(item,'fix')),check:summary.buckets.check.map(item=>entry(item,'check')),
     unknown:summary.buckets.unknown.map(item=>fixCard(item,report).title), limits:[...summary.buckets.limits.map(reviewLimitText),...STANDING_LIMITS],
     // Optional improvements: unnumbered, after Fix and Check, never counted in the headline.
     travel:(summary.buckets.travel || []).map(item=>{const card=fixCard(item,report);return {title:card.title,change:card.change || ''};})};

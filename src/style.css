@@ -82,7 +82,9 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .upload-card:has(input:disabled) .upload-button { opacity: .5; cursor: not-allowed; }
 @media (min-width: 900px) { .upload-card.mg-card-book__hc:has(.mg-card__visual) { grid-template-columns: 200px 1fr; } }
 
-/* Mangrove ProgressBar owns the track, fill and motion; the app only spaces it. */
+/* Repeated width transitions can leave the native fill blank during fast downloads.
+   Keep the theme's scanning animation when the total is unknown. */
+.calibration-panel .mg-progress-bar__native[value]::-webkit-progress-value { transition: none; }
 .mg-progress-bar { margin-block: 16px; }
 
 .metadata-dl {
@@ -201,7 +203,9 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 
 .ai-info-content .model-note { font-size:13px; }
 
-.ai-info-content button { margin-top:10px; min-height:44px; }
+.ai-info-content button { min-height:44px; }
+.ai-info-actions { position: sticky; bottom: 0; padding-block: 10px; background: rgb(var(--mg-color-neutral-0)); }
+#ai-info-dialog { scroll-padding-bottom: 68px; }
 
 @media(max-width:680px) {
 .ai-info-content { padding:20px; }
@@ -225,20 +229,12 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 #guided-flow .sequence-comparison {grid-template-columns:minmax(0,1fr);}
 }
 
-.evidence-crop {margin:20px 0;max-width:100%;padding:12px;background:rgb(var(--mg-color-neutral-25));border-radius:var(--mg-card-border-radius);}
-
-.evidence-crop img {max-width:100%;height:auto;display:block;outline:1px solid rgba(0,0,0,.1);}
-
-.evidence-crop figcaption {font-size:.85rem;color:var(--muted);margin-top:10px;}
-
 .batch-item h3,
 .batch-hash {overflow-wrap:anywhere;}
 
 .batch-item pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;}
 
 .problem-frame .sequence-comparison h4 { margin:8px 0; }
-
-.finding-crop-slot .evidence-crop { margin:12px 0; }
 
 .batch-status { color:var(--muted);font-size:.85rem;margin:0 0 12px; }
 
@@ -301,9 +297,7 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 
 .order-map-heading {font-size:1.05rem;margin:6px 0 8px;}
 
-.order-map-intro,
-.order-map-description,
-.order-map-limitation {font-size:.85rem;color:var(--muted);margin:6px 0 12px;text-wrap:pretty;}
+.order-map-description {font-size:.85rem;color:var(--muted);margin:6px 0 12px;text-wrap:pretty;}
 
 .order-map-lanes {display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0;}
 
@@ -370,8 +364,6 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .identity-unavailable {color:var(--muted);font-size:.9rem;}
 
 .identity-publication .comparison-evidence .location-button {font-size:1rem;line-height:1.5;}
-
-.identity-publication .evidence-crop {margin:8px 0 12px;}
 
 @media(max-width:680px) {
 .identity-values dd {font-size:1rem;}
@@ -466,8 +458,6 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .benchmark-details > summary { padding: 10px 48px 10px 12px; font-size: .875rem; }
 .benchmark-details .benchmark-fine-print { margin-top: 8px; }
 
-/* Published Tab uses anchors; native action tabs retain its theme and focus treatment. */
-.intake-tabs button.mg-tabs__link { font: inherit; cursor: pointer; }
 .review-limits { margin-block: 32px 16px; }
 
 .preview-dialog { border: 0; border-radius: var(--mg-card-border-radius); padding: 24px; width: min(680px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; background: rgb(var(--mg-color-neutral-0)); color: rgb(var(--mg-color-text)); box-shadow: 0 10px 30px #0003; }
@@ -482,8 +472,6 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 
 .screening-wait { max-width: 76ch; min-height: 300px; margin-block: 16px; }
 
-.review-list-back { display: none; }
-@media (max-width: 820px) { .review-list-back { display: inline-flex; } }
 
 .preview-order-text { max-height: 12rem; overflow: auto; padding-inline-start: 2rem; }
 .preview-order-text li { margin-block: .5rem; }
@@ -509,15 +497,15 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 .result-hero .mg-button.mg-button-primary { background: rgb(var(--mg-color-neutral-0)); color: rgb(var(--mg-color-neutral-900, 23 23 23)); }
 .result-hero .mg-button.mg-button-primary:hover { background: rgb(var(--mg-color-neutral-0) / .88); }
 .figure-context { margin-block: 16px 24px; }
-.figure-context .evidence-crop { margin-block: 12px; }
-.figure-context .evidence-crop img { max-height: 420px; object-fit: contain; }
-.figure-context h4 { margin-block: 16px 8px; }
 .figure-context blockquote { margin: 0 0 16px; padding-inline-start: 16px; border-inline-start: 3px solid rgb(var(--mg-color-neutral-200)); }
 .result-hero .result-hero-file { font-size: .875rem; overflow-wrap: anywhere; margin: 4px 0 8px; }
 .result-hero .review-export-menu { margin-top: 16px; }
 .result-hero .review-export-menu .flow-actions { margin: 0; }
 .result-hero .review-export-menu p:empty { display: none; }
 .site-navigation { margin-bottom: 24px; }
+/* Only the landing banner sits flush with navigation. Keep space above notices and other views. */
+.site-navigation:has(~ #main #guided-flow > .document-intake:first-child) { margin-bottom: 0; }
+#guided-flow > .document-intake:first-child .intake-hero { margin-block-start: 0; }
 .site-navigation .mg-mega-topbar__logo-img { height: auto; width: 330px; max-width: 100%; }
 .site-navigation .mg-mega-topbar__logo { padding-block: 12px; }
 @media (max-width: 899px) {
@@ -695,9 +683,10 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 @media (max-width: 820px) {
   .page-pins { grid-template-columns: minmax(0, 1fr); padding-bottom: 64px; }
   /* Bottom sheet: closed, only the Issues bar shows; open, the list and detail cover most of the screen. */
-  .page-pins-panel { position: fixed; inset: auto 0 0 0; z-index: 30; max-height: 85dvh; background: rgb(var(--mg-color-neutral-0));
-    border-radius: 16px 16px 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / .2); padding: 12px 16px 72px; transform: translateY(105%);
+  .page-pins-panel { position: fixed; inset: auto 0 68px 0; z-index: 30; max-height: calc(85dvh - 68px); background: rgb(var(--mg-color-neutral-0));
+    border-radius: 16px 16px 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / .2); padding: 12px 16px; transform: translateY(calc(100% + 68px));
     transition: transform var(--mg-motion-duration-fast, .2s) var(--mg-motion-easing-standard, ease); visibility: hidden; }
+  html:has(.page-pins-panel.is-open) { overflow: hidden; }
   .page-pins-panel.is-open { transform: none; visibility: visible; }
   .page-pins-legend { max-height: none; overflow: visible; }
   .page-pins-sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: -12px;
@@ -705,7 +694,9 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
   .page-pins-sheet-toggle { display: flex; justify-content: space-between; align-items: center; position: fixed; inset: auto 12px 12px 12px; z-index: 31;
     min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer;
     color: rgb(var(--mg-color-neutral-0)); background: rgb(var(--mg-color-interactive)); box-shadow: 0 4px 12px rgb(0 0 0 / .25); }
-  .page-pins-sheet-toggle:focus-visible { outline: 3px solid rgb(var(--mg-color-neutral-900, 23 23 23)); outline-offset: 2px; }
+  .page-pins-sheet-toggle button { flex: 1; background: transparent; padding: 4px; min-height: 44px; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .page-pins-sheet-toggle button + button { border-inline-start: 1px solid rgb(var(--mg-color-neutral-0) / .55); }
+  .page-pins-sheet-toggle button:focus-visible { outline: 3px solid rgb(var(--mg-color-neutral-900, 23 23 23)); outline-offset: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .page-pins-panel { transition: none; } }
 .document-properties-note { margin-top: 16px; padding: 12px 16px; border-inline-start: 4px solid rgb(var(--mg-color-gold-800)); background: rgb(var(--mg-color-accent-100) / .15); border-radius: var(--mg-card-border-radius); }
@@ -717,6 +708,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .intake-hero .mg-hero__split-grid { grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); gap: clamp(24px, 4vw, 48px); align-items: center; padding-inline: 0; }
 .intake-hero .mg-hero__title { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
 .intake-hero .mg-hero__summaryText { font-size: 1.0625rem; line-height: 1.55; }
+.intake-hero .mg-hero__content > button { inline-size: fit-content; align-self: start; }
 .intake-hero-note { font-size: .875rem; opacity: .9; }
 /* Mangrove gives split-hero media a 16:9 box below 900px; text points need their natural height. */
 .mg-hero--split .mg-hero__media.intake-hero-points { color: rgb(var(--mg-color-neutral-0)); aspect-ratio: auto; height: auto; overflow: visible; }
@@ -771,7 +763,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .review-export-link { background: none; border: 0; padding: 0; font: inherit; font-size: .875rem; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .review-export-link:disabled { opacity: .6; cursor: not-allowed; }
 .review-export-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.page-pins-panel .review-detail-title { scroll-margin-top: 72px; }
+@media (max-width: 820px) { .page-pins-panel .page-pins-detail-pane { scroll-margin-top: 72px; min-height: calc(85dvh - 164px); } }
 /* Wide screens: three docked panes across the full window — issue list, selected item, then summary and pages. */
 @media (min-width: 1200px) {
   .page-pins { grid-template-columns: minmax(260px, 320px) minmax(360px, 480px) minmax(0, 1fr); gap: 24px;
@@ -820,6 +812,8 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .score-gauge--good { color: #0b7a3e; } .score-gauge--good .score-gauge-value { stroke: #0cce6b; }
 .score-gauge--average { color: #b35a00; } .score-gauge--average .score-gauge-value { stroke: #ffa400; }
 .score-gauge--poor { color: #c5221f; } .score-gauge--poor .score-gauge-value { stroke: #ff4e42; }
+.score-gauge--pending { color: rgb(var(--mg-color-neutral-800)); }
+.score-gauge--pending .score-gauge-value { stroke: currentColor; }
 .score-gauge--none { color: rgb(var(--mg-color-neutral-600, 90 90 90)); }
 /* The bonus is a bar to strive for, not a defect: one neutral colour whatever the value, set apart by a dashed rule. */
 .score-gauges-bonus { border-inline-start: 2px dashed rgb(var(--mg-color-neutral-300)); padding-inline-start: 8px; margin-inline-start: 4px; }
@@ -831,6 +825,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
   .score-gauges-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
   .score-gauges-bonus { border-inline-start: 0; padding-inline-start: 0; margin-inline-start: 0; border-top: 2px dashed rgb(var(--mg-color-neutral-300)); padding-top: 8px; }
 }
+.score-gauges-detail[open] + .score-gauges-row { margin-top: 16px; }
 .score-gauges-detail summary { cursor: pointer; font-weight: 600; margin-top: 12px; min-height: 44px; display: list-item; padding-block: 8px; }
 .score-gauges-detail h3 { font-size: 1rem; margin: 12px 0 4px; }
 .score-gauges-detail ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: .9375rem; }
@@ -865,7 +860,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .page-pin--properties { background: rgb(var(--mg-color-interactive)); color: rgb(var(--mg-color-neutral-0)); }
 .properties-panel .properties-intro { color: var(--muted); font-size: .9375rem; margin: 8px 0 16px; }
 /* In-place page viewer: a sticky toolbar over the pages column. */
-.viewer-toolbar { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 0;
+.viewer-toolbar { position: sticky; top: 0; z-index: 8; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 0;
   background: rgb(var(--mg-color-neutral-0)); border-bottom: 1px solid rgb(var(--mg-color-neutral-200, 230 230 230)); }
 .viewer-toolbar .mg-segmented-control { margin: 0; }
 .viewer-group { display: inline-flex; align-items: center; gap: 4px; }
@@ -882,6 +877,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .page-pins-zoom > .page-pins-sheet { margin: 0; }
 .page-pins-focus { position: absolute; z-index: 3; margin: -6px; padding: 6px; box-sizing: content-box; border: 3px solid rgb(var(--mg-color-interactive));
   border-radius: 4px; pointer-events: none; animation: viewer-pulse 1.2s ease-out 2; }
+.page-pins-focus.excerpt-focus { border-block: 0; border-radius: 0; margin-block: 0; padding-block: 0; background: rgb(var(--mg-color-interactive) / .09); animation: none; }
 @keyframes viewer-pulse { 0% { box-shadow: 0 0 0 0 rgb(var(--mg-color-interactive) / .5); } 100% { box-shadow: 0 0 0 14px rgb(var(--mg-color-interactive) / 0); } }
 @media (prefers-reduced-motion: reduce) { .page-pins-focus { animation: none; } }
 .viewer-order-text { margin-top: 8px; font-size: .9375rem; }
@@ -889,7 +885,6 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .page-pins-page { scroll-margin-top: 72px; }
 .figure-group-list { display: grid; gap: 16px; }
 .figure-group-list .figure-context { padding-bottom: 12px; border-bottom: 1px solid rgb(var(--mg-color-neutral-200, 230 230 230)); }
-.figure-context h4 { font-size: 1rem; margin: 0 0 6px; }
 .figure-context blockquote { margin: 0 0 8px; padding-inline-start: 12px; border-inline-start: 3px solid rgb(var(--mg-color-neutral-300)); }
 /* Pins outside the page images: a tooltip fixed to the window cannot resize or scroll the panel it belongs to. */
 .page-pins-tooltip--fixed { position: fixed; z-index: 50; width: 300px; margin: 0; text-align: start; font-weight: 400; white-space: normal; }
@@ -910,10 +905,10 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .fix-saved-properties h3 { font-size: 1rem; margin: 16px 0 4px; }
 .fix-saved-properties .document-properties table { margin-top: 0; }
 
-/* The info box that stays beside a highlighted spot until another is chosen. */
-.page-pins-focus-info { pointer-events: none; margin-top: 12px; }
-@media (prefers-reduced-motion: no-preference) { .page-pins-focus-info { animation: focus-info-in .2s ease-out; } }
-@keyframes focus-info-in { from { opacity: 0; } to { opacity: 1; } }
+/* Keep saved descriptions off the original chart and its labels. */
+.page-pins-focus-info { display: grid; gap: 4px; padding: 8px 12px; margin-block: 12px;
+  overflow-wrap: anywhere; border-inline-start: 3px solid rgb(var(--mg-color-interactive));
+  background: rgb(var(--mg-color-interactive) / .06); }
 
 /* Image groups: one shared explanation, then a compact list of pages. */
 .figure-group-intro { margin: 0 0 12px; }
@@ -923,7 +918,6 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 
 /* No recorded position: the whole page is outlined and the info box sits at its top. */
 .page-pins-focus-page { position: absolute; inset: 0; z-index: 3; pointer-events: none; box-shadow: inset 0 0 0 4px rgb(var(--mg-color-interactive)); }
-.page-pins-focus-info--page { top: 12px; left: 12px; margin-top: 0; }
 
 .figure-group-pages { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .figure-group-pages li { margin: 0; }
@@ -1001,8 +995,6 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .scan-package.is-waiting { animation: scan-breathe 1.6s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .processing-step.is-current .processing-step-mark { animation: none; border-top-color: rgb(var(--mg-color-interactive)); } .scan-package.is-waiting { animation: none; } }
 .scan.is-jump .scan-item { transition: none; animation: none; }
-/* Inside a tall highlight: pinned just within its top edge. */
-.page-pins-focus-info.is-inside { margin: 8px; }
 
 /* Keep the viewer toolbar on one line at 1440 px: no number spinners, and "Page" shown only where there is room. */
 .viewer-page-input input::-webkit-outer-spin-button, .viewer-page-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1023,8 +1015,6 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .fix-ai-note { margin: 0 0 16px; padding: 8px 12px; border-radius: 4px; font-size: .9375rem; line-height: 1.5; background: rgb(var(--mg-color-neutral-100, 245 245 245)); }
 .fix-ai-note .fix-ai-tag { margin: 0 4px 0 0; }
 .fix-ai-note.is-decided { background: rgb(var(--mg-color-interactive) / .08); }
-/* A pin's hover tooltip and the highlight's info box never stack: while the reader hovers a pin, its tooltip wins. */
-.page-pins-sheet:has(.page-pins-tooltip:not(.page-pins-focus-info)) .page-pins-focus-info { display: none; }
 /* Phones: the two download buttons stack at full width rather than squeezing their labels onto two lines. */
 @media (max-width: 480px) { .review-export-menu .flow-actions > .mg-button { flex: 1 1 100%; } }
 /* Rows that take you to a place on the page say so with a chevron. */
@@ -1071,3 +1061,56 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .settings-task .calibration-panel > p { font-size: .875rem; color: var(--muted); }
 
 .page-pins-zoom.has-issue-gutter { padding-inline-start: 48px; }
+
+.summary-invite { scroll-margin-block-start: 16px; margin-block: 16px; padding: 16px; border: 1px solid rgb(var(--mg-color-neutral-200)); }
+.summary-invite strong { display: block; margin-bottom: 6px; }
+.summary-invite p { margin-block: 6px 12px; }
+.summary-invite .claim-source { margin-bottom: 12px; overflow-wrap: anywhere; }
+.summary-invite button { scroll-margin-block: 96px; white-space: normal; }
+.page-pin--summary, .page-pin--claims, .page-pin--revision { background: rgb(var(--mg-color-interactive)); color: rgb(var(--mg-color-neutral-0)); }
+.claim-review { overflow-wrap: anywhere; padding-block: 12px; }
+.claim-review form, .claim-review details { margin-block: 16px; }
+.claim-review .mg-form-textarea { width: 100%; max-width: 100%; }
+.claim-review .mg-button { margin: 8px 6px 8px 0; }
+.claim-review .claim-include { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+:is(.summary-invite, .claim-review) .claim-source { display: block; width: 100%; padding: 12px 4px; background: transparent; border: 0; border-bottom: 1px solid rgb(var(--mg-color-neutral-200)); color: rgb(var(--mg-color-interactive)); text-align: start; font: inherit; cursor: pointer; }
+:is(.summary-invite, .claim-review) .claim-source:is(:hover, :focus-visible) { text-decoration: underline; }
+.claim-review .claim-include { scroll-margin-block: 96px; }
+.claim-review .claim-include label { cursor: pointer; }
+.claim-review summary { font-weight: 700; cursor: pointer; }
+.claim-review mark { background: rgb(var(--mg-color-interactive) / .16); color: inherit; font-weight: 700; }
+.claim-review [role="status"] { scroll-margin-block-start: 76px; }
+
+.claim-decisions, .claim-decision { border-top: 1px solid rgb(var(--mg-color-neutral-200)); padding-top: 12px; margin-block: 12px; }
+.claim-decisions h3, .claim-review h3 { font-size: 1.125rem; scroll-margin-block-start: 80px; }
+.claim-decision p { white-space: pre-wrap; margin-block: 6px; }
+.claim-decision .mg-button { margin-inline-end: 8px; }
+.claim-review .claim-decisions details { margin-block: 8px; }
+.claim-review select { max-width: 100%; }
+.claim-review { overflow-wrap: anywhere; }
+.claim-review .heading-review-pair p { white-space: pre-wrap; }
+.claim-review .heading-review-excerpt { font-size: 1.0625rem; line-height: 1.55; color: inherit; }
+
+.analysis-limit { max-width: 46rem; margin: 32px auto; overflow-wrap: anywhere; }
+.analysis-limit .flow-actions { margin-block: 24px; }
+.analysis-limit .upload-button:has(+ input:focus-visible) { outline: 3px solid rgb(var(--mg-color-interactive)); outline-offset: 4px; }
+
+.batch-filenames { max-height: 9rem; overflow: auto; overflow-wrap: anywhere; }
+.setup-dialog > .model-note { overflow-wrap: anywhere; }
+/* Leave the return button below the sticky sheet header on comparison open. */
+@media (max-width: 820px) {
+  .claim-review .review-detail-title { scroll-margin-block-start: 76px; }
+}
+/* At phone scale, the gap between a chart and its value can be only a few pixels. */
+@media (max-width: 820px) {
+  .page-pins-box, .page-pins-focus:not(.excerpt-focus) {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    border-width: 1px;
+    border-radius: 0;
+  }
+  .page-pins-box.is-selected { border-width: 1px; }
+}
+.result-hero .editorial-priority { margin-block: 16px; padding-block: 8px 16px; border-block: 1px solid rgb(var(--mg-color-neutral-0) / .4); }
+.result-hero .editorial-priority .mg-button { white-space: normal; }

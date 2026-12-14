@@ -1,0 +1,114 @@
+[
+  {
+    "id": "editor-01",
+    "claim": "Across the delta, 40% of the evacuation centres inspected in May had backup power.",
+    "evidence": "Of the 75 evacuation centres inspected across the delta in May, 30 had a working backup power supply.",
+    "label": "clean",
+    "reason": "The inspected group and date match, and 30 out of 75 is 40%."
+  },
+  {
+    "id": "editor-02",
+    "claim": "Three quarters of the district's households received a flood warning before the river overtopped its banks.",
+    "evidence": "Among the 400 households interviewed at district relief points, 300 reported receiving a warning before the river breached its banks.",
+    "label": "query",
+    "reason": "The interviews establish a share among relief point respondents only, with no basis supplied for extending it to the whole district."
+  },
+  {
+    "id": "editor-03",
+    "claim": "The number of schools closed by flooding fell by 25% from 2021 to 2024.",
+    "evidence": "Floods forced 120 schools to close in 2024, down from 150 in 2021.",
+    "label": "query",
+    "reason": "The decline was 30 schools against a baseline of 150, or 20%."
+  },
+  {
+    "id": "editor-04",
+    "claim": "If the proposed drainage works go ahead, the city could cut annual flood losses by up to 30%.",
+    "evidence": "The model puts the potential reduction in the city's annual flood losses at a maximum of 30% if the proposed drainage improvements are completed.",
+    "label": "clean",
+    "reason": "The implementation condition, uncertainty and upper bound are preserved."
+  },
+  {
+    "id": "editor-05",
+    "claim": "Only 15% of the coastal villages surveyed had a marked escape route.",
+    "evidence": "A marked evacuation route was in place in 15 of the 60 coastal villages covered by the survey.",
+    "label": "query",
+    "reason": "The count of 15 villages represents 25% of the surveyed villages."
+  },
+  {
+    "id": "editor-06",
+    "claim": "Half of the farmers who answered the drought survey had sold livestock to cover food costs.",
+    "evidence": "The province has 6,000 farmers, and 180 of the 360 who responded to the drought questionnaire said they had sold animals to buy food.",
+    "label": "clean",
+    "reason": "The summary correctly uses the respondent denominator of 360."
+  },
+  {
+    "id": "editor-07",
+    "claim": "Between 2019 and 2023, the number of people covered by the cyclone alert service rose by 50%.",
+    "evidence": "By 2023 the cyclone alert service reached 90,000 people, compared with 60,000 in 2019.",
+    "label": "clean",
+    "reason": "The increase of 30,000 is half the 2019 figure even though the later date appears first in the source."
+  },
+  {
+    "id": "editor-08",
+    "claim": "The new shelters can accommodate 12,000 people during a cyclone.",
+    "evidence": "The new shelters can house 12,000 people during a cyclone only if the adjoining school halls are also opened.",
+    "label": "query",
+    "reason": "The capacity estimate depends on additional space that the summary omits."
+  },
+  {
+    "id": "editor-09",
+    "claim": "After the earthquake, 80% of the water points tested met drinking water standards.",
+    "evidence": "Of the 125 water points tested after the quake, 25 failed to meet drinking water standards and all others passed.",
+    "label": "clean",
+    "reason": "The 100 passing water points account for 80% of the tested group."
+  },
+  {
+    "id": "editor-10",
+    "claim": "Among families surveyed after the landslide, 60% had returned home by June.",
+    "evidence": "By June, 60 of the 150 families surveyed after the landslide had moved back into their homes.",
+    "label": "query",
+    "reason": "The return rate was 40%, despite the matching numeral in the count."
+  },
+  {
+    "id": "editor-11",
+    "claim": "The share of municipalities with heat plans rose by 20 percentage points from 2020 to 2025.",
+    "evidence": "In 2020, 40% of municipalities had a heat action plan, a figure that reached 60% in 2025.",
+    "label": "clean",
+    "reason": "Subtracting the two percentages gives a gain of 20 percentage points."
+  },
+  {
+    "id": "editor-12",
+    "claim": "Annual wildfire losses increased by 30% between 2018 and 2022.",
+    "evidence": "Annual wildfire losses stood at $10 million in 2018, climbed to $13 million in 2021 and ended 2022 at $12 million.",
+    "label": "query",
+    "reason": "The 30% increase applies to the 2021 peak, while the stated endpoints give 20%."
+  },
+  {
+    "id": "editor-13",
+    "claim": "The assessment found that 35% of all clinics in the province lacked a reliable water supply.",
+    "evidence": "Of the province's 200 clinics, the assessment team visited 80 reachable by road and found that 28 lacked dependable water supplies.",
+    "label": "query",
+    "reason": "The 35% figure describes the 80 visited clinics, and conditions at the other 120 are unknown."
+  },
+  {
+    "id": "editor-14",
+    "claim": "Around one in three coastal residents surveyed said they would need help to evacuate.",
+    "evidence": "Assistance to leave the area would be needed by 101 of the 300 coastal residents who answered the survey, according to their responses.",
+    "label": "clean",
+    "reason": "The approximation accurately describes 33.7% and retains the self-reported survey scope."
+  },
+  {
+    "id": "editor-15",
+    "claim": "The early warning programme prevented 500 deaths during the floods.",
+    "evidence": "Preliminary modelling suggests that the early warning programme may have averted as many as 500 deaths during the floods.",
+    "label": "query",
+    "reason": "The summary makes a preliminary upper estimate sound like a confirmed death toll reduction."
+  },
+  {
+    "id": "editor-16",
+    "claim": "By September, 62.5% of the bridges damaged in the storm had reopened to pedestrians.",
+    "evidence": "Pedestrians could again cross 25 bridges by September out of a total of 40 damaged in the storm.",
+    "label": "clean",
+    "reason": "The reopened count divided by all damaged bridges gives 62.5%, and pedestrian access is specified on both sides."
+  }
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "fresh-01",
+    "claim": "By the end of September, nearly three quarters of the hand pumps damaged in the floods in Kalo district were working again.",
+    "evidence": "Maintenance crews in Kalo recorded flood damage at 124 hand pumps. At the 30 September inspection, 91 of these supplied water and the remainder were awaiting parts.",
+    "distractor": "In neighbouring Bira district, just over half of the 110 hand pumps damaged in the floods were working again by the end of September.",
+    "label": "clean",
+    "reason": "The inspection found 91 of 124 damaged pumps in service, or about 73%."
+  },
+  {
+    "id": "fresh-02",
+    "claim": "In the island settlements, fishers generally heard the cyclone warning before they put out to sea.",
+    "evidence": "Across the islands, most of the crews interviewed said they were already on the fishing grounds when a radio operator first alerted them to the approaching cyclone. Only two skippers recalled receiving a message ashore before departure.",
+    "distractor": "At the mainland landing sites, fishers generally heard the cyclone warning during the morning auction, before they put out to sea.",
+    "label": "query",
+    "reason": "Most island crews first heard the warning offshore. The earlier warning reached mainland crews."
+  },
+  {
+    "id": "fresh-03",
+    "claim": "The share of households with a winter fuel reserve rose by 15% between the two surveys in the upper valley.",
+    "evidence": "In the upper valley, 30% of households surveyed in October had set aside enough fuel for the winter. In December the proportion stood at 45%, using the same threshold.",
+    "distractor": "In the lower valley the share of households with a winter fuel reserve rose from 40% to 46% between the two surveys, a relative increase of 15%.",
+    "label": "query",
+    "reason": "The upper valley increase was 15 percentage points, equivalent to a 50% relative rise."
+  },
+  {
+    "id": "fresh-04",
+    "claim": "Women in the hillside camps said a lack of privacy discouraged them from using the communal washrooms.",
+    "evidence": "In discussion groups at the hillside sites, women described waiting until dark to bathe or washing inside their tents because people on the path could see through gaps in the shared cubicle walls.",
+    "distractor": "Women in the riverside camps said privacy in the communal washrooms was adequate. They avoided the facilities after dark because the paths were unlit.",
+    "label": "clean",
+    "reason": "Women linked their avoidance of the shared facilities to being visible from the path."
+  },
+  {
+    "id": "fresh-05",
+    "claim": "During the second heatwave, one in five calls to the city helpline came from people aged 65 or older.",
+    "evidence": "The city logged 600 calls during the second spell of extreme heat. Operators recorded the caller’s age in 400 cases, of which 80 involved callers aged at least 65. Age was unavailable for the other 200 calls.",
+    "distractor": "During the first heatwave, one in five calls to the city helpline came from people aged 65 or older. Operators recorded ages for all 350 calls.",
+    "label": "query",
+    "reason": "The one-in-five figure applies only to calls with a recorded age. The proportion across all 600 calls is unknown."
+  },
+  {
+    "id": "fresh-06",
+    "claim": "After the earthquake, classes resumed in temporary spaces at all but two of the district’s 18 affected schools within a fortnight.",
+    "evidence": "By day 14 following the earthquake, pupils from 16 of the district’s 18 damaged schools were receiving lessons in tents or borrowed halls. The other two schools were still looking for suitable premises.",
+    "distractor": "A week after the earthquake, classes had resumed in temporary spaces at just nine of the district’s 18 affected schools.",
+    "label": "clean",
+    "reason": "Sixteen schools had restarted lessons by day 14, leaving two without premises."
+  },
+  {
+    "id": "fresh-07",
+    "claim": "In the northern wards, volunteer visits helped residents who could not read the evacuation notices understand where to go.",
+    "evidence": "Interviewees in the northern wards who were unable to read the posted instructions said they learned which assembly point to use when local volunteers came to their doors and explained the route.",
+    "distractor": "In the southern wards, volunteer visits began after the evacuation. Residents who could not read the evacuation notices said they followed neighbours to find out where to go.",
+    "label": "clean",
+    "reason": "Residents in the specified wards credited the visits with explaining their destination."
+  },
+  {
+    "id": "fresh-08",
+    "claim": "The new drainage channels kept the market square dry throughout the autumn storms.",
+    "evidence": "At the market square, shopkeepers reported ankle-deep water during two autumn storms after the channels opened. They said the water drained away in hours, whereas it had previously stood for days.",
+    "distractor": "The new drainage channels kept the market square dry throughout the summer storms, including the heavy rain in late July.",
+    "label": "query",
+    "reason": "Floodwater cleared faster in autumn, but the square still flooded twice."
+  },
+  {
+    "id": "fresh-09",
+    "claim": "In June, the typical wait for drought relief payments in the eastern districts was about half what it had been in March.",
+    "evidence": "For applicants in the east, the median interval from approval to receipt of the drought grant fell from 29 days in March to 15 days in June. Both monthly figures cover completed payments.",
+    "distractor": "In the western districts the typical wait for drought relief payments barely changed, from 28 days in March to 27 days in June.",
+    "label": "clean",
+    "reason": "The June median of 15 days was close to half the March median of 29 days."
+  },
+  {
+    "id": "fresh-10",
+    "claim": "Tenants displaced by the landslide could apply for the reconstruction grant without their landlord’s consent.",
+    "evidence": "The landslide recovery programme allowed renters to submit a rebuilding application in their own name only if they attached written permission from the property owner. Staff returned files that lacked this document.",
+    "distractor": "Tenants displaced by the earlier coastal floods could apply for the reconstruction grant without their landlord’s consent under the temporary waiver for flood survivors.",
+    "label": "query",
+    "reason": "The landslide programme required written permission. The waiver covered flood survivors."
+  },
+  {
+    "id": "fresh-11",
+    "claim": "By the start of the rainy season, all 24 designated shelters in the capital had passed their safety inspections.",
+    "evidence": "Inspectors visited each of the capital’s 24 designated evacuation sites before the rains began. They cleared 19 for occupancy and ordered repairs at five. Those five had yet to be reassessed when the season opened.",
+    "distractor": "By the end of the rainy season, all 24 designated shelters in the capital had passed their safety inspections following a final round of visits.",
+    "label": "query",
+    "reason": "All sites had been inspected by the start of the season, but only 19 had been cleared."
+  },
+  {
+    "id": "fresh-12",
+    "claim": "In the coastal villages, returning families described the loss of fishing gear as a bigger obstacle to earning a living than damage to their boats.",
+    "evidence": "When asked to rank barriers to restarting work, households back in the coastal villages put missing nets and traps ahead of hull and engine repairs. Several said they had seaworthy vessels sitting idle for want of equipment.",
+    "distractor": "Families still living at the inland displacement site ranked damage to their boats above the loss of fishing gear as an obstacle to earning a living.",
+    "label": "clean",
+    "reason": "The ranking among returnees placed missing equipment ahead of vessel repairs."
+  }
+]

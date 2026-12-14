@@ -72,3 +72,15 @@ it('records requested Granite settings and explicit incomplete-analysis skip wit
 it('separates selected model configuration from actual usage for unsupported language and rules-only outcomes',async()=>{
  let calls=0;const q=createSequentialQueue({analyze:async()=>report(),screen:async()=>({model:{key:'minilm'},requestedChecks:['title'],inferencePerformed:false,title:{status:++calls===1?'uncertain':'match',method:calls===1?'unsupported-language':'deterministic-rules',inferencePerformed:false},embeddedTextCount:0})});q.enqueue([file(),file()]);await q.start({useAI:true,modelId:'minilm',checks:['title']});for(const item of q.snapshot().items){expect(item.actualModel).toBeNull();expect(item.summary.semantic.model.key).toBe('minilm');expect(item.requestedConfiguration.modelId).toBe('minilm');expect(item.summary.semantic.inferencePerformed).toBe(false);}
 });
+
+it('keeps actionable page-limit information in the batch and goes on to the next chapter', async () => {
+  const limitReached = {kind:'pages',maximum:1200,inspected:0,reason:'Export chapters for this 1,201-page file.'};
+  const q = createSequentialQueue({analyze:async f => f.name==='long.pdf'
+    ? {...report(),accepted:false,analysisComplete:false,limitReached,checks:[]} : report()});
+  q.enqueue([file('long.pdf'),file('chapter.pdf')]);
+  await q.start({useAI:false});
+  expect(q.snapshot().items).toMatchObject([
+    {status:'failed',error:limitReached.reason,summary:{limitReached}},
+    {status:'completed'},
+  ]);
+});

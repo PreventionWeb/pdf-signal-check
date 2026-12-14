@@ -1,0 +1,164 @@
+{
+  "0c3bf95": {
+    "dev": {
+      "totals": {
+        "automatic": 0,
+        "correctFlags": 0,
+        "controlFlags": 0,
+        "offered": 12,
+        "first": 12,
+        "topThree": 12,
+        "targeted": 1,
+        "controlPrompts": 0
+      },
+      "prompts": [
+        "Figure and wording overlap",
+        "Same digits",
+        "Different figures",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap"
+      ]
+    },
+    "reserve": {
+      "totals": {
+        "automatic": 0,
+        "correctFlags": 0,
+        "controlFlags": 0,
+        "offered": 12,
+        "first": 12,
+        "topThree": 12,
+        "targeted": 1,
+        "controlPrompts": 1
+      },
+      "prompts": [
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Different figures",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Different figures",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Figure and wording overlap"
+      ]
+    }
+  },
+  "753a72e": {
+    "dev": {
+      "totals": {
+        "automatic": 0,
+        "correctFlags": 0,
+        "controlFlags": 0,
+        "offered": 12,
+        "first": 12,
+        "topThree": 12,
+        "targeted": 6,
+        "controlPrompts": 0
+      },
+      "prompts": [
+        "Check the group",
+        "Same digits",
+        "Different figures",
+        "Figure and wording overlap",
+        "Check the edition",
+        "Figure and wording overlap",
+        "Check the scale",
+        "Figure and wording overlap",
+        "Check the year",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Check the forecast"
+      ]
+    },
+    "reserve": {
+      "totals": {
+        "automatic": 0,
+        "correctFlags": 0,
+        "controlFlags": 0,
+        "offered": 12,
+        "first": 12,
+        "topThree": 12,
+        "targeted": 5,
+        "controlPrompts": 1
+      },
+      "prompts": [
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Different figures",
+        "Figure and wording overlap",
+        "Check the year",
+        "Different figures",
+        "Figure and wording overlap",
+        "Check the scale",
+        "Check the forecast",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Check the edition"
+      ]
+    }
+  },
+  "a6ff8ec": {
+    "dev": {
+      "totals": {
+        "automatic": 0,
+        "correctFlags": 0,
+        "controlFlags": 0,
+        "offered": 12,
+        "first": 12,
+        "topThree": 12,
+        "targeted": 6,
+        "controlPrompts": 0
+      },
+      "prompts": [
+        "Check the group",
+        "Same digits",
+        "Different figures",
+        "Figure and wording overlap",
+        "Check the edition",
+        "Figure and wording overlap",
+        "Check the scale",
+        "Figure and wording overlap",
+        "Check the year",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Check the forecast"
+      ]
+    },
+    "reserve": {
+      "totals": {
+        "automatic": 0,
+        "correctFlags": 0,
+        "controlFlags": 0,
+        "offered": 12,
+        "first": 12,
+        "topThree": 12,
+        "targeted": 6,
+        "controlPrompts": 0
+      },
+      "prompts": [
+        "Check the group",
+        "Figure and wording overlap",
+        "Different figures",
+        "Figure and wording overlap",
+        "Check the year",
+        "Same amount after conversion",
+        "Figure and wording overlap",
+        "Check the scale",
+        "Check the forecast",
+        "Figure and wording overlap",
+        "Figure and wording overlap",
+        "Check the edition"
+      ]
+    }
+  }
+}

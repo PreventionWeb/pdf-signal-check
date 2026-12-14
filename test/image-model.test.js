@@ -175,3 +175,17 @@ describe('the same picture with different descriptions', () => {
     expect(duplicateImages(images).map(pair => [pair.a.id, pair.b.id])).toEqual([['b', 'c'], ['a', 'b']]);
   });
 });
+
+it('distinguishes an undecided caption from a photo comparison below the alert threshold', async () => {
+  const { aiInvolvement } = await import('../src/review/provenance.js');
+  const note = description => aiInvolvement({ source: { path: 'figureAlternatives.items[0]' },
+    category: 'success', comparison: { description } }, {});
+  expect(note({})).toBeNull();
+  const caption = note({ ai: { status: 'uncertain' } });
+  expect(caption.decided).toBe(false);
+  expect(caption.text).toMatch(/caption.*couldn’t tell/);
+  const photo = note({ image: { rank: 2, mismatch: false } });
+  expect(photo.decided).toBe(false);
+  expect(photo.text).toContain('miss swapped descriptions');
+  expect(photo.text).not.toContain('caption');
+});

@@ -242,7 +242,8 @@ export function createAppController({
         controller.go("batch");
       };
       if (state.setupComplete && state.reuseSettings) return start(true);
-      deferIntake(start, `${selection.length} PDFs`);
+      const names = selection.length <= 3 ? ' · ' + selection.map(file => file.name).join(', ') : '';
+      deferIntake(start, `${selection.length} PDFs${names}`);
     },
     selectSample(path) {
       if (!available()) return;
@@ -498,9 +499,9 @@ export function createAppController({
             emit({
               report, selectedModel: automaticAI ? "granite-r2" : null,
               analysisBusy: false, error: false, stage: "review", progress: null, awaitingLanguageDecision: false,
-              message: "Standard checks complete.",
+              message: report.analysisComplete ? "Standard checks complete." : "The check could not finish.",
             });
-            if (automaticAI && currentJob === job && state.report === report) controller.requestAIComparisons();
+            if (automaticAI && report.analysisComplete && currentJob === job && state.report === report) controller.requestAIComparisons();
           }
         };
         worker.postMessage({ buffer, fileName: file.name }, [buffer]);

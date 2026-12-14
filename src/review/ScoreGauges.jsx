@@ -19,26 +19,37 @@ function Gauge({ category, large = false, bonus = false, caption }) {
 }
 
 /** Overall score as the lead, the three category rings and the bonus in one even row, with the checks behind them one click away. */
-export function ScoreGauges({ scores }) {
+export function ScoreGauges({ scores, counts }) {
   if (!scores) return null;
-  const overall = { id: "overall", label: "Overall", score: scores.overall, band: scores.band };
+  // The number describes the PDF checks. A green headline must not imply
+  // publication clearance while the editor has work in Fix or Check.
+  const pending = (counts?.fix || 0) + (counts?.check || 0);
+  const review = scores.band === 'good' && pending > 0;
+  const excluded = scores.categories.flatMap(category => category.audits.filter(audit => audit.score == null));
+  const overall = { id: "overall", label: "Overall", score: scores.overall, band: review ? "pending" : scores.band };
   return <section className="score-gauges" aria-labelledby="score-gauges-title">
     <div className="score-gauges-lead">
       <Gauge category={overall} large />
       <div className="score-gauges-lead-text">
-        <h2 id="score-gauges-title" className="score-gauges-title">Overall score{overall.band ? <span className={`score-gauges-band score-gauges-band--${overall.band}`}>, {BAND_WORDS[overall.band]}</span> : null}</h2>
-        <p className="model-note">The average of People, AI and search, and Consistency. Uses {scores.decided} of {scores.total} checks; the rest couldn’t be decided and don’t count. Not an accessibility certificate.</p>
+        <h2 id="score-gauges-title" className="score-gauges-title">PDF score{review ? " · Review needed" : overall.band ? <span className={`score-gauges-band score-gauges-band--${overall.band}`}>, {BAND_WORDS[overall.band]}</span> : null}</h2>
+        <p className="model-note">{review && <strong>{pending === 1 ? '1 item needs' : `${pending} items need`} attention before publishing. </strong>}Based on {scores.decided} of {scores.total} checks. The score cannot verify facts or certify accessibility.</p>
       </div>
     </div>
+    {excluded.length > 0 && <details className="score-gauges-detail">
+      <summary>Why {excluded.length} {excluded.length === 1 ? 'check was' : 'checks were'} left out</summary>
+      <p className="model-note">These checks didn’t apply or couldn’t give a result. They don’t count as passes or failures.</p>
+      <ul>{excluded.map(audit => <li key={audit.id}>{audit.label}</li>)}</ul>
+    </details>}
     <div className="score-gauges-row">
-      {scores.categories.map(category => <Gauge key={category.id} category={category} />)}
+      {scores.categories.map(category => <Gauge key={category.id} category={review && category.band === "good" ? { ...category, band: "pending" } : category} />)}
       <div className="score-gauges-bonus">
-        <Gauge category={scores.bonus} bonus caption={<><span className="score-gauges-bonus-eyebrow">Bonus</span>{scores.bonus.label}</>} />
+        <Gauge category={scores.bonus} bonus caption={<><span className="score-gauges-bonus-eyebrow">Bonus</span>Reuse</>} />
       </div>
     </div>
+    <p className="model-note">“Consistency” covers selected checks and can miss conflicting figures. “AI and search” measures how easily tools can use this PDF, even when AI checks are off.</p>
     <details className="score-gauges-detail">
       <summary>How the scores are worked out</summary>
-      <p className="model-note">Each check has a weight; a score is the weighted share of its checks that passed. “Travels further” is a bonus for wider reuse and never enters the overall score. The weights are this tool’s judgement, not a standard.</p>
+      <p className="model-note">The overall score averages People, AI and search, and Consistency. Each category uses weighted checks and leaves out undecided results. “Reuse” covers extras like bookmarks and links. It doesn’t affect the overall score. The weights are this tool’s judgement, not a standard.</p>
       {[...scores.categories, scores.bonus].map(category => <section key={category.id}>
         <h3>{category.label}{category.score != null ? `: ${category.score}` : ""}</h3>
         <ul>{category.audits.map(audit => <li key={audit.id}><span>{audit.label}</span> <span className={`score-audit score-audit--${audit.score == null ? "none" : audit.score >= 1 ? "pass" : audit.score <= 0 ? "fail" : "partial"}`}>{auditMark(audit.score)}</span></li>)}</ul>

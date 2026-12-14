@@ -33,7 +33,10 @@ it('puts the bundled Partly prepared comparison in the concise PDF Check item fr
     expect(evidencePage).toContain('Text may be read in the wrong order');
     expect(evidencePage).toContain('Page 2, order the text is drawn: steps 1, 2, 3, 4.');
     expect(evidencePage).toContain('Neither recovered order proves the intended reading order.');
-    expect(evidencePage).toContain('What to change:');
+    const [fixes, checks] = text.split('Check (3)');
+    expect(fixes).toContain('What to change:');
+    expect(checks.match(/What to check:/g)).toHaveLength(3);
+    expect(checks).not.toContain('What to change:');
     expect(pages.join(' ')).not.toContain('Technical appendix');
   }finally{await task.destroy();}
 });

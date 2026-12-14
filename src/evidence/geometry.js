@@ -28,7 +28,9 @@ export function cropBounds(quad,viewport,padding=28) {
 export function evidenceCropBounds(report, target, viewport) {
   if (target.wholePage) return { x: 0, y: 0, width: viewport.width, height: viewport.height, points: [], regionCount: 0, pageContext: true };
   const quads = targetQuads(report, target);
-  const located = quads.length ? cropBounds(quads[0], viewport) : null;
+  // Leave room for a nearby caption in the handoff without widening the highlighted region or model input.
+  const padding = target.figureContext && !target.clean ? 56 : 28;
+  const located = quads.length ? cropBounds(quads[0], viewport, padding) : null;
   if (located) return { ...located, regionCount: quads.length, pageContext: false };
   if (!target.contextPage) return null;
   return { x: 0, y: 0, width: viewport.width, height: viewport.height, points: [], regionCount: 0, pageContext: true };

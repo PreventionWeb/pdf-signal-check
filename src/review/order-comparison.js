@@ -40,11 +40,11 @@ export function orderComparisonData(report) {
       const previous = sequence[index - 1];
       if (drawingDetector) return entry.step < previous.step ? [{ from: previous.key, to: entry.key, lane: 'drawing',
         text: `Drawing order jumps backwards: ${previous.step} → ${entry.step}.`,
-        plain: `Tools that read text in drawing order get step ${previous.step} before step ${entry.step}. Screen readers follow the tags and are fine here.` }] : [];
+        plain: `Tools that read text in drawing order get step ${previous.step} before step ${entry.step}. The numbered steps are in sequence in the tags.` }] : [];
       if (numbered && entry.step <= previous.step) return [{ from: previous.key, to: entry.key,
         text: entry.step === previous.step ? `Tag-tree order repeats step ${entry.step}.` : `Tag-tree order jumps backwards: ${previous.step} → ${entry.step}.`,
-        plain: entry.step === previous.step ? `Screen readers reach step ${entry.step} twice.` : `Screen readers jump from step ${previous.step} back to step ${entry.step}.` }];
-      if (!numbered && entry.y > previous.y + 30) return [{ from: previous.key, to: entry.key, text: 'Tag-tree order moves upward between these headings.', plain: 'Screen readers move back up the page between these headings.' }];
+        plain: entry.step === previous.step ? `The tags repeat step ${entry.step}.` : `The tags jump from step ${previous.step} back to step ${entry.step}.` }];
+      if (!numbered && entry.y > previous.y + 30) return [{ from: previous.key, to: entry.key, text: 'Tag-tree order moves upward between these headings.', plain: 'The tags lead back up the page between these headings.' }];
       return [];
     });
     if (!anomalies.length) continue;
@@ -61,4 +61,9 @@ export function orderComparisonData(report) {
       omittedItems: entries.length - selected.length, omittedFindings: findings.length - 1 };
   }
   return unavailable('An illustration is unavailable: this result does not contain a uniquely aligned set of located headings in both recovered sequences. Inspect the recovered text and page; intended order remains unverified.');
+}
+
+/** The side-by-side comparison may use a later finding with better evidence. */
+export function orderReviewPage(report, data = orderComparisonData(report)) {
+  return data.available ? data.page : report.readingOrder?.findings?.[0]?.page || 1;
 }

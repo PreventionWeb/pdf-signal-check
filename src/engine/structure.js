@@ -1,3 +1,4 @@
+import { AnalysisLimitError, LIMITS } from './limits.js';
 import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRef, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 
 const roles = new Set('Document Part Art Sect Div BlockQuote Caption TOC TOCI Index NonStruct Private P H H1 H2 H3 H4 H5 H6 L LI Lbl LBody Table TR TH TD THead TBody TFoot Span Quote Note Reference BibEntry Code Link Annot Ruby RB RT RP Warichu WT WP Figure Formula Form'.split(' '));
@@ -22,7 +23,7 @@ export function inspectStructure(doc) {
   const parentEntries = new Map(), seenNums = new Set();
   let visits = 0;
   function numberTree(value, depth = 0) {
-    if (++visits > 50000 || depth > 100) throw new Error('Parent tree traversal limit reached.');
+    if (++visits > 50000 || depth > 100) throw new AnalysisLimitError('Parent tree traversal limit reached.');
     const d = resolve(value);
     if (!(d instanceof PDFDict) || seenNums.has(d)) { errors.push('Invalid or cyclic parent number tree.'); return; }
     seenNums.add(d);
@@ -53,7 +54,9 @@ export function inspectStructure(doc) {
     }
   }
   function walk(value, parent, inheritedPage, depth = 0, owner = null) {
-    if (++visits > 50000 || depth > 100) throw new Error('Structure traversal limit reached.');
+    // Counts arrays and content references as well as structure elements.
+    // The parent number tree and independent feature walk retain their own caps.
+    if (++visits > LIMITS.maxStructureVisits || depth > 100) throw new AnalysisLimitError('Structure traversal limit reached.');
     const o = resolve(value);
     if (o instanceof PDFArray) { for (const k of o.asArray()) walk(k, parent, inheritedPage, depth + 1, owner); return; }
     if (o instanceof PDFNumber) {
@@ -105,11 +108,13 @@ export function unsupportedFeatures(doc, { onContentError = () => {} } = {}) {
   const reasons = [];
   const seen = new Set();
   function inspect(value, depth = 0) {
-    const resolved = value instanceof PDFRef ? doc.context.lookup(value) : value;
-    const o = resolved instanceof PDFRawStream ? resolved.dict : resolved;
+    // Every indirect object is inspected as a root below. Following its
+    // references here would count sibling links as direct nesting depth.
+    if (value instanceof PDFRef) return;
+    const o = value instanceof PDFRawStream ? value.dict : value;
     if (!(o instanceof PDFDict) && !(o instanceof PDFArray)) return;
     if (seen.has(o)) return;
-    if (depth > 100 || seen.size > 50000) throw new Error('Feature inspection traversal limit reached.');
+    if (depth > 100 || seen.size >= LIMITS.maxFeatureObjects) throw new AnalysisLimitError('Feature inspection traversal limit reached.');
     seen.add(o);
     if (o instanceof PDFArray) { o.asArray().forEach(x => inspect(x, depth + 1)); return; }
     const subtype = name(o.get(PDFName.of('Subtype')));
