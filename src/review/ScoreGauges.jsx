@@ -46,7 +46,7 @@ export function ScoreGauges({ scores, counts }) {
         <Gauge category={scores.bonus} bonus caption={<><span className="score-gauges-bonus-eyebrow">Bonus</span>Reuse</>} />
       </div>
     </div>
-    <p className="model-note">“AI and search” measures how easily tools can use this PDF, even when AI checks are off.</p>
+    <p className="model-note">“Consistency” covers selected checks and can miss conflicting figures. “AI and search” measures how easily tools can use this PDF, even when AI checks are off.</p>
     <details className="score-gauges-detail">
       <summary>How the scores are worked out</summary>
       <p className="model-note">The overall score averages People, AI and search, and Consistency. Each category uses weighted checks and leaves out undecided results. “Reuse” covers extras like bookmarks and links. It doesn’t affect the overall score. The weights are this tool’s judgement, not a standard.</p>

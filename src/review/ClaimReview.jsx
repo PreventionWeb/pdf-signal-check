@@ -243,7 +243,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     {editing && <><p>Editing a decision for “{result.query}”</p><Button onClick={() => reset('Edit cancelled.')}>Cancel edit</Button></>}
     {result && <>
       {result.source && <><strong>Summary to verify</strong><p>{result.source.prompt}</p><Passage target={result.source} onInspect={onInspect} compare /></>}
-      {result.matches.length > 0 && <p>{result.source ? 'The summary is included automatically.' : 'Do the dates, groups and units agree?'} Select up to two excerpts. The handoff includes the nearby text shown with each selection.</p>}
+      {result.matches.length > 0 && <p>{result.source ? 'The handoff includes the summary claim.' : 'Do the dates, groups and units agree?'} Choose up to two supporting excerpts with their nearby text.</p>}
       <div className="heading-review-list">
         {excerpts.map(renderExcerpt)}
         {wider.length > 0 && <details key={result.query} open={editing && wider.some(p => editing.selected.includes(p)) || undefined}>
@@ -261,6 +261,8 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
         </details>}
       <Select id="claim-action" label="What should the designer do?" value={action}
         options={actions} onChange={event => setAction(event.target.value)} />
+      {action === 'hold' && <p className="model-note">Ask which figure or wording the source supports. The designer will wait for confirmation.</p>}
+      {action === 'replace' && <p className="model-note">Enter the exact approved text the designer should use.</p>}
       <Textarea value={question} onChange={event => setNotes({ ...notes, [action]: event.target.value })} id="author-note"
         label={action === 'replace' ? 'Approved replacement wording' : action === 'keep' ? 'Note for the designer (optional)' : 'Question for the author'}
         rows={3} spellCheck={false} />

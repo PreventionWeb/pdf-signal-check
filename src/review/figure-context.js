@@ -134,7 +134,7 @@ export function figureContext(query, wanted, years, best) {
     const phrase = b.left.split(/,|\band\b/i).at(-1) + ' ' + b.right.split(/,|\b(?:and|against|versus|compared)\b/i)[0];
     if (!forecast.test(query) && outcome.test(query) && forecast.test(phrase)) return {
       title: 'Check the forecast',
-      detail: `Is ${label} a prediction or a measured result? Check which number actually occurred.`,
+      detail: `Is ${label} a forecast or a measured result? Ask for the actual figure or describe it as a forecast.`,
     };
     if (!old.test(query) && found.length > 1 && (old.test(b.left.split(/,|\band\b/i).at(-1)) || /^\s*(?:in|from) the (?:previous|earlier|prior)\b/i.test(b.right) ||
         /\bfrom\s*$/i.test(b.left) && /\bto\s*$/i.test(b.right) && /\b(?:revised|updated|edition)\b/i.test(sentence))) return {
@@ -146,7 +146,7 @@ export function figureContext(query, wanted, years, best) {
         !/\b(?:alone|only|out of|subset)\b/i.test(query);
     if (subset || differentCoverage(claim, match, query, sentence, found)) return {
       title: 'Check the group',
-      detail: `Does ${label} describe a smaller group or the whole population in the claim?`,
+      detail: `Does ${label} apply to the whole group? Ask the author to confirm who was counted and name that group in the summary.`,
     };
   }
   return null;

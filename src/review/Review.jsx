@@ -276,20 +276,23 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     if (narrow || kind === "summary") requestFocus(value => value + 1);
   };
   const lead = (open = openSpecial) => <>
-    <ResultHero comparisons={pending.length > 0 && <>
-      <p><strong>Optional editorial review</strong><br />
-        {guide.rows.length} summary {guide.rows.length === 1 ? "claim" : "claims"} outside the PDF issue count.</p>
+    <ResultHero comparisons={(pending.length > 0 || guide.held > 0) && <div className="editorial-priority">
+      <p><strong>Before publishing</strong><br />
+        {guide.held > 0 && <>{guide.held} {guide.held === 1 ? "claim is" : "claims are"} on hold for the author. </>}
+        {pending.length > 0 && <>Figures in {pending.length} of {guide.rows.length} selected summary claims may need a closer look. </>}
+        The PDF score doesn’t verify facts.</p>
       <Button onClick={() => {
+        if (!pending.length) return open("summary");
         inviteRef.current?.scrollIntoView({ block: "start" });
         inviteRef.current?.querySelector("button")?.focus({ preventScroll: true });
-      }}>Compare {pending.length} suggested {pending.length === 1 ? "claim" : "claims"}</Button>
-    </>} hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
+      }}>{pending.length ? `See ${pending.length} suggested ${pending.length === 1 ? "comparison" : "comparisons"}` : "Review saved decisions"}</Button>
+    </div>} hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
     {guide.rows.length > 0 && <section ref={inviteRef} className="summary-invite">
-      <strong>Before publishing</strong>
+      <strong>Check the summary</strong>
       {pending.length > 0 && <>
-        <p>Start with these suggested comparisons or review the selected claims in page order.</p>
+        <p>Choose a claim to compare the original wording, or review the list in page order.</p>
         {pending.map(result => <button key={summaryId(result.source)} type="button" className="claim-source"
           onClick={() => open("summary", result)}>
           <b>{result.matches[0].guidance.title} · Pages {result.source.page} and {result.matches[0].page}</b><br />
@@ -299,7 +302,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
       <Button onClick={() => open("summary")}>Review summary claims ({guide.rows.length})</Button>
       <p>{guide.done} of {guide.rows.length} decisions recorded{guide.held > 0 && ` · ${guide.held} held for the author`}</p>
       {suggestions === null && guide.done < guide.rows.length && <p>Automatic comparisons aren’t available for this review. You can still compare claims one at a time.</p>}
-      This optional review covers selected statements and doesn’t affect the score.
+      These comparisons are separate from PDF issues. Your decisions go in the designer handoff, outside the PDF fix list.
     </section>}
     <ScoreGauges scores={scores} counts={overview.counts} />
     <AIComparisonOffer state={state} controller={controller} />

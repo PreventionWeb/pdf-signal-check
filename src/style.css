@@ -1126,3 +1126,5 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
   }
   .page-pins-box.is-selected { border-width: 1px; }
 }
+.result-hero .editorial-priority { margin-block: 16px; padding-block: 8px 16px; border-block: 1px solid rgb(var(--mg-color-neutral-0) / .4); }
+.result-hero .editorial-priority .mg-button { white-space: normal; }
