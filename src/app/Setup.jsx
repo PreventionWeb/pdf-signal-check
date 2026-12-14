@@ -46,6 +46,7 @@ export function Setup({ controller, calibrationRef, batchBusy, canCalibrate }) {
         <Checkbox id="setup-standard" name="setup-standard" checked disabled label="Standard checks (always on)" />
         <div className="setup-check-description">
           <p>Looks for missing document details, broken text structure, reading-order clues, missing image descriptions and inconsistent values. Uses fixed rules, with no AI download.</p>
+          {snapshot.pendingSetupLabel && textAI && <Button disabled={batchBusy} onClick={() => controller.skipSetupForCurrentIntake()}>Use standard checks only</Button>}
         </div>
       </div>
       <div className="setup-check-option">
@@ -61,14 +62,14 @@ export function Setup({ controller, calibrationRef, batchBusy, canCalibrate }) {
           onChange={event => { setImageAI(event.target.checked); if (event.target.checked) setTextAI(true); }} label="AI image checks" />
         <div className="setup-check-description">
           <p className="setup-check-meta"><strong>{IMAGE_MODEL.download}</strong> download, plus <strong>{IMAGE_MODEL.descriptionDownload}</strong> for photo-description comparisons.</p>
-          <p>Image checks classify some graphics and compare photo descriptions with pictures. They cannot read chart values or judge chart meaning, and can be wrong.</p>
+          <p>Selecting image checks also selects AI text checks. Image checks classify some graphics and compare photo descriptions with pictures. They cannot read chart values or judge chart meaning, and can be wrong.</p>
         </div>
       </div>
       {!textAI && !snapshot.pendingSetupLabel ? <p className="model-note">AI permission will be removed. Your next PDF will ask again.</p>
         : <Checkbox id="setup-remember" name="setup-remember" checked={remember} disabled={batchBusy || !textAI}
           onChange={event => setRemember(event.target.checked)} label="Use these settings each time" />}
       <Actions>
-        <Button variant="primary" disabled={batchBusy} onClick={consentAndTest}>{textAI ? 'Continue' : 'Continue without AI'}</Button>
+        <Button variant="primary" disabled={batchBusy} onClick={consentAndTest}>{textAI ? 'Allow AI downloads and continue' : 'Continue without AI'}</Button>
       </Actions>
     </>}
   </div>;
