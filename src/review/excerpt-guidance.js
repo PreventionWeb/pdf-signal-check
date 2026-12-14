@@ -1,3 +1,4 @@
+import { figureContext } from './figure-context.js';
 import { claimToken, normalizeTerm } from './claim-evidence.js';
 
 // Describe what the editor can see in the quoted text only. A matching
@@ -15,7 +16,7 @@ function figures(text) {
     if (!/^\d/.test(value) || year.test(value)) continue;
     if (/\b(?:chapter|section|figure|table|page|appendix)\s*$/i.test(text.slice(0, match.index))) continue;
     const percent = percentage.test(text.slice(match.index + match[0].length));
-    values.push({ value, percent, label: match[0] + (percent ? '%' : '') });
+    values.push({ index: match.index, raw: match[0], value, percent, label: match[0] + (percent ? '%' : '') });
   }
   return values;
 }
@@ -34,7 +35,7 @@ export function excerptGuidance(query, text) {
     const found = figures(sentence);
     const shared = wanted.filter(a => found.some(b => a.value === b.value));
     const sameFormat = shared.filter(a => found.some(b => a.value === b.value && a.percent === b.percent));
-    return { sentence, shared, sameFormat, years: words.filter(t => year.test(t)),
+    return { sentence, found, shared, sameFormat, years: words.filter(t => year.test(t)),
       overlap: new Set(words.filter(t => subjects.has(t))).size };
   });
   const best = sentences.sort((a, b) => b.sameFormat.length - a.sameFormat.length ||
@@ -51,6 +52,8 @@ export function excerptGuidance(query, text) {
   if (!best.sameFormat.length) return {
     title: 'Check the units', detail: `One passage uses a percentage for ${best.shared[0].value} and the other doesn’t. Compare the count and the percentage.`,
   };
+  const contextual = figureContext(query, wanted, years, best);
+  if (contextual) return contextual;
   if (years.length && best.years.length && !best.years.some(y => years.includes(y))) return {
     title: 'Check the year', detail: `The sentence with ${best.sameFormat[0].label} mentions ${best.years[0]}. The claim mentions ${years[0]}.`,
   };

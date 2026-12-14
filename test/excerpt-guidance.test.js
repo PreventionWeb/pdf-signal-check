@@ -36,3 +36,33 @@ test('keeps prompts out of keyword-only searches and preserves the exact excerpt
   expect(editorSearch(report, '65').matches[0].guidance).toBeUndefined();
   expect(editorSearch(report, claim, null, false).matches[0].guidance).toBeUndefined();
 });
+
+test('keeps dates, forecasts and previous totals with the right count', () => {
+  const draft = 'In 2024, teams reached 83 villages.';
+  const hint = text => excerptGuidance(draft, text)?.title;
+  expect(hint('Teams reached 83 villages in 2023 and 90 in 2024.')).toBe('Check the year');
+  expect(hint('In 2023, teams reached 90 villages and in 2024, they reached 83.')).not.toBe('Check the year');
+  expect(hint('Teams expected to reach 83 villages but reached 65.')).toBe('Check the forecast');
+  expect(hint('Teams reached 83 villages, compared with a forecast of 65.')).not.toBe('Check the forecast');
+  expect(hint('The previous count of 83 villages fell to 65.')).toBe('Check the edition');
+  expect(hint('Teams reached 83 villages, compared with the previous total of 65.')).not.toBe('Check the edition');
+});
+
+test('distinguishes scales and subsets without resolving ambiguous repeated numbers', () => {
+  const cost = 'The grant covered 1.5 billion euros.';
+  expect(excerptGuidance(cost, 'The grant was 1.5 million euros.').title).toBe('Check the scale');
+  expect(excerptGuidance(cost, 'The grant rose from 1.5 million to 1.5 billion euros.').title).not.toBe('Check the scale');
+  const group = 'In total, 35 clinics opened.';
+  expect(excerptGuidance(group, 'The capital alone opened 35 clinics out of 90.').title).toBe('Check the group');
+  expect(excerptGuidance(group, 'Of the 90 planned clinics, 35 opened.').title).not.toBe('Check the group');
+});
+
+test('offers a clean prose quote while retaining chart-only search terms and original context', () => {
+  const text = 'The project opened 19 village clinics.';
+  const blocks = [text, 'Village clinics', '19', '0', '25'].map((text,id) => ({ id, text, role:id ? 'Figure' : 'P' }));
+  const search = text => editorSearch({pages:[{number:2,blocks}]}, '', {page:1,text}).matches;
+  const matches = search('The project opened 91 village clinics.');
+  expect(matches[0]).toMatchObject({text, blockIds:[0]});
+  expect(matches.some(m => m.widerContext && m.text.endsWith('19 0 25'))).toBe(true);
+  expect(search('The project opened 25 village clinics.')[0].text).toContain('25');
+});

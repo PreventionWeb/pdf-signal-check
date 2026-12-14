@@ -105,6 +105,24 @@ export function contrastHint(query, text) {
   return null;
 }
 
+// A search window can include chart ticks after a complete paragraph.
+// Keep the original window available, but offer a precise prose citation
+// when the paragraph itself contains the matching terms.
+function beforeFigure(page, hit, terms) {
+  if (hit.displayText || hit.blockIds.length < 2) return null;
+  const ids = new Set(hit.blockIds);
+  const blocks = page.blocks.filter(b => ids.has(b.id));
+  const end = blocks.findIndex(b => b.role === 'Figure');
+  if (end < 1 || blocks[end - 1].role !== 'P' || blocks.slice(end).some(b => b.role !== 'Figure') ||
+      blocks.map(b => b.text).join(' ') !== hit.text) return null;
+  const prose = blocks.slice(0, end);
+  const text = prose.map(b => b.text).join(' ');
+  const present = new Set((text.match(claimToken) || []).map(normalizeTerm));
+  if (!/[.!?]$/.test(text) || !terms.some(t => present.has(t)) ||
+      (hit.text.match(claimToken) || []).some(t => terms.includes(normalizeTerm(t)) && !present.has(normalizeTerm(t)))) return null;
+  return { page: hit.page, text, blockIds: prose.map(b => b.id) };
+}
+
 export function editorSearch(report, input, source = null, includeRelated = true) {
   const query = source?.text || input.trim();
   const scope = source ? { pages: report.pages.filter(p => p.number !== source.page) } : report;
@@ -117,12 +135,15 @@ export function editorSearch(report, input, source = null, includeRelated = true
     for (const hit of [exact.matches[i], related?.matches?.[i]]) {
       if (!hit) continue;
       const page = scope.pages.find(p => p.number === hit.page);
-      const passage = source ? finishExcerpt(page, hit) : hit;
-      const key = JSON.stringify([passage.page, passage.blockIds, passage.text]);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const context = nearby(page, passage);
-      matches.push({ ...passage, passageIndex: matches.length, context, contrast: contrastHint(query, passage.text) });
+      const focused = source && beforeFigure(page, hit, exact.terms);
+      for (const passage of [focused, source ? finishExcerpt(page, hit) : hit]) {
+        if (!passage) continue;
+        const key = JSON.stringify([passage.page, passage.blockIds, passage.text]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const context = nearby(page, passage);
+        matches.push({ ...passage, passageIndex: matches.length, context, contrast: contrastHint(query, passage.text) });
+      }
     }
   }
   // Put a comparison prompt first, then prefer an excerpt that carries a
