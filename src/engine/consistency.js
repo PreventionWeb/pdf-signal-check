@@ -341,7 +341,7 @@ export function factSentences(report, { standard = false } = {}) {
       const context = [contexts[0], sameBlock && previous.text.length <= 320 ? previous.text : null].filter(Boolean).join(' · ').slice(0, 480);
       return { ...sentence, ...(context ? { context } : {}) };
     }).filter(Boolean) };
-  }), standard ? { ...FACT_LIMITS, minCharacters: 20 } : FACT_LIMITS);
+  }), standard ? { ...FACT_LIMITS, minCharacters: 20 } : FACT_LIMITS, standard);
 }
 /** Keep compact statements in the rules without changing the model's input budget. */
 function sameFactRules(report) {

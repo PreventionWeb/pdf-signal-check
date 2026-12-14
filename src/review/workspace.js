@@ -605,6 +605,32 @@ export function consistencyLine(finding) {
   return `${ROLES[item.left.role]} “${quote(item.left.text)}”; ${ROLES[item.right.role]} “${quote(item.right.text)}”: ${kind}`;
 }
 /** Plain-language task for a consistency advisory: what disagrees, and the single change to make. */
+function rateTask({ base, claim, calculated }) {
+  const format = value => value.toLocaleString('en-US', { maximumFractionDigits: 3 });
+  const result = value => {
+    const rounded = Number(value.toFixed(3));
+    if (rounded === 0 && value !== 0) return 'less than 0.001%';
+    return `${Math.abs(rounded - value) > 1e-9 ? 'about ' : ''}${format(rounded)}%`;
+  };
+  if ('part' in base) {
+    const share = `${format(base.part)} of ${format(base.total)}`;
+    if (claim.total) return [`Check “all ${format(base.total)}” against “${share}”`,
+      `One passage says the entire group. The other gives a count of ${share}.`,
+      'Check the records for the same group and period. If only part of the group qualified, give the verified count in the summary.',
+      'A claim about everyone can hide people or places left out.'];
+    return [`Check ${format(claim.value)}% against ${share}`, `${share} is ${result(calculated)}. The other passage reports ${format(claim.value)}%.`,
+      'Confirm the group, dates and total with the author. Check whether the percentage was weighted. If both passages use the same basis, reconcile them against the source records.',
+      'A share of a sample can differ from a share of the whole population.'];
+  }
+  const points = Number((base.end - base.start).toFixed(3));
+  const difference = `${format(Math.abs(points))} percentage point${Math.abs(points) === 1 ? '' : 's'}`;
+  const relative = base.start ? ` That is a ${points > 0 ? 'rise' : 'fall'} of ${result(Math.abs(100 * points / base.start))} relative to the starting value.` : '';
+  return ['Check the percentage change',
+    `Going from ${format(base.start)}% to ${format(base.end)}% is a ${points > 0 ? 'rise' : 'fall'} of ${difference}.${relative}`,
+    'Verify the starting value and dates. Use percentage points for the difference between rates, or percent for the change relative to the starting value.',
+    'A change in percentage points and a relative change answer different questions.'];
+}
+
 function consistencyTask(finding) {
   const path = finding.source?.path || '';
   if (!path.startsWith('consistency.') && !path.startsWith('review.consistency')) return null;
@@ -634,6 +660,12 @@ function consistencyTask(finding) {
   if (/^contents-/.test(item.kind)) return task(finding.category === 'uncertain' ? 'A contents entry the tool couldn’t match' : 'The contents don’t match the page',
     contentsLine(item, finding), 'Update the table of contents in the source document so it matches the headings, then export again.', contentsWhy);
   if (item.kind === 'same-fact') {
+    if (item.method === 'different-populations') return task(
+      `Check who the ${item.values[0].a}% refers to`,
+      `One passage describes ${item.sample} ${item.population}. The other applies the same percentage to all ${item.population}.`,
+      'Check whether the sample represents the whole group. If the evidence only covers the sample, name that group in the summary.',
+      'A result for a sample may not apply to everyone.');
+    if (item.method === 'reported-rate') return task(...rateTask(item.calculation));
     const [value] = item.values, unit = value.unit === '%' ? '%' : ` ${value.unit}`;
     const opposite = item.method === 'opposite-trends';
     const number = n => Number.isInteger(n) ? n.toLocaleString('en-US') : String(n);

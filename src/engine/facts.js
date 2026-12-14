@@ -5,6 +5,7 @@
  */
 export const FACT_LIMITS = Object.freeze({ minCharacters: 40, maxCharacters: 320, maxPairs: 6, maxPairVisits: 50_000, maxPairChecks: 50_000, maxVectorOperations: 20_000_000 });
 
+import { ratePattern, compareRates } from './reported-rates.js';
 import { readQuantities, scopedQuantities, comparableQuantities, hasRange } from './facts-scope.js';
 
 const CITATION = /\bet al\b|\bibid\b|\bdoi\b|https?:|www\.|\bvol\.|\bpp?\.\s*\d|isbn|issn|\(\s*(?:19|20)\d{2}[a-z]?\s*\)|,\s*(?:19|20)\d{2}[a-z]?\.?$/i;
@@ -16,13 +17,13 @@ export function quantities(text) {
 }
 
 /** Sentences stating a quantity, outside references, captions and contents lines. */
-export function factCandidates(sentencesByPage, limits = FACT_LIMITS) {
+export function factCandidates(sentencesByPage, limits = FACT_LIMITS, includeRates = false) {
   const candidates = [];
   for (const { page, sentences } of sentencesByPage) for (const sentence of sentences) {
     const text = sentence.text;
     if (text.length < limits.minCharacters || text.length > limits.maxCharacters || CITATION.test(text) || CAPTION.test(text) || LEADERS.test(text)) continue;
     const stated = quantities(text);
-    if (stated.length) candidates.push({ page, text, blockIds: sentence.blockIds, quantities: stated, ...(sentence.context ? { context: sentence.context } : {}) });
+    if (stated.length || (includeRates && ratePattern(sentence))) candidates.push({ page, text, blockIds: sentence.blockIds, quantities: stated, ...(sentence.context ? { context: sentence.context } : {}) });
   }
   return candidates;
 }
@@ -130,24 +131,38 @@ function countTemplate(text, start) {
 }
 
 export function standardFactSelection(candidates, title, limits = FACT_LIMITS) {
-  return groupedSelection(candidates, limits, source => standardPattern(source, title));
+  return groupedSelection(candidates, limits, source => standardPattern(source, title), true);
 }
 
 /** Rules preserve group insertion order, then source i/j order; stop as soon as maxPairs is met. */
-function groupedSelection(candidates, limits, pattern) {
+function groupedSelection(candidates, limits, pattern, includeRates = false) {
   const { bounds, coverage, stop, check, parsed } = selection(candidates, limits), groups = new Map(), pairs = [];
+  const rates = new Map();
   for (const source of candidates) {
     const entry = pattern(source);
-    if (!groups.has(entry.key)) groups.set(entry.key, []);
-    groups.get(entry.key).push({ ...entry, source });
+    if (source.quantities?.length !== 0 || !includeRates) {
+      if (!groups.has(entry.key)) groups.set(entry.key, []);
+      groups.get(entry.key).push({ ...entry, source });
+    }
+    const rate = includeRates && ratePattern(entry.fact);
+    if (rate) for (const comparison of rate.scope ? [rate, rate.scope] : [rate]) {
+      if (!rates.has(comparison.key)) rates.set(comparison.key, []);
+      rates.get(comparison.key).push({ rate: comparison, source });
+    }
   }
-  outer: for (const group of groups.values()) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {
+  outer: for (const group of [...groups.values(), ...rates.values()]) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {
     if (pairs.length >= bounds.maxPairs) { stop('result-limit'); break outer; }
     if (coverage.pairVisits >= bounds.maxPairVisits) { stop('pair-visit-limit'); break outer; }
     coverage.pairVisits++;
     const left = group[i], right = group[j], a = left.source, b = right.source;
     if (a.page === b.page) continue;
     if (coverage.pairChecks >= bounds.maxPairChecks) { stop('scope-check-limit'); break outer; }
+    if (left.rate) {
+      coverage.pairChecks++;
+      const result = compareRates(left.rate, right.rate);
+      if (result) pairs.push({ a, b, ...result });
+      continue;
+    }
     if (left.direction && left.direction !== right.direction) {
       coverage.pairChecks++;
       const [x] = parsed(left.fact), [y] = parsed(right.fact);
