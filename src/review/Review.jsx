@@ -20,6 +20,7 @@ import { FigureContext } from "./FigureContext.jsx";
 import { FigureGroup } from "./FigureGroup.jsx";
 import { ConsistencyDetail } from "./ConsistencyDetail.jsx";
 import { ResultHero } from "./ResultHero.jsx";
+import { pairId, relatedStatements } from "./claim-evidence.js";
 import { ClaimReview } from "./ClaimReview.jsx";
 import { ScoreGauges } from "./ScoreGauges.jsx";
 import { pdfScores } from "./scores.js";
@@ -56,6 +57,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     [focus, setFocus] = useState(null),
     [drawerOpen, setDrawerOpen] = useState(false),
     // Inbox-style selection: the Overview and Technical details entries, or null when an issue is selected.
+    [initialPair, setInitialPair] = useState(null),
     [special, setSpecial] = useState("overview"),
     // Below 1200 px there is no third pane, so the summary leads the main column instead of being an inbox entry (below 820 px the list is a bottom sheet).
     summaryLeads = useMedia("(max-width: 1199px)"),
@@ -67,6 +69,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     detailRef = useRef(null);
   const { issueId } = state.reviewCursor;
   const groups = useMemo(() => reviewGroups(normalized.findings), [normalized]);
+  const hasSuggestions = useMemo(() => relatedStatements(report).length > 0, [report]);
   const overview = { ...reviewSummary(report, groups), checkedWith: checkedWith(report) };
   const scores = useMemo(() => pdfScores(report), [report]);
   const { buckets } = overview;
@@ -134,6 +137,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   }, [focusRequest]);
   useEffect(() => setSpecial("overview"), [state.sourceKey]);
   const choose = (item, moveFocus = window.matchMedia("(max-width: 820px)").matches) => {
+    setInitialPair(null);
     setSpecial(null);
     if (moveFocus) requestFocus(value => value + 1);
     controller.setReviewCursor({ category: fixBucket(item), issueId: item.id });
@@ -216,6 +220,13 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
         <h3>{bucket === "unknown" ? "To check it yourself" : bucket === "check" ? "What to check" : "What to change"}</h3>
         <p>{card.change}</p>
       </section>}
+      {bucket === "check" && finding.comparison?.consistency?.kind === "same-fact" &&
+        <Button variant="primary" onClick={() => {
+          setInitialPair(finding.comparison.consistency);
+          setSpecial("claims");
+          requestFocus(value => value + 1);
+        }}>{decisions?.some(item => item.id === pairId(finding.comparison.consistency))
+          ? "Edit designer decision" : "Record a decision for the designer"}</Button>}
       <Actions className="fix-actions">
         <PlacePager places={places} index={placeIndex} onGo={index => inspect(places[index])}
           inline={!!(finding.members || finding.comparison?.figure || finding.comparison?.consistency?.kind === "same-fact")} />
@@ -244,7 +255,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   </>;
   // The summary heads the main column, beside the docked issue list.
   const lead = <>
-    <ResultHero overview={overview} file={file}
+    <ResultHero hasSuggestions={hasSuggestions} overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
     <ScoreGauges scores={scores} counts={overview.counts} />
@@ -252,14 +263,14 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     {!state.modelBusy && (["error", "not-run", "canceled"].includes(state.screeningAttempt?.status)) &&
       <Checks state={state} controller={controller} batchBusy={state.batchBusy} coverage={groups.coverage} showSettings={false} />}
   </>;
-  const pagesView = () => <PagePins entries={pinEntries} unknown={buckets.unknown} travel={buckets.travel} tips={buckets.tip} travelIntro={BUCKETS.travel.intro} limits={[...buckets.limits.map(reviewLimitText), ...STANDING_LIMITS]} report={report} file={file}
+  const pagesView = () => <PagePins hasSuggestions={hasSuggestions} entries={pinEntries} unknown={buckets.unknown} travel={buckets.travel} tips={buckets.tip} travelIntro={BUCKETS.travel.intro} limits={[...buckets.limits.map(reviewLimitText), ...STANDING_LIMITS]} report={report} file={file}
     selectedId={finding?.id} onSelect={(item, moveFocus) => choose(item, moveFocus)} focus={focus} onPageChange={setViewerPage}
-    lead={lead} special={summaryLeads && special === "overview" ? null : special} onSpecial={kind => { setSpecial(kind); if (narrow) requestFocus(value => value + 1); }} technical={technical} summaryLeads={summaryLeads}
+    lead={lead} special={summaryLeads && special === "overview" ? null : special} onSpecial={kind => { setInitialPair(null); setSpecial(kind); if (narrow) requestFocus(value => value + 1); }} technical={technical} summaryLeads={summaryLeads}
     detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "claims" ? "Check a claim" : special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
       <Button className="review-list-back" onClick={backToList}>Back to the list</Button>
       {special === "overview" && !summaryLeads ? lead
         : special === "claims" ? <PlaceContext.Provider value={placeContext}>
-          <ClaimReview decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={state.sourceKey} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
+          <ClaimReview initialPair={initialPair} decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={state.sourceKey} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
         </PlaceContext.Provider>
         : special === "technical" ? methodCard
         : special === "properties" ? <PropertiesPanel report={report} entries={pinEntries} onSelect={item => choose(item)} />

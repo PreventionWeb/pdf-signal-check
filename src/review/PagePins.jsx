@@ -18,7 +18,7 @@ const mobile = () => window.matchMedia("(max-width: 820px)").matches;
  * The fix list placed on the PDF pages. The grouped legend is the accessible equivalent of the page images; pins
  * are buttons. Numbers match the PDF download. The side panel shows the selected item's detail (passed in as `detail`).
  */
-export function PagePins({ entries, tips = [], unknown = [], travel = [], travelIntro = "", limits = [], report, file, selectedId, onSelect: select, detail, focus = null, onPageChange = () => {},
+export function PagePins({ hasSuggestions = false, entries, tips = [], unknown = [], travel = [], travelIntro = "", limits = [], report, file, selectedId, onSelect: select, detail, focus = null, onPageChange = () => {},
   lead = null, special = null, onSpecial = () => {}, technical = null, summaryLeads = false }) {
   const workspaceNode = useRef(null);
   // Docked panes must fit below the header before the document itself scrolls.
@@ -192,7 +192,7 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
         <h2 id="page-pins-title" className="mg-u-sr-only">Issues in this PDF</h2>
         {!summaryLeads && specialEntry("overview", "Overview", "Summary and downloads")}
         {specialEntry("properties", "Document properties", "Title, author, language and other saved details")}
-        {canSearch && specialEntry("claims", "Check a claim", "Compare passages and build a designer handoff")}
+        {canSearch && specialEntry("claims", "Check a claim", hasSuggestions ? "Review AI suggestions and build a designer handoff" : "Compare passages and build a designer handoff")}
         {!entries.length && <p className="fix-bucket-empty">Nothing to fix or check was found automatically.</p>}
         {["fix", "check"].map(bucket => {
           const items = entries.filter(entry => entry.bucket === bucket);
@@ -252,7 +252,7 @@ export function PagePins({ entries, tips = [], unknown = [], travel = [], travel
       <button type="button" aria-controls="page-pins-panel" aria-expanded={sheetOpen} onClick={() => setSheetOpen(open => !open)}>
         Issues ({entries.length}) <span aria-hidden="true">{sheetOpen ? "▾" : "▴"}</span>
       </button>
-      {canSearch && <button type="button" aria-controls="selected-item-analysis" onClick={() => chooseSpecial("claims")}>Check a claim</button>}
+      {canSearch && <button type="button" aria-controls="selected-item-analysis" onClick={() => chooseSpecial("claims")}>Check a claim{hasSuggestions && " · AI"}</button>}
     </div>
   </div>;
 }

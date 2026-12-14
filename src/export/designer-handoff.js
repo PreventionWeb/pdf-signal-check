@@ -28,10 +28,13 @@ export function designerHandoff(file, decisions) {
     for (const {result, target, note, selected} of items) {
       const { source } = result;
       lines.push([
-        [++index + '. ' + (source ? 'Summary on PDF page ' + source.page : 'Draft line or location'),
+        [++index + '. ' + (source ? 'Summary on PDF page ' + source.page : result.pair ? 'Compared passages' : 'Draft line or location'),
           source ? source.displayText || source.text : target.trim()].join('\n'),
         note.trim() && [caption, note.trim()].join('\n'),
-        ...selected.map(p => ['Supporting excerpt from PDF page ' + p.page, p.displayText || p.text].join('\n')),
+        ...selected.map((p, i) => [
+          result.pair ? 'Excerpt ' + (i + 1) + ' from PDF page ' + p.page : 'Supporting excerpt from PDF page ' + p.page,
+          p.displayText || p.text, result.pair && p.context && 'Context in the PDF — ' + p.context,
+        ].filter(Boolean).join('\n')),
         !selected.length && 'No supporting excerpt attached.',
       ].filter(Boolean).join('\n\n'));
     }

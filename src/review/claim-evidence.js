@@ -47,3 +47,8 @@ export function withRaisedLinks(report, passage) {
   }).join(' ');
   return displayText === passage.text ? passage : { ...passage, displayText };
 }
+
+// A rule and an AI suggestion can surface the same passages in opposite order.
+export function pairId({ a, b }) {
+  return JSON.stringify(['pair', ...[a, b].map(p => JSON.stringify([p.page, p.text])).sort()]);
+}

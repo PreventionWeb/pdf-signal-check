@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ClaimReview } from '../src/review/ClaimReview.jsx';
-import { findClaimEvidence } from '../src/review/claim-evidence.js';
+import { designerHandoff } from '../src/export/designer-handoff.js';
+import { findClaimEvidence, pairId } from '../src/review/claim-evidence.js';
 import { claimQuestion } from '../src/export/claim-question.js';
 import { quantities, similarPairSelection } from '../src/engine/facts.js';
 import { SEMANTIC_MODELS } from '../src/engine/models.js';
@@ -51,4 +52,26 @@ test('offers both sides of a recorded Granite suggestion only for completed, loc
   for (const candidate of candidates) expect(html.replace(/<\/?mark>/g, '')).toContain(candidate.text);
   for (const incomplete of [render(false, true), render(true, false), render(true, true, pages.slice(0, 1))])
     expect(incomplete).not.toContain('Harbor');
+});
+
+test('reopening a reversed comparison retains the approved side and avoids a second decision', () => {
+  const a = { page: 1, text: 'Reached 40 families.', context: 'Summary' };
+  const b = { page: 2, text: 'Reached 60 families.' };
+  const pair = { a, b };
+  const decision = {
+    id: pairId(pair), result: { pair }, selected: [a, b], side: '2', action: 'replace',
+    target: 'Replace excerpt 2 only', note: 'Reached 40 families in June.',
+  };
+  const html = renderToStaticMarkup(React.createElement(ClaimReview, {
+    report: { pages: [] }, decisions: [decision], initialPair: { a: b, b: a },
+  }));
+  expect(html).toContain(decision.note);
+  expect(html.indexOf('Excerpt 1 · Page 1')).toBeGreaterThan(0);
+  expect(html.indexOf('Excerpt 2 · Page 2')).toBeGreaterThan(html.indexOf('Excerpt 1 · Page 1'));
+  expect(html).not.toContain('claim-query');
+  expect(pairId({ a, b: { ...b, page: 3 } })).not.toBe(decision.id);
+  const text = designerHandoff({ name: 'Proof.pdf' }, [decision]);
+  expect(text).toContain('Replace excerpt 2 only\n\nApproved replacement\n' + decision.note);
+  expect(text).toContain('Excerpt 1 from PDF page 1\nReached 40 families.\nContext in the PDF — Summary');
+  expect(text).toContain('Excerpt 2 from PDF page 2\nReached 60 families.');
 });

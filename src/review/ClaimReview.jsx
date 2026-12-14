@@ -4,10 +4,11 @@ import { Button, Checkbox, Select } from '../ui/react.jsx';
 import { claimQuestion } from '../export/claim-question.js';
 import { downloadBlob } from '../export/download.js';
 import { safeFilename } from '../export/snapshot.js';
-import { claimToken, normalizeTerm, findClaimEvidence, relatedStatements } from './claim-evidence.js';
+import { claimToken, normalizeTerm, findClaimEvidence, pairId, relatedStatements } from './claim-evidence.js';
 import { summaryChoices, findRelatedPassages } from './summary-evidence.js';
 import { actions, orderedDecisions } from '../export/designer-handoff.js';
 import { ClaimDecisions } from './ClaimDecisions.jsx';
+import { PairDecision } from './PairDecision.jsx';
 import { ShowOnPage } from './places.jsx';
 
 function Passage({ target, terms = [], onInspect, number, compare = false, children }) {
@@ -21,7 +22,8 @@ function Passage({ target, terms = [], onInspect, number, compare = false, child
   </section>;
 }
 
-export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow, decisions = [], setDecisions }) {
+export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow, decisions = [], setDecisions, initialPair = null }) {
+  const [pair, setPair] = useState(initialPair);
   const [input, setInput] = useState('');
   const choices = useMemo(() => summaryChoices(report), [report]);
   const [related, setRelated] = useState(false);
@@ -52,11 +54,15 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     setTarget('');
     setAction('hold');
     setError('');
-    setNotice(message);
+    returnToHandoff(message);
+  };
+  const openPair = value => {
+    setPair(value);
     onClear();
-    requestAnimationFrame(() => document.getElementById('decisions-heading')?.focus());
+    requestAnimationFrame(() => titleRef.current?.focus());
   };
   const edit = item => {
+    if (item.result.pair) return openPair(item.result.pair);
     setEditing(item);
     setResult(item.result);
     setSource(item.result.source || null);
@@ -71,21 +77,52 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     onClear();
     requestAnimationFrame(() => status.current?.scrollIntoView({ block: 'start' }));
   };
-  const record = () => {
-    const item = { id: identity, action, result, target, note: question, selected };
+  const returnToHandoff = message => {
+    setPair(null);
+    setNotice(message);
+    onClear();
+    requestAnimationFrame(() => document.getElementById('decisions-heading')?.focus());
+  };
+  const record = (item, editing) => {
     setDecisions(orderedDecisions(editing ? decisions.map(existing => existing === editing ? item : existing) : [...decisions, item]));
-    reset(editing ? 'Decision updated.' : 'Decision added. Check another claim below or download the handoff.');
+    const finish = item.result.pair ? returnToHandoff : reset;
+    finish(editing ? 'Decision updated.' : 'Decision added. Check another claim below or download the handoff.');
   };
   const changed = result && (!!result.related !== (!!source || related) || input.trim() !== result.query.trim() || source !== (result.source || null));
   const save = (query, passages, note, original) => {
     const text = claimQuestion(file, query, passages, note, original);
     downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), safeFilename(file.name) + '-author-question.txt');
   };
+  if (pair) {
+    const existing = decisions.find(item => item.id === pairId(pair));
+    return <article className="claim-review">
+      <h2 className="review-detail-title" tabIndex={-1} ref={titleRef}>{existing ? 'Edit designer decision' : 'Decision for the designer'}</h2>
+      <PairDecision pair={pair} existing={existing} onSave={item => record(item, existing)}
+        onCancel={() => returnToHandoff('Decision cancelled.')}
+        renderPassage={(p, number) => <Passage key={number} target={p} number={number} compare onInspect={onInspect}>
+          <strong>Excerpt {number} · Page {p.page}</strong>
+        </Passage>} />
+    </article>;
+  }
   return <article className="claim-review">
     <h2 className="review-detail-title" tabIndex={-1} ref={titleRef}>Check a claim</h2>
     <p>Compare a draft sentence with the PDF. Check the original page for footnotes and column order.</p>
     <ClaimDecisions file={file} items={decisions} editing={editing} notice={notice}
       onEdit={edit} onRemove={item => { setDecisions(decisions.filter(d => d !== item)); setNotice('Decision removed.'); }} />
+    {!editing && pairs.length > 0 && <details>
+      <summary>Related passages found by AI ({pairs.length})</summary>
+      <p>These experimental suggestions come from the earlier PDF check. They’re separate from your search. Could different dates, groups or units explain the figures?</p>
+      {pairs.map(({ a, b, values = [] }, index) => <section key={index} className="heading-review-list">
+        <h3>Pages {a.page} and {b.page}</h3>
+        <Passage target={a} terms={values.map(v => String(v.a))} onInspect={onInspect} />
+        <Passage target={b} terms={values.map(v => String(v.b))} onInspect={onInspect} />
+        <Button onClick={() => openPair(pairs[index])}>
+          {decisions.some(item => item.id === pairId(pairs[index]))
+            ? 'Edit designer decision' : 'Record a decision for the designer'}
+        </Button>
+        <Button onClick={() => save('', [a, b])}>Save this pair for the author (.txt)</Button>
+      </section>)}
+    </details>}
     {!editing && choices.length > 0 && <details>
       <summary>Compare a statement from this PDF’s summary</summary>
       <p>Choose a short passage to look for related wording on other pages. Up to 12 passages from labelled summaries are shown.</p>
@@ -155,21 +192,11 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
         rows={3} spellCheck={false} />
       {duplicate && <p role="alert">This claim is already in your handoff. Edit that decision above.</p>}
       <Button variant="primary" disabled={!!duplicate || !target.trim() || (action !== 'keep' && !question.trim())}
-        onClick={record}>{editing ? 'Update decision' : 'Add to designer handoff'}</Button>
+        onClick={() => record({ id: identity, action, result, target, note: question, selected }, editing)}>{editing ? 'Update decision' : 'Add to designer handoff'}</Button>
       {editing && <Button onClick={() => reset('Edit cancelled.')}>Cancel edit</Button>}
       {!editing && action === 'hold' && selected.length > 0 &&
         <Button onClick={() => save(target.trim() || result.query, selected, question, result.source)}>Save question for author (.txt)</Button>}
     </>}
-    {pairs.length > 0 && <details>
-      <summary>Related passages found by AI ({pairs.length})</summary>
-      <p>These experimental suggestions come from the earlier PDF check. They’re separate from your search. Could different dates, groups or units explain the figures?</p>
-      {pairs.map(({ a, b, values = [] }, index) => <section key={index} className="heading-review-list">
-        <h3>Pages {a.page} and {b.page}</h3>
-        <Passage target={a} terms={values.map(v => String(v.a))} onInspect={onInspect} />
-        <Passage target={b} terms={values.map(v => String(v.b))} onInspect={onInspect} />
-        <Button onClick={() => save('', [a, b])}>Save this pair for the author (.txt)</Button>
-      </section>)}
-    </details>}
     <p className="model-note">Search stays on this device. These comparisons don’t change the score or fix list.</p>
   </article>;
 }
