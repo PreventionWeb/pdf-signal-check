@@ -12,9 +12,14 @@ See the [changelog](CHANGELOG.md) for dated updates.
 - Text structure and clues to mixed-up reading order
 - Image-description presence and decorative graphics
 - Links, bookmarks, supporting data and hidden instructions aimed at AI
+- Possible conflicts in reported figures and wording, with passages to compare
 - Optional AI comparisons between saved information and extracted text
 
 Check one PDF or a batch, or try one of the eight sample reports. Results distinguish things to fix, things to check and what the tool could not assess. Downloads include a concise PDF fix list, a full technical PDF and JSON.
+
+Editors can check a claim against passages in the PDF, record questions for the author and share a designer handoff. Save the decisions file to compare a revised PDF later. A repeated phrase or matching number still needs human review. See the [editorial comparison exercise](evaluation/editorial-blind/README.md) for examples and limitations.
+
+Each PDF can be up to 1,200 pages and 50 MiB. Complex files can reach separate processing limits sooner.
 
 For supported reading-order concerns, the concise fix list includes the page and a bounded comparison of the same recovered headings in tag order and drawing order. Neither order proves the intended reading order. Missing comparison evidence and omitted headings or concerns are stated explicitly. JSON retains complete recovered details; the full report adds bounded evidence.
 
