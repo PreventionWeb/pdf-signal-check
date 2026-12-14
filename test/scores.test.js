@@ -58,3 +58,22 @@ it('accounts for every excluded core check without counting bonus items twice', 
   for (const audit of scores.categories.flatMap(c => c.audits).filter(a => a.score == null))
     expect(detail).toContain(audit.label);
 });
+
+it('does not turn unresolved consistency checks into passes or hide a real concern', () => {
+  const score = items => pdfScores({analysisComplete:true,consistency:{items}}).categories.find(c=>c.id==='consistency');
+  const draft = {kind:'draft',severity:'concern'};
+  const contents = {kind:'contents-wording',severity:'unresolved'};
+  expect(score([draft,contents]).score).toBe(score([draft]).score);
+  const audit = (items,id) => score(items).audits.find(a=>a.id===id).score;
+  expect(audit([contents],'contents')).toBeNull();
+  expect(audit([{kind:'different',severity:'unresolved'}],'names')).toBeNull();
+  expect(audit([contents,{kind:'contents-page',severity:'concern'}],'contents')).toBe(0);
+});
+
+it('credits descriptions and keywords in XMP and leaves unreadable fields undecided', () => {
+  const fields = metadata => pdfScores({analysisComplete:true,metadata}).categories.find(c=>c.id==='ai')
+    .audits.filter(a=>['description','keywords'].includes(a.id)).map(a=>a.score);
+  expect(fields({xmpProperties:{description:['Flood response'],subject:['Floods']}})).toEqual([1,1]);
+  expect(fields({xmpError:'invalid XML'})).toEqual([null,null]);
+  expect(fields({})).toEqual([0,0]);
+});

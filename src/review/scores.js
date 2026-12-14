@@ -15,7 +15,9 @@ const required = (report, id) => {
 const items = (report, predicate) => (report.consistency?.items || []).filter(predicate);
 /** No concern from these consistency items scores 1, only minor ones 0.8, any concern 0. */
 const consistencyScore = (report, kinds) => {
-  const found = items(report, item => kinds.includes(item.kind) && item.severity !== 'unresolved');
+  const candidates = items(report, item => kinds.includes(item.kind));
+  const found = candidates.filter(item => item.severity !== 'unresolved');
+  if (candidates.length && !found.length) return null;
   return found.some(item => item.severity === 'concern') ? 0 : found.length ? 0.8 : 1;
 };
 
@@ -39,7 +41,11 @@ function people(report) {
 
 function aiAndSearch(report) {
   const metadata = report.metadata || {};
-  const keywordCodes = items(report, item => item.kind === 'keywords').length > 0;
+  const keywordCodes = items(report, item => item.kind === 'keywords' && item.severity !== 'unresolved').length > 0;
+  const saved = (field, property) => {
+    if (String(metadata[field] || '').trim() || metadata.xmpProperties?.[property]?.length) return 1;
+    return metadata.xmpError ? null : 0;
+  };
   const missing = report.machineMetadata?.missingPublication;
   return [
     { id: 'title', label: 'A title is saved', weight: 8, score: required(report, 'title') },
@@ -47,8 +53,8 @@ function aiAndSearch(report) {
       score: report.metadataConsistency?.status === 'match' ? 1 : report.metadataConsistency?.status === 'suspected-mismatch' ? 0 : null },
     { id: 'publishing', label: 'Publisher and date are saved', weight: 6,
       score: Array.isArray(missing) ? ['publisher', 'date'].filter(field => !missing.includes(field)).length / 2 : null },
-    { id: 'description', label: 'A description is saved', weight: 3, score: report.analysisComplete ? (String(metadata.subject || '').trim() ? 1 : 0) : null },
-    { id: 'keywords', label: 'Keywords are saved without detected placeholder codes', weight: 2, score: report.analysisComplete ? (!String(metadata.keywords || '').trim() || keywordCodes ? 0 : 1) : null },
+    { id: 'description', label: 'A description is saved', weight: 3, score: report.analysisComplete ? saved('subject', 'description') : null },
+    { id: 'keywords', label: 'Keywords are saved without detected placeholder codes', weight: 2, score: report.analysisComplete ? (keywordCodes ? 0 : saved('keywords', 'subject')) : null },
     { id: 'authors', label: 'Saved authors match the page', weight: 3,
       score: report.authorConsistency?.status === 'match' ? 1 : report.authorConsistency?.status === 'suspected-mismatch' ? 0 : null },
     { id: 'hidden', label: 'No hidden instructions for AI', weight: 8,
@@ -70,7 +76,7 @@ function consistency(report) {
     { id: 'decoration', label: 'No maps or charts hidden as decoration', weight: 6, score: consistencyScore(report, ['decorative']) },
     { id: 'contents', label: 'Contents match the pages', weight: 4, score: contents.length ? consistencyScore(report, ['contents-page', 'contents-conflict', 'contents-wording']) : null },
     { id: 'facts', label: 'Potential numerical disagreements', weight: 3,
-      score: items(report, item => item.kind === 'same-fact').length ? 0 : null },
+      score: items(report, item => item.kind === 'same-fact' && item.severity !== 'unresolved').length ? 0 : null },
   ];
 }
 
