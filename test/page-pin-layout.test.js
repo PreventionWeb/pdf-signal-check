@@ -52,11 +52,12 @@ it('brings distant evidence between the sticky toolbar and the phone issue bar',
   }
 });
 
-it('fits long highlights inside the viewer while enlarging narrow columns up to twice their size', () => {
+it('fits long highlights inside the viewer while enlarging narrow columns up to four times their size', () => {
   const scale = excerptZoom(.65, 400, 400);
   expect(scale).toBeGreaterThan(1.25);
   expect(scale * 260 + 42).toBeLessThanOrEqual(400);
-  expect(excerptZoom(.38, 322, 370)).toBe(2);
+  expect(excerptZoom(.38, 322, 370)).toBe(2.68);
+  expect(excerptZoom(.16, 322, 370)).toBe(4);
   expect(excerptZoom(1, 320, 320)).toBe(1);
   expect(excerptZoom(0, 0, 0)).toBe(1);
 });

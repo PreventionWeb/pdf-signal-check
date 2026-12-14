@@ -58,5 +58,5 @@ export function highlightScrollOffset(rect, toolbarHeight, availableHeight) {
 export function excerptZoom(fraction, sheetWidth, paneWidth) {
   const width = fraction * sheetWidth;
   if (!(width > 0) || !(paneWidth > 0)) return 1;
-  return Math.max(1, Math.min(2, Math.floor(100 * (paneWidth - 42) / width) / 100));
+  return Math.max(1, Math.min(4, Math.floor(100 * (paneWidth - 42) / width) / 100));
 }

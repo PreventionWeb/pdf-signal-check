@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Textarea } from '@undrr/undrr-mangrove/components/Textarea.js';
 import { Button, Checkbox, Select } from '../ui/react.jsx';
 import { claimQuestion } from '../export/claim-question.js';
@@ -42,6 +42,14 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
   const status = useRef(null);
   const form = useRef(null);
   const decision = useRef(null);
+  // Returning from a zoomed comparison resizes every preceding page.
+  // Align the desktop viewer with the new suggestion after the save.
+  const preview = guide && !result && !pair && !narrow
+    ? guide.next || guide.rows.find(row => row.decision?.action === 'hold')?.source || guide.rows[0]?.source
+    : null;
+  useEffect(() => {
+    if (preview) onInspect(preview);
+  }, [preview]);
   const showDecision = () => {
     const heading = decision.current;
     const pane = heading.closest('.page-pins-detail-pane');
@@ -233,7 +241,11 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
       <h3 ref={decision} tabIndex={-1}>Decision for the designer</h3>
       {!result.source && <Textarea id="claim-target" label="Draft line or location" rows={2} value={target}
         onChange={event => setTarget(event.target.value)} spellCheck={false} placeholder="Identify the line the designer should review" />}
-      {!selected.length && <p className="model-note">No supporting excerpts selected.</p>}
+      {!selected.length ? <p className="model-note">No supporting excerpts selected.</p> :
+        <details>
+          <summary>Selected evidence · {selected.map(p => `Excerpt ${result.matches.indexOf(p) + 1} on page ${p.page}`).join(', ')}</summary>
+          {selected.map(p => <Passage key={p.passageIndex} target={p} compare onInspect={onInspect} />)}
+        </details>}
       <Select id="claim-action" label="What should the designer do?" value={action}
         options={actions} onChange={event => setAction(event.target.value)} />
       <Textarea value={question} onChange={event => setNotes({ ...notes, [action]: event.target.value })} id="author-note"

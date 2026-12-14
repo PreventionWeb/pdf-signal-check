@@ -283,7 +283,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
       {toolbar}
       {!hasOrder && <p className="model-note viewer-note">Reading order isn’t available: this PDF has no tags, so screen readers and AI tools have no reading order to follow. Adding tags (the first fix) gives it one.</p>}
       {mode === "order" && <p className="model-note viewer-note">Blue numbers show the order in the PDF’s tags. Screen readers may follow this order. Compare it with the order you expect.</p>}
-      {pages.slice(0, shown).map(({ page, ratio, pins, order }) => <PinnedPage ratio={ratio} key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom} enlarged={enlarged} setFitZoom={setFitZoom}
+      {pages.slice(0, shown).map(({ page, ratio, pins, order }) => <PinnedPage ratio={ratio} key={page} page={page} pins={pins} order={order} service={service} selected={selected} zoom={zoom} excerpt={excerpt} enlarged={enlarged} setFitZoom={setFitZoom}
         focus={mode === "issues" && focus?.target?.overlay !== "order" && focus?.page === page ? focus : null} orderText={mode === "order" ? (report.pages[page - 1]?.logicalBlocks || []).map(block => block.text).filter(Boolean) : null}
         onSelect={number => onSelect(byNumber(number).item, mobile())} describe={number => byNumber(number)?.summary}
         pageRef={element => element ? pageRefs.current.set(page, element) : pageRefs.current.delete(page)} />)}
@@ -356,7 +356,7 @@ function TippedPin({ entry, selected, onSelect }) {
   </span>;
 }
 const brief = text => { const value = String(text || "").trim(); if (value.length <= 160) return value; const cut = value.slice(0, 159); return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120))}…`; };
-function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pageRef, describe = () => null, zoom = 1, enlarged = false, setFitZoom, focus = null, orderText = null }) {
+function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pageRef, describe = () => null, zoom = 1, excerpt = false, enlarged = false, setFitZoom, focus = null, orderText = null }) {
   const element = useRef(null);
   const sheetNode = useRef(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -440,7 +440,7 @@ function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pag
     {focusBox && focus.info?.statement && <p className="heading-review-excerpt" role="note">“{focus.info.statement}”</p>}
     <div className={`page-pins-zoom${pins.length ? ' has-issue-gutter' : ''}`}>
     <div ref={sheetNode} className="page-pins-sheet" style={{ aspectRatio: image?.width ? image.width / image.height : ratio, width: `${zoom * 100}%` }}>
-      {focusBox && <span key={focus.key} ref={focusRef} className="page-pins-focus" aria-hidden="true" style={{ left: `${focusBox.x * 100}%`, top: `${focusBox.y * 100}%`, width: `${focusBox.width * 100}%`, height: `${focusBox.height * 100}%` }} />}
+      {focusBox && <span key={focus.key} ref={focusRef} className={excerpt ? "page-pins-focus excerpt-focus" : "page-pins-focus"} aria-hidden="true" style={{ left: `${focusBox.x * 100}%`, top: `${focusBox.y * 100}%`, width: `${focusBox.width * 100}%`, height: `${focusBox.height * 100}%` }} />}
       {/* A spot with no recorded position: outline the whole page and say so, rather than show nothing. */}
       {focus && !focus.quads?.length && focus.info && image?.url && <>
         <span key={`page-${focus.key}`} className="page-pins-focus-page" aria-hidden="true" />

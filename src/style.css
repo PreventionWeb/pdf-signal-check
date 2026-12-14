@@ -888,6 +888,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .page-pins-zoom > .page-pins-sheet { margin: 0; }
 .page-pins-focus { position: absolute; z-index: 3; margin: -6px; padding: 6px; box-sizing: content-box; border: 3px solid rgb(var(--mg-color-interactive));
   border-radius: 4px; pointer-events: none; animation: viewer-pulse 1.2s ease-out 2; }
+.page-pins-focus.excerpt-focus { border-block: 0; border-radius: 0; margin-block: 0; padding-block: 0; background: rgb(var(--mg-color-interactive) / .09); animation: none; }
 @keyframes viewer-pulse { 0% { box-shadow: 0 0 0 0 rgb(var(--mg-color-interactive) / .5); } 100% { box-shadow: 0 0 0 14px rgb(var(--mg-color-interactive) / 0); } }
 @media (prefers-reduced-motion: reduce) { .page-pins-focus { animation: none; } }
 .viewer-order-text { margin-top: 8px; font-size: .9375rem; }
