@@ -13,7 +13,7 @@ const kindOf = figure => figure.decorative ? 'decorative' : figure.tagged ? 'ima
  * Every image in the group as one compact list: a shared explanation, then one row per page or image with only what
  * differs (its saved description, or what the tool sees). Choosing a row shows it in the page viewer; the row on screen is marked.
  */
-export function FigureGroup({ finding, places = [], index = -1, onGo }) {
+export function FigureGroup({ finding, index = -1, onGo }) {
   const { narrow } = useContext(PlaceContext);
   const list = useRef(null);
   useEffect(() => {

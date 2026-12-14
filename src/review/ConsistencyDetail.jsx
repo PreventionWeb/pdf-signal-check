@@ -22,7 +22,7 @@ export function DiffValues({ left, right, leftLabel, rightLabel }) {
 const where = name => name.role === "running" ? `${ROLES.running}, ${name.pages.length} pages` : ROLES[name.role];
 
 /** The values that disagree, side by side; grouped tasks list each member with its own page link. */
-export function ConsistencyDetail({ finding, file, report, onInspect }) {
+export function ConsistencyDetail({ finding, onInspect }) {
   if (finding.members) return <section aria-label="Places to check" className="heading-review-list">
     {finding.members.map(member => {
       const item = member.comparison.consistency;
