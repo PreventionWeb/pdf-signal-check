@@ -113,3 +113,16 @@ it('bounds order excerpts and labels, records omitted concerns and supports unnu
   expect(plain.evidence.join(' ')).toContain('Heading labels are shortened');
   expect(plain.evidence[0].length).toBeLessThan(300);
 });
+
+it('adds context around exported figures without changing the outline or model crop', async () => {
+  const { evidenceCropBounds } = await import('../src/evidence/geometry.js');
+  const report = { checks: [], pages: [{ number: 1, blocks: [] }] };
+  const viewport = { width: 400, height: 400, transform: [1,0,0,1,0,0] };
+  const target = { page: 1, quads: [[[80,80],[250,80],[250,250],[80,250]]] };
+  const bounds = options => evidenceCropBounds(report, { ...target, ...options }, viewport);
+  const original = bounds({});
+  const exported = bounds({ figureContext: true });
+  expect(exported.points).toEqual(original.points);
+  expect(exported.y + exported.height).toBeGreaterThan(original.y + original.height);
+  expect(bounds({ figureContext: true, clean: true })).toEqual(original);
+});

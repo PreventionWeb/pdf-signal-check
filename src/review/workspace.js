@@ -237,7 +237,7 @@ export function fixCard(item, report = {}) {
     const page = report.metadataConsistency?.publicationCandidates?.[0]?.text;
     return { ...card, title: 'Saved title doesn’t match the cover',
       summary: saved && page ? `The title saved in the PDF is “${quote(saved)}”, but the first page shows “${quote(page)}”.` : card.summary,
-      change: 'In the source document’s properties, set the Title to the full publication title, including year and edition. Then export again.' };
+      change: 'Confirm the title, year and edition with the editor. Correct the cover or the saved Title in the source document if needed, then export again.' };
   }
   if (identityPaths.test(path) && item.outcome !== 'suspected-mismatch' && item.outcome !== 'match' && item.comparison?.candidates?.length) {
     const authors = path === 'authorConsistency';
@@ -270,7 +270,7 @@ export function fixCard(item, report = {}) {
     const page = report.authorConsistency?.evidence?.[0]?.text;
     return { ...card, title: 'Saved authors don’t match the page',
       summary: saved && page ? `The authors saved in the PDF are “${quote(saved)}”, but the page lists “${quote(page)}”.` : card.summary,
-      change: 'In the source document’s properties, set the Author field to the publication’s authors. Then export again.' };
+      change: 'Confirm the authors with the editor. Correct the byline or the saved Author field in the source document if needed, then export again.' };
   }
   const failed = item.outcome === 'fail';
   const check = item.source?.checkId;
@@ -305,10 +305,10 @@ export function fixCard(item, report = {}) {
   const drawingOnly = report.readingOrder?.findings?.length && report.readingOrder.findings.every(finding => finding.detector === 'numbered-step-drawing-order');
   if (path === 'readingOrder' && item.outcome === 'requires-review' && drawingOnly) return { ...card, title: 'Text is drawn out of order',
     summary: 'The numbered steps are in sequence in the tags, but the text is drawn in a different order. Tools that extract text in drawing order may scramble the steps. Review both sequences; this does not confirm the whole reading order.',
-    change: 'Ask the designer to re-export from the source document with each column or section in one text frame, or fix the content order in a PDF editor (Acrobat: Content or Reading Order panel). Then export again.' };
+    change: 'Compare the extracted steps with the intended sequence. If they are scrambled, keep each column or section in one text frame in the source document and export again.' };
   if (path === 'readingOrder' && item.outcome === 'requires-review') return { ...card, title: 'Text may be read in the wrong order',
     summary: 'Screen readers and AI tools may read this content in a different order from the page layout.',
-    change: 'Ask the designer to fix the reading order: in the source document, or in Acrobat’s Reading Order or Tags panel. Then export again.' };
+    change: 'Follow the steps or headings in the order the tags give them. If that changes the meaning, correct the reading order in the source document and export again.' };
   if (item.consistencyGroup === 'review:consistency:decorative') {
     const pages = item.members.map(member => member.comparison.consistency.page);
     return { ...card, where: pages.length === 1 ? `Page ${pages[0]}` : `Pages ${pageList(pages)}` };

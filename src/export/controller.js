@@ -103,7 +103,9 @@ export class ExportController {
               const finding = candidates[index];
               try {
                 crops.push({
-                  ...(await service.crop(finding.cropTarget)),
+                  ...(await service.crop(finding.comparison?.figure
+                    ? { ...finding.cropTarget, figureContext: true }
+                    : finding.cropTarget)),
                   findingId: finding.id,
                 });
               } catch (error) {

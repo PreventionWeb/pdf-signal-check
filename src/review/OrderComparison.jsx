@@ -12,7 +12,7 @@ export function OrderComparison({ report, file, onInspect, compact = false }) {
       <h3 className="order-map-heading">{compact ? data.available ? `Page ${data.page}` : 'Reading order' : data.available ? 'Same page, two recovered sequences' : 'Reading-order evidence'}</h3>
       {!data.available ? (
         <div className="order-map-unavailable">
-          <p>{compact ? 'Open the page to see the numbered order screen readers will follow.' : recoveredTaggedText ? 'Tagged text was recovered. Inspect its reading sequence on the page; a comparison diagram is unavailable.' : 'No machine-readable reading sequence was recovered. Inspect the page and check its structure labels.'}</p>
+          <p>{compact ? 'Open the page to see the order in the PDF’s tags.' : recoveredTaggedText ? 'Tagged text was recovered. Inspect its reading sequence on the page; a comparison diagram is unavailable.' : 'No machine-readable reading sequence was recovered. Inspect the page and check its structure labels.'}</p>
         </div>
       ) : (
         <>
@@ -24,14 +24,14 @@ export function OrderComparison({ report, file, onInspect, compact = false }) {
             {[
               [
                 "tagged",
-                compact ? "Order screen readers follow" : "Tag-tree order",
-                compact ? "From the PDF’s tags." : "Readers using tags may follow this sequence.",
+                compact ? "Order in the PDF’s tags" : "Tag-tree order",
+                compact ? "Screen readers may follow this order." : "Readers using tags may follow this sequence.",
                 data.tagged,
               ],
               [
                 "drawing",
                 compact ? "Order the text is drawn" : "Page drawing order",
-                compact ? data.anomalyLane === "drawing" ? "Many text-extraction and AI tools read in this order." : "Usually close to the visual order, but not guaranteed." : "Text recovered from drawing instructions; not intended order.",
+                compact ? data.anomalyLane === "drawing" ? "Some tools extract text in this order." : "Usually close to the visual order, but not guaranteed." : "Text recovered from drawing instructions; not intended order.",
                 data.drawing,
               ],
             ].map(([kind, label, description, entries]) => (
