@@ -21,7 +21,7 @@ export function findingProvenance(finding,report) {
         :`Rules found the two titles worded differently; ${model} compared their meaning. This is not identity verification.`;
       return {kind:'ai',label:'Rules + local AI relatedness',help:'ai',detail};
     }
-    return {kind:'rules',label:'Extracted PDF + consistency rules',help:'rules',detail:'Values the PDF states in different places are compared with rules: titles, dates, draft labels, language and decorative graphics beside captions. Rules can miss differences or flag intended ones.'};
+    return {kind:'rules',label:'Extracted PDF + consistency rules',help:'rules',detail:'Values the PDF states in different places are compared with rules: titles, dates, figures, percentage changes, draft labels, language and decorative graphics beside captions. Rules can miss differences or flag intended ones.'};
   }
   if(['machineMetadata','links','outline','crossReferences','figureData','detachedValues'].includes(path))return {kind:'rules',label:'Saved properties and PDF structure, read by rules',help:'rules',detail:'The tool reads the PDF’s saved properties, links, bookmarks and tags without AI. It checks that details are present, not that they are correct.'};
   if(['authorConsistency','readingOrder'].includes(path))return {kind:'heuristic',label:'Rule-based heuristic',help:'heuristic',detail:path==='authorConsistency'?'Recovered metadata is compared with a heuristic first-page byline candidate; authorship is not authenticated.':'A bounded numbered/spatial order clue; intended reading order still requires visual inspection.'};

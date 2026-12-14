@@ -111,7 +111,8 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
       quads: t.quads?.length ? t.quads : page ? candidateBlocks(page, t).flatMap((b) => (b.quad ? [b.quad] : [])) : [],
       // The info box beside the highlight: which issue this is and what this spot shows.
       info: special || !card ? null : { eyebrow: `${BUCKETS[bucket].label}, Page ${t.page}`, title: card.title,
-        text: t.label || t.note || brief(t.text) },
+        text: t.label || t.note || brief(t.text),
+        statement: finding?.comparison?.consistency?.kind === 'same-fact' ? t.text : null },
       target: t,
       key: Date.now(),
     });

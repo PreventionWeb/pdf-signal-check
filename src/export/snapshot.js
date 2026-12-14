@@ -58,10 +58,19 @@ export function fixSheet(snapshot) {
       return figure.tagged && figure.alt ? `${location}. Saved description: “${figure.alt}”` : location;
     }
     const page=member.targets?.[0]?.page;return `“${member.comparison?.query || member.title.replace(/^Heading: /,'')}”${page?`, page ${page}`:''}`;};
+  const evidenceFor = item => {
+    if (item.source?.path === 'readingOrder') return readingOrderEvidence(report);
+    const pair = item.comparison?.consistency;
+    if (pair?.kind !== 'same-fact') return [];
+    return [pair.a, pair.b].flatMap(side => [
+      `Page ${side.page} — “${side.text}”`,
+      ...(side.context && side.context !== report.metadata?.infoTitle ? [`Context on page ${side.page} — ${side.context}`] : []),
+    ]);
+  };
   const entry=(item,bucket)=>({number:++number,bucket,...fixCard(item,report),
-    evidence:item.source?.path==='readingOrder'?readingOrderEvidence(report):[],
-    // A one-region crop cannot show a sequence or page-wide decoration; those stay text-only.
-    cropFindingId:item.figureGroup==='decorative' || item.source?.path==='readingOrder'?null:item.figureGroup?item.members[0].id:item.members?null:item.id,
+    evidence:evidenceFor(item),
+    // A one-region crop cannot show both statements, a sequence or page-wide decoration; those stay text-only.
+    cropFindingId:item.comparison?.consistency?.kind==='same-fact' || item.figureGroup==='decorative' || item.source?.path==='readingOrder'?null:item.figureGroup?item.members[0].id:item.members?null:item.id,
     // Match each printed description by finding ID even when some previews are unavailable.
     previewIds:item.figureGroup==='described' && item.members.length>1 ? item.members.slice(0,12).map(member=>member.id) : [],
     members:[...(item.members || []).map(memberLine),...(fixCard(item,report).also || []).map(text=>`Also fixes: ${text}`)]});

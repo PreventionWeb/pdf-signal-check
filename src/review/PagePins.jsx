@@ -366,6 +366,7 @@ function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, d
   }, [focus?.key, focusBox?.x, focusBox?.y]);
   return <section className="page-pins-page" tabIndex={-1} ref={node => { element.current = node; pageRef(node); }} aria-label={`Page ${page}`}>
     <div className="page-pins-page-header"><h3>Page {page}</h3></div>
+    {focusBox && focus.info?.statement && <p className="heading-review-excerpt" role="note">“{focus.info.statement}”</p>}
     <div className={`page-pins-zoom${pins.length ? ' has-issue-gutter' : ''}`}>
     <div ref={sheetNode} className="page-pins-sheet" style={{ ...(image?.width ? { aspectRatio: `${image.width} / ${image.height}` } : {}), width: `${zoom * 100}%` }}>
       {focusBox && <span key={focus.key} ref={focusRef} className="page-pins-focus" aria-hidden="true" style={{ left: `${focusBox.x * 100}%`, top: `${focusBox.y * 100}%`, width: `${focusBox.width * 100}%`, height: `${focusBox.height * 100}%` }} />}
@@ -381,7 +382,7 @@ function PinnedPage({ page, pins, order, service, selected, onSelect, pageRef, d
       </>}
       {/* What the highlight shows: below the spot, or above it near the foot of the page. A spot taller than about half the
           screen keeps it inside its top edge, which is the part scrolled into view. Read-only, so it never blocks the page. */}
-      {focusBox && focus.info && (() => {
+      {focusBox && focus.info && !focus.info.statement && (() => {
         const sheet = element.current?.querySelector(".page-pins-sheet")?.clientHeight || 0;
         const place = sheet * focusBox.height > window.innerHeight * 0.45 ? "inside" : focusBox.y + focusBox.height > 0.72 ? "above" : "below";
         const top = place === "below" ? focusBox.y + focusBox.height : focusBox.y;

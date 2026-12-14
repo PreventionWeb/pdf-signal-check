@@ -24,7 +24,7 @@ const nameEvidence = name => name.role === 'cover' ? name.blockIds?.length || na
     : [`Saved title: ${name.text}`];
 
 const TITLES = { 'contents-page': item => `Contents: ${item.entry.text}`, 'contents-conflict': item => `Contents: ${item.entry.text}`,
-  'contents-wording': item => `Contents: ${item.entry.text}`, 'same-fact': () => 'Potentially related statements give different numbers', decorative: item => `Page ${item.page}: graphic marked as decoration`, draft: () => 'Draft label', leftovers: () => 'Leftover placeholder text',
+  'contents-wording': item => `Contents: ${item.entry.text}`, 'same-fact': item => item.method === 'opposite-trends' ? 'Two statements describe opposite trends' : 'Potentially related statements give different numbers', decorative: item => `Page ${item.page}: graphic marked as decoration`, draft: () => 'Draft label', leftovers: () => 'Leftover placeholder text',
   stale: () => 'Figures older than the first-page date', language: () => 'Declared language', 'title-language': () => 'Saved title language',
   title: () => 'Placeholder saved title', 'heading-split': () => 'Headings split across two tags', 'heading-label': () => 'Chart labels tagged as headings', keywords: () => 'Keywords with internal codes', 'subject-link': () => 'Description is only a link' };
 export function addConsistencyFindings(report, add) {

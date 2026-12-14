@@ -183,6 +183,8 @@ export function reviewSummary(report, groups) {
   const fix = buckets.fix.length, check = buckets.check.length;
   const headline = !report.analysisComplete ? 'The check could not finish'
     : fix ? `${plural(fix, 'thing')} to fix${check ? `, ${check} to check` : ''}`
+      : check && buckets.check.every(item => item.comparison?.consistency?.kind === 'same-fact')
+        ? `Verify ${plural(check, 'comparison')} before publishing`
       : check ? `Nothing confirmed to fix, ${plural(check, 'thing')} to check`
         : report.checks?.some(check => check.status === 'fail') ? 'This PDF needs work'
           : 'No problems auto-detected';
@@ -190,7 +192,9 @@ export function reviewSummary(report, groups) {
   const first = buckets.fix[0] || buckets.check[0];
   const firstCard = first ? fixCard(first, report) : null;
   const also = firstCard?.also?.length || 0;
-  const nextStep = firstCard?.title
+  const nextStep = first?.comparison?.consistency?.kind === 'same-fact'
+    ? 'Ask the author to verify the figures against the source data before publishing. The score cannot confirm which statement is correct.'
+    : firstCard?.title
     ? `Start with: ${firstCard.title.replace(/\s*\(\d+[^)]*\)$/, '')}.${also ? ` Doing this should also fix ${plural(also, 'other item')}.` : ''}`
     : tasks.length ? ''
     : 'Download a report to keep the results, including successful checks.';
@@ -231,6 +235,7 @@ export function fixCard(item, report = {}) {
   const task = reviewTask(item);
   const card = { title: task.title, summary: task.summary || item.summary, change: task.action, where: fixLocation(item) };
   const path = item.source?.path || '';
+  if (item.comparison?.consistency?.kind === 'same-fact') return { ...card, change: task.detailAction };
   if (item.comparison?.consistency?.left || item.consistencyGroup === 'review:consistency:minor-names') {
     const members = item.members || [item];
     const pages = [...new Set(members.flatMap(member => member.comparison?.consistency?.right?.pages || []))].sort((a, b) => a - b);
@@ -630,10 +635,17 @@ function consistencyTask(finding) {
     contentsLine(item, finding), 'Update the table of contents in the source document so it matches the headings, then export again.', contentsWhy);
   if (item.kind === 'same-fact') {
     const [value] = item.values, unit = value.unit === '%' ? '%' : ` ${value.unit}`;
-    return task(`Compare these two numbers: ${value.a}${unit} and ${value.b}${unit}`,
-      `Page ${item.a.page} says “${quote(item.a.text)}” and page ${item.b.page} says “${quote(item.b.text)}”. ${item.method === 'identical-wording' ? 'The sentences are worded the same apart from the number' : 'The AI found potentially related statements'}, but they give different numbers.`,
-      'Compare the population, measure, time period and scope of both statements first. If they make the same claim, check the source data and correct any error or explain the difference. Then export again.',
-      `Readers and AI tools may quote either number. ${item.method === 'identical-wording' ? '' : 'Text similarity does not prove the same claim: these statements may describe different things.'}`.trim());
+    const opposite = item.method === 'opposite-trends';
+    const number = n => Number.isInteger(n) ? n.toLocaleString('en-US') : String(n);
+    const title = opposite
+      ? `Check the trend: ${value.a}% ${item.directions[0]} or ${value.b}% ${item.directions[1]}?`
+      : `Compare these two numbers: ${number(value.a)}${unit} and ${number(value.b)}${unit}`;
+    return task(title,
+      opposite ? 'One passage reports a rise and the other a fall. Check what each uses as its starting point.' : 'These passages give different figures. Check whether they count the same thing.',
+      opposite
+        ? 'Check the start and end dates and recalculate the change from the source data. Correct the direction or explain why the comparisons differ.'
+        : 'Compare the group, place and period. If they match, verify both figures against the source data. Correct any error or explain the difference before publishing.',
+      opposite ? 'Readers could take away opposite conclusions about what changed.' : 'Readers may quote either number. Different definitions or reporting periods could explain the difference.');
   }
   if (item.left) {
     const left = `the ${ROLES[item.left.role]} “${quote(item.left.text)}”`, right = `the ${ROLES[item.right.role]} “${quote(item.right.text)}”`;
