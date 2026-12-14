@@ -53,7 +53,9 @@ export function inspectStructure(doc) {
     }
   }
   function walk(value, parent, inheritedPage, depth = 0, owner = null) {
-    if (++visits > 50000 || depth > 100) throw new Error('Structure traversal limit reached.');
+    // Counts arrays and content references as well as structure elements.
+    // The parent number tree and independent feature walk retain their own caps.
+    if (++visits > 75_000 || depth > 100) throw new Error('Structure traversal limit reached.');
     const o = resolve(value);
     if (o instanceof PDFArray) { for (const k of o.asArray()) walk(k, parent, inheritedPage, depth + 1, owner); return; }
     if (o instanceof PDFNumber) {
