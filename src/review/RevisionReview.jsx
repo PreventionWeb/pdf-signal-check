@@ -103,10 +103,10 @@ export function RevisionReview({ report, file, titleRef, revision, setRevision, 
     </details>}
     <Select id="revision-verdict" label="Your verdict" value={review.verdict}
       options={verdicts.map(value => ({ value, label: value }))} onChange={e => change({ verdict: e.target.value })} />
-    {comparison.originals.some(e => e.possible.length) && <p className="model-note">
+    {(comparison.originals.some(e => e.possible.length) || !!comparison.replacement?.possible.length) && <p className="model-note">
       Possible matches are for review only. To include revised wording in the download, quote it with its page number in your note.
     </p>}
-    <Textarea id="revision-note" label="Revision note (optional)" rows={2} value={review.note}
+    <Textarea id="revision-note" spellCheck={false} autoComplete="off" label="Revision note (optional)" rows={2} value={review.note}
       onChange={e => change({ note: e.target.value })} />
     <Button disabled={!index} onClick={() => move(index - 1)}>Previous decision</Button>
     <Button disabled={index === plan.decisions.length - 1} onClick={() => move(index + 1)}>Next decision</Button>

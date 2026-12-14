@@ -101,3 +101,8 @@ test('never relabels a percentage point change as a relative percentage', () => 
   });
   expect(excerptGuidance(change, 'Vaccination coverage reached 71%.').detail).toContain('4 percentage points');
 });
+
+test('does not confuse a suffix with a repeated claim or grouped thousands with a year', () => {
+  expect(excerptGuidance('50 families received shelter.', '150 families received shelter.').title).toBe('Different figures');
+  expect(excerptGuidance('The programme reached 2,000 families.', 'The programme reached 200 families.').title).toBe('Different figures');
+});

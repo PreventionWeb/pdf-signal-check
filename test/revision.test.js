@@ -64,3 +64,17 @@ test('revision navigation follows the replacement at the original location witho
   expect(revisionPreview(item, changed)?.page).toBe(1);
   expect(revisionNotes(file, {plan, reviews:[{locations:changed.locations, verdict:'Needs work'}]})).not.toContain('45 families');
 });
+
+test('exact wording preserves split signs and skips misleading partial matches', () => {
+  const report = {pages:[page(1, '−','50%'),page(2, '150%'),page(3, '50%')]};
+  expect(revisionEvidence(report,'50%').matches.map(m => m.page)).toEqual([3]);
+  expect(revisionEvidence(report,'50').matches).toEqual([]);
+});
+
+test('a replacement copied from the other excerpt does not pull the preview away from the unchanged target', () => {
+  const pair = { ...replacement, result:{pair:{a,b}}, selected:[a,b], side:'1', note:b.text };
+  const [item] = revisionFile(file, null, [pair]).decisions;
+  const check = compareDecision({pages:[page(1,a.text),page(2,b.text)]},item);
+  expect(check.alreadyPresent).toBe(true);
+  expect(revisionPreview(item,check)).toMatchObject({page:1,text:a.text});
+});

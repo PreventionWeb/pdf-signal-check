@@ -52,3 +52,20 @@ export function withRaisedLinks(report, passage) {
 export function pairId({ a, b }) {
   return JSON.stringify(['pair', ...[a, b].map(p => JSON.stringify([p.page, p.text])).sort()]);
 }
+
+// Both strings have normalized whitespace. Never quote part of a word or
+// turn a signed quantity into a positive one across a PDF block boundary.
+export function wordingIndex(content, query) {
+  if (!query) return -1;
+  for (let start = content.indexOf(query); start >= 0; start = content.indexOf(query, start + 1)) {
+    const end = start + query.length;
+    const before = content.slice(Math.max(0, start - 4), start);
+    const after = content.slice(end, end + 4);
+    if (/[\p{L}\p{N}]$/u.test(before) && /^[\p{L}\p{N}]/u.test(query)) continue;
+    if (/[\p{L}\p{N}]$/u.test(query) && /^[\p{L}\p{N}]/u.test(after)) continue;
+    if (/^\d/.test(query) && /(?:[−+\-]|\d ?[.,]) ?$/u.test(before)) continue;
+    if (/\d$/.test(query) && /^(?: ?[.,] ?\d| ?%)/.test(after)) continue;
+    return start;
+  }
+  return -1;
+}

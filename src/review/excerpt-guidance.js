@@ -1,5 +1,5 @@
 import { compareScales, differenceHint, figureContext, swappedDigits } from './figure-context.js';
-import { claimToken, normalizeTerm } from './claim-evidence.js';
+import { claimToken, normalizeTerm, wordingIndex } from './claim-evidence.js';
 
 // Describe what the editor can see in the quoted text only. A matching
 // numeral, even in a sentence with the same subject, cannot verify a claim.
@@ -13,7 +13,7 @@ function figures(text) {
   const values = [];
   for (const match of text.matchAll(claimToken)) {
     const value = normalizeTerm(match[0]);
-    if (!/^\d/.test(value) || year.test(value)) continue;
+    if (!/^\d/.test(value) || year.test(match[0])) continue;
     if (/\b(?:chapter|section|figure|table|page|appendix)\s*$/i.test(text.slice(0, match.index))) continue;
     const after = text.slice(match.index + match[0].length);
     const points = /^\s*(percentage points?)\b/i.exec(after)?.[1];
@@ -25,19 +25,19 @@ function figures(text) {
 
 export function excerptGuidance(query, text) {
   if (plain(query).length < 15 || !/[a-z]/i.test(query)) return null;
-  if (plain(text).includes(plain(query))) return {
+  if (wordingIndex(plain(text), plain(query)) >= 0) return {
     title: 'Wording repeated', detail: 'Check whether this passage gives an independent source.',
   };
   const wanted = figures(query);
   if (!wanted.length) return null;
-  const years = tokens(query).filter(t => year.test(t));
+  const years = (query.match(claimToken) || []).filter(t => year.test(t));
   const subjects = new Set(tokens(query).filter(t => /^[a-z]{4,}$/.test(t) && !generic.test(t)));
   const sentences = text.split(/(?<=[.!?])\s+(?=[A-Z])/).map(sentence => {
     const words = tokens(sentence);
     const found = figures(sentence);
     const shared = wanted.filter(a => found.some(b => a.value === b.value));
     const sameFormat = shared.filter(a => found.some(b => a.value === b.value && a.percent === b.percent && a.points === b.points));
-    return { sentence, found, shared, sameFormat, years: words.filter(t => year.test(t)),
+    return { sentence, found, shared, sameFormat, years: (sentence.match(claimToken) || []).filter(t => year.test(t)),
       overlap: new Set(words.filter(t => subjects.has(t))).size };
   });
   const best = sentences.sort((a, b) => b.sameFormat.length - a.sameFormat.length ||

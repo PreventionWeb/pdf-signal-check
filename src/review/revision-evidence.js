@@ -1,3 +1,4 @@
+import { wordingIndex } from './claim-evidence.js';
 import { findRelatedPassages } from './summary-evidence.js';
 
 const clean = text => text.replace(/\s+/gu, ' ').trim();
@@ -7,31 +8,21 @@ const clean = text => text.replace(/\s+/gu, ' ').trim();
 export function revisionEvidence(report, text, related = true) {
   const query = clean(text);
   const matches = [];
-  if (!query) return { matches };
+  if (!query) return { matches, possible: [] };
   for (const page of report.pages) {
     const blocks = (page.blocks || []).filter(b => b.text?.trim());
     const words = blocks.map(b => clean(b.text));
     const content = words.join(' ');
-    let start = content.indexOf(query);
-    while (start >= 0) {
-      const end = start + query.length;
-      const before = content.slice(Math.max(0, start - 2), start);
-      const after = content.slice(end, end + 2);
-      if (!(/[\p{L}\p{N}]$/u.test(before) && /^[\p{L}\p{N}]/u.test(query)) &&
-          !(/\d$/u.test(query) && /^[.,]?\d/.test(after)) &&
-          !(/^\d/.test(query) && /(?:[−+\-]|\d[.,])$/u.test(before)) &&
-          !(/[\p{L}\p{N}]$/u.test(query) && /^[\p{L}\p{N}]/u.test(after))) {
-        let offset = 0;
-        const hits = blocks.filter((block, i) => {
-          const left = offset;
-          offset += words[i].length + 1;
-          return left < end && offset - 1 > start;
-        });
-        matches.push({ page: page.number, blockIds: hits.map(b => b.id).filter(id => id != null), text: query });
-        break;
-      }
-      start = content.indexOf(query, start + 1);
-    }
+    const start = wordingIndex(content, query);
+    if (start < 0) continue;
+    const end = start + query.length;
+    let offset = 0;
+    const hits = blocks.filter((block, i) => {
+      const left = offset;
+      offset += words[i].length + 1;
+      return left < end && offset - 1 > start;
+    });
+    matches.push({ page: page.number, blockIds: hits.map(b => b.id).filter(id => id != null), text: query });
   }
   if (matches.length || !related) return { matches, possible: [] };
   return { matches, possible: findRelatedPassages(report, query).matches?.slice(0, 2) || [] };
@@ -45,7 +36,7 @@ export function compareDecision(report, item) {
   return {
     originals, replacement,
     locations: { originals: originals.map(pages), replacement: replacement && pages(replacement) },
-    alreadyPresent: !!replacement && item.references.some(p => clean(p.text) === clean(item.note)),
+    alreadyPresent: !!replacement && [...item.references, ...item.originals.filter((_, i) => i !== item.replaceIndex)].some(p => clean(p.text) === clean(item.note)),
   };
 }
 
@@ -57,6 +48,11 @@ export function revisionPreview(item, comparison) {
   const near = matches => matches.find(match => match.page === previous) || matches[0];
   const original = comparison.originals[index];
   const updated = comparison.replacement;
+  if (updated && comparison.alreadyPresent) {
+    const target = [...updated.matches, ...original.matches].find(p => p.page === previous);
+    if (target) return target;
+    if (original.matches.length) return original.matches[0];
+  }
   return (updated && near(updated.matches)) || near(original.matches) ||
     (updated && near(updated.possible)) || near(original.possible);
 }
