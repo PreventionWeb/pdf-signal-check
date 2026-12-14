@@ -23,6 +23,7 @@ import { ResultHero } from "./ResultHero.jsx";
 import { ScoreGauges } from "./ScoreGauges.jsx";
 import { pdfScores } from "./scores.js";
 import { fixerDetails } from "./fixer.js";
+import { orderReviewPage } from "./order-comparison.js";
 import { ExportMenu } from "../export/ExportMenu.jsx";
 import { PagePins, PropertiesPanel, propertyLabels, foundOnPages } from "./PagePins.jsx";
 import { DocumentProperties } from "./DocumentProperties.jsx";
@@ -156,7 +157,7 @@ export function Review({ state, controller, exportRef, onReturnBatch }) {
   useEffect(() => {
     if (!narrow && !special && places[0]) inspect(places[0], { keepDrawer: true });
     // An issue about the whole document or its saved properties starts the viewer at page 1, with nothing highlighted.
-    else if (!narrow && !special && finding) setFocus({ page: 1, quads: [], target: null, key: Date.now() });
+    else if (!narrow && !special && finding) setFocus({ page: kind === "order" ? orderReviewPage(report) : 1, quads: [], target: null, key: Date.now() });
     else setFocus(null);
   }, [finding?.id, special, narrow]);
   const ai = finding && !special ? aiInvolvement(finding, report) : null;

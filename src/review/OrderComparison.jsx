@@ -1,10 +1,11 @@
 import React from "react";
-import { orderComparisonData } from "./order-comparison.js";
+import { orderComparisonData, orderReviewPage } from "./order-comparison.js";
 import { Button } from "../ui/react.jsx";
 import { HelpLabel } from "../help/Help.jsx";
 
 export function OrderComparison({ report, file, onInspect, compact = false }) {
   const data = orderComparisonData(report);
+  const reviewPage = orderReviewPage(report, data);
   const recoveredTaggedText = report.pages?.some(page => page.logicalBlocks?.some(block => block.text?.trim()));
   if (!recoveredTaggedText) return null;
   return (
@@ -91,7 +92,7 @@ export function OrderComparison({ report, file, onInspect, compact = false }) {
           </p>}
         </>
       )}
-      <Button variant={compact ? "primary" : "secondary"} onClick={() => onInspect({ page: data.available ? data.page : report.readingOrder?.findings?.[0]?.page || 1, label: 'Recovered reading order', overlay: 'order' })}>{compact ? `Show reading order on page ${data.available ? data.page : report.readingOrder?.findings?.[0]?.page || 1}` : 'Inspect reading order on the page'}</Button>
+      <Button variant={compact ? "primary" : "secondary"} onClick={() => onInspect({ page: reviewPage, label: 'Recovered reading order', overlay: 'order' })}>{compact ? `Show reading order on page ${reviewPage}` : 'Inspect reading order on the page'}</Button>
       {!compact && <OrderTechnical report={report} onInspect={onInspect} />}
     </section>
   );

@@ -1,7 +1,7 @@
 import {it, expect} from 'vitest';
 import {readFile} from 'node:fs/promises';
 import {analyzePdf} from '../src/engine/analyze.js';
-import {orderComparisonData} from '../src/review/order-comparison.js';
+import {orderComparisonData, orderReviewPage} from '../src/review/order-comparison.js';
 
 it('illustrates actual numbered detector evidence without treating filename as ground truth', async () => {
   const report = await analyzePdf(new Uint8Array(await readFile(new URL('../public/calibration/17-flawed-reading-order.pdf', import.meta.url))));
@@ -63,4 +63,12 @@ it('keeps unknown and unlocated findings uncertain rather than fabricating a com
   expect(orderComparisonData({})).toMatchObject({available: false});
   const report = fixture(); report.readingOrder.findings[0].page = 2;
   expect(orderComparisonData(report).available).toBe(false);
+});
+
+it('opens the page of the usable comparison even when an earlier concern lacks evidence', async () => {
+  const report = await analyzePdf(new Uint8Array(await readFile(new URL('../public/calibration/17-flawed-reading-order.pdf', import.meta.url))));
+  report.readingOrder.findings.unshift({ page: 1, evidence: [] });
+  expect(orderReviewPage(report)).toBe(2);
+  report.readingOrder.findings.pop();
+  expect(orderReviewPage(report)).toBe(1);
 });

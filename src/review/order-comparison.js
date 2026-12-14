@@ -62,3 +62,8 @@ export function orderComparisonData(report) {
   }
   return unavailable('An illustration is unavailable: this result does not contain a uniquely aligned set of located headings in both recovered sequences. Inspect the recovered text and page; intended order remains unverified.');
 }
+
+/** The side-by-side comparison may use a later finding with better evidence. */
+export function orderReviewPage(report, data = orderComparisonData(report)) {
+  return data.available ? data.page : report.readingOrder?.findings?.[0]?.page || 1;
+}
