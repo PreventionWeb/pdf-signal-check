@@ -73,3 +73,23 @@ Baseline f5ad9a2, local production build in Chromium under /pdf-signal-check/. A
 One of three compared with 33% and a correctly labelled point change stayed quiet. A rate for residents alongside a raw count for surveyed residents also stayed quiet. The comparison needs a shared population and does not infer a missing denominator. A separate version repeated 72% for surveyed residents and all residents. This triggered a fourth query about representativeness. It does not show that generalisation is wrong.
 
 A simulated author reviewing the exported pages alone identified all four questions and wanted to know why comparisons appeared with AI off. The final handoff explains the scope of standard checks. Verified the review on desktop and a 390 by 844 browser viewport, downloaded and inspected both example fix lists, and matched the final three rendered pages to the inspected version. The build and all 631 tests passed. No human readers or actual publication decisions were measured.
+
+## Automatic editorial checks
+
+Run `node evaluation/summary-support/standard.mjs` to replay the tagged two-page comparisons. The additional fixtures are separate from the classifier study. Fresh simulated evaluators wrote them without reading the rules or previous fixtures. Labels have no human adjudication. Each flag counts once per pair, even if the system returns several findings.
+
+| Set | Queries flagged at b10403e | First trial | Revised rules | Clean pairs flagged by revised rules |
+| --- | ---: | ---: | ---: | ---: |
+| [Varied editorial wording](editor-pairs.json) | 0/8 | 0/8 | 2/8 | 0/8 |
+| [Closer wording](editor-confirm.json) | 0/10 | 2/10 | 9/10 | 0/10 |
+| [Targeted follow-up](editor-final.json) | 0/6 | 4/6 | 5/6 | 0/6 |
+
+The first trials were run sequentially on different revisions. The last evaluator was told the intended pattern families but had no examples or implementation. Fixes followed inspection of each set. All revised scores are development results. In the last set allowing a definite article on the shared population recovered b1. The multi-district sentence in f1 remains unresolved. The original 24 broad examples still yielded no flags, including all six conflicts and six unsupported inferences. The 12 focused rate cases still yielded three queries and no clean flags. Counts on these small synthetic fixtures do not establish precision on published material.
+
+### Simulated editorial walkthrough
+
+The baseline editor reviewed a two-page tagged PDF using standard checks and saw no issues despite a score of 94. The editor manually identified four questions. Rechecking the same file with the revised build produced all four. The two accurate controls stayed quiet. The questions concerned 60% versus 60 of 200, a sample extended to all residents, a reported 10% rise from 40% to 50% and an entire group versus 62 of 80 schools.
+
+A fresh simulated editor reviewed a second version with a conditional shelter capacity in place of one clean control. The editor recovered all five automatic questions and checked the remaining correct 25% relative increase manually. The green 91 score could still reassure a hurried reader. The headline asked for verification and the paired quotations were easier to read than the small preview. In a third version, a survey statement without numerals replaced the first arithmetic example. Checked the new all-versus-surveyed item at 390 × 844 and inspected all three rendered pages of both downloaded handoffs. The standard desktop trial used 1280 × 850 at a repository-prefixed URL. No human participants or model downloads.
+
+Replaying the captured blocks of the [two hurricane reports](../../docs/reviews/2026-12-14-guided-evidence.md) produced no numerical alerts before or after. This is a check for new noise, not evidence that every statement is correct.

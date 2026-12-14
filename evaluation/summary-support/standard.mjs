@@ -1,9 +1,23 @@
 // Fixed synthetic pairs only. No models, downloads, or PDF extraction.
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { loadCases } from './inputs.mjs';
 import { inspectConsistency } from '../../src/engine/consistency.js';
 
 for (const { file, sha256, cases } of await loadCases()) {
   console.log(JSON.stringify({ file, sha256, ...evaluate(cases) }, null, 2));
+}
+
+// Keep later rule checks out of the frozen input set for the model benchmark.
+for (const [file, hash] of Object.entries({
+  'editor-pairs.json': '342a44f8e02e4bf8bd20c534e4be765197a26f2ddf6570727a064096224c9415',
+  'editor-confirm.json': '4614d16695dd097a17a5b5b53af7e1041aab12acaca28bdf05a4df7c4c999135',
+  'editor-final.json': '384094330d6b6cb0bad804adb1069f751302d33be7180a89b5572b91ca84b0eb',
+})) {
+  const bytes = await readFile(new URL(file, import.meta.url));
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  if (sha256 !== hash) throw Error('Editor pairs changed');
+  console.log(JSON.stringify({ file, sha256, ...evaluate(JSON.parse(bytes)) }, null, 2));
 }
 
 function evaluate(cases) {

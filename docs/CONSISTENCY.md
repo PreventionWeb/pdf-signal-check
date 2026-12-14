@@ -118,3 +118,11 @@ Photo rejection uses a strict uniform-pixel check instead of a semantic plain-pa
 ### Rates and population scope
 
 The standard numerical check also compares explicit English shares and counts, whole-group statements, and changes between percentage endpoints. It can ask whether a percentage attributed to surveyed people applies to everyone. These comparisons require matching surrounding wording and retained context across pages. They share the numerical pair budget and keep the original passages. The calculation allows for rounding of the stated values, skips relative changes from zero and does not infer a missing denominator. A weighted estimate may differ legitimately from a raw count. See [summary support evaluation](../evaluation/summary-support/README.md) for measured limitations.
+
+## Summary limits and reported rates
+
+The standard checks can compare explicit shares against counts with the total first, a small set of regional inventories, and dated percentage endpoints against relative or percentage-point changes. They preserve the original sentences and make no decision about weighting or which passage to trust. For these comparisons the rules parse the original direction of movement before comparing values.
+
+A separate English rule compares a tagged Summary, Executive summary or Key findings statement with a Results or Findings statement on another page. It looks for a repeated figure with a dropped condition, estimate or bound, and for “all” where the evidence only covers surveyed, sampled or interviewed groups. The latter records no invented numeric value. It requires closely matching wording and retained heading scope. A qualification in a neighbouring sentence may still be missed. Repeated words and figures can occur in unrelated statements. Inspect both pages before editing.
+
+These are Check advisories. They use the existing bounded fact comparison and consistency score. They do not affect structural acceptance or add inputs to optional models. See the [editorial comparison trials](../evaluation/summary-support/README.md#automatic-editorial-checks).

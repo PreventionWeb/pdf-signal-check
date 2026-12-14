@@ -1,0 +1,14 @@
+[
+  {"id":"a1","claim":"All households in the valley received evacuation alerts.","evidence":"All surveyed households in the valley received evacuation alerts.","label":"query","reason":"The survey does not establish coverage for every household in the valley."},
+  {"id":"a2","claim":"All surveyed households in the valley received evacuation alerts.","evidence":"All surveyed households in the valley received evacuation alerts.","label":"clean","reason":"Both statements limit coverage to survey respondents."},
+  {"id":"b1","claim":"65% of the households reported flood damage.","evidence":"Of the 240 households, 144 reported flood damage.","label":"query","reason":"144 divided by 240 is 60%."},
+  {"id":"b2","claim":"60% of the households reported flood damage.","evidence":"Of the 240 households, 144 reported flood damage.","label":"clean","reason":"The reported share matches the household counts."},
+  {"id":"c1","claim":"Shelter occupancy rose by 20% from March to June.","evidence":"Shelter occupancy rose from 40% in March to 60% in June.","label":"query","reason":"The increase was 20 percentage points, or 50% relative to March."},
+  {"id":"c2","claim":"Shelter occupancy rose by 50% from March to June.","evidence":"Shelter occupancy rose from 40% in March to 60% in June.","label":"clean","reason":"The increase equals half the March occupancy rate."},
+  {"id":"d1","claim":"Relief trucks can reach 17 villages before nightfall.","evidence":"Relief trucks can reach 17 villages before nightfall only if the bridge reopens by noon.","label":"query","reason":"The reach estimate depends on a timely bridge reopening."},
+  {"id":"d2","claim":"Relief trucks can reach 17 villages before nightfall only if the bridge reopens by noon.","evidence":"Relief trucks can reach 17 villages before nightfall only if the bridge reopens by noon.","label":"clean","reason":"The summary preserves the condition on access."},
+  {"id":"e1","claim":"The landslide destroyed 83 homes.","evidence":"The landslide destroyed at least 83 homes.","label":"query","reason":"The confirmed minimum is presented as a final count."},
+  {"id":"e2","claim":"The landslide destroyed at least 83 homes.","evidence":"The landslide destroyed at least 83 homes.","label":"clean","reason":"The lower bound is retained."},
+  {"id":"f1","claim":"Crews restored power to 36 clinics in the coastal district.","evidence":"Crews restored power to 24 clinics in the coastal district and 36 clinics in the inland district.","label":"query","reason":"The count for the inland district is attributed to the coastal district."},
+  {"id":"f2","claim":"Crews restored power to 36 clinics in the inland district.","evidence":"Crews restored power to 24 clinics in the coastal district and 36 clinics in the inland district.","label":"clean","reason":"The summary accurately reports the inland subset."}
+]
