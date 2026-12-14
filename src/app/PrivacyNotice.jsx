@@ -108,14 +108,9 @@ export function PrivacyNotice({ openerRef, onStorageFailure = () => {}, ref }) {
           This notice preference, your model and check settings, download consent and synthetic device benchmark results are saved in your browser. No PDF data are saved in local storage. You can reopen this information using “About AI &amp;
           privacy” in the footer.
         </p>
-        <Button
-          variant="primary"
-          id="ai-info-understand"
-          ref={understand}
-          onClick={close}
-        >
-          Continue
-        </Button>
+        <div className="ai-info-actions">
+          <Button variant="primary" id="ai-info-understand" ref={understand} onClick={close}>Continue</Button>
+        </div>
       </div>
     </dialog>
     </>

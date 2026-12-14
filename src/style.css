@@ -201,7 +201,9 @@ details.review-export-menu > summary { padding: 10px 44px 10px 12px; font-size: 
 
 .ai-info-content .model-note { font-size:13px; }
 
-.ai-info-content button { margin-top:10px; min-height:44px; }
+.ai-info-content button { min-height:44px; }
+.ai-info-actions { position: sticky; bottom: 0; padding-block: 10px; background: rgb(var(--mg-color-neutral-0)); }
+#ai-info-dialog { scroll-padding-bottom: 68px; }
 
 @media(max-width:680px) {
 .ai-info-content { padding:20px; }
