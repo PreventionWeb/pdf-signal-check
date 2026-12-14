@@ -66,3 +66,13 @@ test('reversing groups also reverses the expected comparison direction', () => {
   expect(contrastHint(draft, 'South district queues were 15 minutes longer than north district queues.')).toEqual(['longer', 'longer']);
   expect(contrastHint('New pumps will save 120 hours of maintenance.', 'New pumps could save 120 hours of maintenance.')).toEqual(['will', 'could']);
 });
+
+test('summary comparisons lead with distinct source statements and retain wider context', () => {
+  const text = 'In June 2025, 65% of Baytown households received evacuation alerts.';
+  const prior = text.replace('2025', '2024');
+  const current = 'In June 2025, warnings reached 52 of 100 Baytown households.';
+  const report = { pages: [page(1, text), page(2, prior, current, 'All schools reopened in May.')] };
+  const { matches } = editorSearch(report, '', { page: 1, text });
+  expect(matches.slice(0, 2).map(p => p.text)).toEqual(expect.arrayContaining([prior, current]));
+  expect(matches.at(-1).text).toContain(prior + ' ' + current);
+});

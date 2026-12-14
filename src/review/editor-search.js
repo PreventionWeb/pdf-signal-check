@@ -126,6 +126,12 @@ export function editorSearch(report, input, source = null, includeRelated = true
   // requested figure rather than just the reporting year.
   const numbers = exact.terms.filter(term => /^\d/.test(term) && !/^(?:19|20)\d\d$/.test(term));
   const priority = p => p.contrast ? 2 : Number((p.text.match(claimToken) || []).some(t => numbers.includes(normalizeTerm(t))));
-  matches.sort((a, b) => priority(b) - priority(a));
+  // A broad lexical window can contain several independent findings. Keep
+  // it as context after the complete, individually selectable statements.
+  const broad = new Set(source ? matches.filter(window => !window.contrast && matches.some(p =>
+    p.page === window.page && p.blockIds.length < window.blockIds.length &&
+    p.blockIds.every(id => window.blockIds.includes(id)) && /[.!?]$/.test(p.text) &&
+    window.text.includes(p.text) && priority(p) >= priority(window))) : []);
+  matches.sort((a, b) => Number(broad.has(a)) - Number(broad.has(b)) || priority(b) - priority(a));
   return { query, source, terms: exact.terms, related: includeRelated, matches, count: matches.length };
 }

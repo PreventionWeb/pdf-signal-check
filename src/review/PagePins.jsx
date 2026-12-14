@@ -19,7 +19,7 @@ const mobile = () => window.matchMedia("(max-width: 820px)").matches;
  * are buttons. Numbers match the PDF download. The side panel shows the selected item's detail (passed in as `detail`).
  */
 export function PagePins({ hasSuggestions = false, entries, tips = [], unknown = [], travel = [], travelIntro = "", limits = [], report, file, selectedId, onSelect: select, detail, focus = null, onPageChange = () => {},
-  lead = null, special = null, onSpecial = () => {}, technical = null, summaryLeads = false }) {
+  renderLead, summaryCount = 0, special = null, onSpecial = () => {}, technical = null, summaryLeads = false }) {
   const workspaceNode = useRef(null);
   // Docked panes must fit below the header before the document itself scrolls.
   // A full-viewport cap leaves their bottom clipped, sometimes without overflow.
@@ -53,7 +53,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
   const chooseSpecial = kind => { if (mobile()) setSheetOpen(true); onSpecial(kind); };
   const specialEntry = (kind, title, where) => <button type="button" className={`page-pins-entry page-pins-special ${special === kind ? "is-selected" : ""}`}
     aria-current={special === kind ? "true" : undefined} aria-controls="selected-item-analysis" onClick={() => chooseSpecial(kind)}>
-    <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡", claims: "⌕", revision: "↻" }[kind] || "i"}</span>
+    <span className={`page-pin page-pin--${kind}`} aria-hidden="true">{{ overview: "★", properties: "≡", claims: "⌕", summary: "§", revision: "↻" }[kind] || "i"}</span>
     <span><span className="fix-card-title">{title}</span><span className="fix-card-where">{where}</span></span>
   </button>;
   useEffect(() => {
@@ -222,6 +222,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
         <h2 id="page-pins-title" className="mg-u-sr-only">Issues in this PDF</h2>
         {!summaryLeads && specialEntry("overview", "Overview", "Summary and downloads")}
         {specialEntry("properties", "Document properties", "Title, author, language and other saved details")}
+        {summaryCount > 0 && specialEntry("summary", "Review summary claims", "Compare selected statements with other pages")}
         {canSearch && specialEntry("claims", "Check a claim", hasSuggestions ? "Review AI suggestions and build a designer handoff" : "Compare passages and build a designer handoff")}
         {specialEntry("revision", "Check a revision", "Compare this PDF with earlier decisions")}
         {!entries.length && <p className="fix-bucket-empty">Nothing to fix or check was found automatically.</p>}
@@ -266,7 +267,7 @@ export function PagePins({ hasSuggestions = false, entries, tips = [], unknown =
       {detail}
     </aside>
     <div className="page-pins-main">
-    {summaryLeads && lead}
+    {summaryLeads && renderLead?.(chooseSpecial)}
     {special === "technical" ? <section className="page-pins-technical" aria-label="Technical details">{technical}</section> : <div className="page-pins-pages">
       {toolbar}
       {!hasOrder && <p className="model-note viewer-note">Reading order isn’t available: this PDF has no tags, so screen readers and AI tools have no reading order to follow. Adding tags (the first fix) gives it one.</p>}

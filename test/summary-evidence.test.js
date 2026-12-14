@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { summaryChoices, findRelatedPassages } from '../src/review/summary-evidence.js';
+import { summaryChoices, summaryId, summaryProgress, findRelatedPassages } from '../src/review/summary-evidence.js';
 import { claimQuestion } from '../src/export/claim-question.js';
 
 const block = (id, text, role = 'P', key = String(id)) => ({ id, text, role, key });
@@ -49,4 +49,37 @@ test('scans past early matches while excluding filler, isolated numbers and over
   expect(findRelatedPassages(report,'65% in 2024').error).toBeTruthy();
   expect(findRelatedPassages(report,'school repairs in 2024').matches).toEqual([]);
   expect(findRelatedPassages(report,summary.repeat(7)).error).toBeTruthy();
+});
+
+test('keeps wrapped lines within their own finding and stops at a peer heading', () => {
+  const blocks = [
+    block(0, 'Key findings', 'H2'), block(1, 'Survey data', 'H3'),
+    block(2, 'The proportion of households', 'LBody'), block(3, 'fell to 52%.', 'LBody'),
+    block(4, 'All schools reopened in May.', 'LBody'),
+    block(5, 'Methods', 'H2'), block(6, 'The sample included 500 people.', 'LBody'),
+  ];
+  const logicalBlocks = [{ key: '2', node: 7 }, { key: '3', node: 7 }, { key: '4', node: 8 }];
+  const report = { pages: [{number: 1, blocks, logicalBlocks}, pages[1]] };
+  expect(summaryChoices(report)).toMatchObject([
+    { text: 'The proportion of households fell to 52%.', blockIds: [2,3], prompt: expect.stringContaining('direction') },
+    { text: 'All schools reopened in May.', blockIds: [4], prompt: expect.stringContaining('whole group') },
+  ]);
+  expect(summaryChoices({ pages: [{number: 1, blocks: blocks.slice(1)}, pages[1]] })).toEqual([]);
+});
+
+test('prioritizes late numerical claims without assigning routine prose to editors', () => {
+  const blocks = [pages[0].blocks[0], ...Array.from({ length: 14 }, (_, i) =>
+    block(i + 2, 'The survey closed in August.')), block(20, summary)];
+  const choices = summaryChoices({ pages: [{number: 1, blocks}, pages[1]] });
+  expect(choices).toHaveLength(12);
+  expect(summaryProgress(choices).rows.map(row => row.source.text)).toEqual([summary]);
+});
+
+test('tracks saved summary decisions by source location across edits and removal', () => {
+  const choices = summaryChoices({ pages: [pages[0], {...pages[0], number: 2}] });
+  const held = { id: summaryId(choices[0]), action: 'hold' };
+  const draft = { id: JSON.stringify(['draft', summary]), action: 'hold' };
+  expect(summaryProgress(choices, [draft, held])).toMatchObject({done: 1, held: 1, next: {page: 2}});
+  expect(summaryProgress(choices, [{...held, action: 'keep'}])).toMatchObject({done: 1, held: 0});
+  expect(summaryProgress(choices, [draft])).toMatchObject({done: 0, held: 0, next: {page: 1}});
 });

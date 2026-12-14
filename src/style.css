@@ -1078,7 +1078,11 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 
 .page-pins-zoom.has-issue-gutter { padding-inline-start: 48px; }
 
-.page-pin--claims, .page-pin--revision { background: rgb(var(--mg-color-interactive)); color: rgb(var(--mg-color-neutral-0)); }
+.summary-invite { margin-block: 16px; padding: 16px; border: 1px solid rgb(var(--mg-color-neutral-200)); }
+.summary-invite strong { display: block; margin-bottom: 6px; }
+.summary-invite p { margin-block: 6px 12px; }
+.summary-invite button { scroll-margin-block: 96px; white-space: normal; }
+.page-pin--summary, .page-pin--claims, .page-pin--revision { background: rgb(var(--mg-color-interactive)); color: rgb(var(--mg-color-neutral-0)); }
 .claim-review { overflow-wrap: anywhere; padding-block: 12px; }
 .claim-review form, .claim-review details { margin-block: 16px; }
 .claim-review .mg-form-textarea { width: 100%; max-width: 100%; }

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Textarea } from '@undrr/undrr-mangrove/components/Textarea.js';
 import { Button, Checkbox, Select } from '../ui/react.jsx';
 import { claimQuestion } from '../export/claim-question.js';
@@ -6,7 +6,7 @@ import { downloadBlob } from '../export/download.js';
 import { safeFilename } from '../export/snapshot.js';
 import { claimToken, normalizeTerm, pairId, relatedStatements } from './claim-evidence.js';
 import { editorSearch } from './editor-search.js';
-import { summaryChoices } from './summary-evidence.js';
+import { summaryId } from './summary-evidence.js';
 import { actions, orderedDecisions } from '../export/designer-handoff.js';
 import { ClaimDecisions } from './ClaimDecisions.jsx';
 import { PairDecision } from './PairDecision.jsx';
@@ -26,10 +26,9 @@ function Passage({ target, terms = [], onInspect, number, compare = false, child
   </section>;
 }
 
-export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow, decisions = [], setDecisions, initialPair = null }) {
+export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow, decisions = [], setDecisions, choices = [], guide, initialPair = null }) {
   const [pair, setPair] = useState(initialPair);
   const [input, setInput] = useState('');
-  const choices = useMemo(() => summaryChoices(report), [report]);
   const [related, setRelated] = useState(true);
   const [source, setSource] = useState(null);
   const [result, setResult] = useState(null);
@@ -54,7 +53,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
   const pairs = relatedStatements(report);
   const [error, setError] = useState('');
   const hasDraft = selected.length > 0 || Object.values(notes).some(value => value.trim()) || action !== 'hold' || (result && target !== result.query);
-  const identity = result && JSON.stringify(result.source ? ['summary', result.source.page, result.source.key] : ['draft', target.trim()]);
+  const identity = result && (result.source ? summaryId(result.source) : JSON.stringify(['draft', target.trim()]));
   const duplicate = decisions.find(item => item.id === identity && item !== editing);
   const reset = message => {
     setEditing(null);
@@ -94,17 +93,37 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     setPair(null);
     setNotice(message);
     onClear();
-    requestAnimationFrame(() => document.getElementById('decisions-heading')?.focus());
+    requestAnimationFrame(() => (guide ? titleRef.current : document.getElementById('decisions-heading'))?.focus());
   };
   const record = (item, editing) => {
     setDecisions(orderedDecisions(editing ? decisions.map(existing => existing === editing ? item : existing) : [...decisions, item]));
     const finish = item.result.pair ? returnToHandoff : reset;
-    finish(editing ? 'Decision updated.' : 'Decision added. Check another claim below or download the handoff.');
+    finish(editing ? 'Decision updated.' : guide ? 'Decision added.' : 'Decision added. Check another claim below or download the handoff.');
   };
   const changed = result && (!!result.related !== (!!source || related) || input.trim() !== result.query.trim() || source !== (result.source || null));
   const save = (query, passages, note, original) => {
     const text = claimQuestion(file, query, passages, note, original);
     downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), safeFilename(file.name) + '-author-question.txt');
+  };
+  const compare = (text, original, textarea) => {
+    const next = editorSearch(report, text, original, !!original || related);
+    if (next.error) { setError(next.error); return; }
+    setError('');
+    setSelected([]);
+    setNotes({});
+    onClear();
+    setNotice('');
+    setAction('hold');
+    setTarget(next.query);
+    setResult(next);
+    if (narrow) textarea?.blur();
+    requestAnimationFrame(() => status.current?.scrollIntoView({ block: 'start' }));
+    if (!narrow && next.matches?.length) onInspect(next.matches[0]);
+  };
+  const start = item => {
+    setInput(item.text);
+    setSource(item);
+    compare(item.text, item);
   };
   if (pair) {
     const existing = decisions.find(item => item.id === pairId(pair));
@@ -118,11 +137,30 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
     </article>;
   }
   return <article className="claim-review">
-    <h2 className="review-detail-title" tabIndex={-1} ref={titleRef}>Check a claim</h2>
-    <p>Compare a draft sentence with the PDF. Check the original page for footnotes and column order.</p>
-    <ClaimDecisions file={file} hash={report.file?.sha256} items={decisions} editing={editing} notice={notice}
-      onEdit={edit} onRemove={item => { setDecisions(decisions.filter(d => d !== item)); setNotice('Decision removed.'); }} />
-    {!editing && pairs.length > 0 && <details>
+    <h2 className="review-detail-title" tabIndex={-1} ref={titleRef}>{guide ? 'Review summary claims' : 'Check a claim'}</h2>
+    {guide && !result && <>
+      <p>These suggestions cover selected statements only. Check the rest of the summary and any footnotes on the original pages.</p>
+      <p><strong>{guide.done} of {guide.rows.length} decisions recorded</strong> · {guide.held} held for the author</p>
+      {guide.next && <section className="heading-review-pair">
+        <strong>Page {guide.next.page}</strong>
+        <p>{guide.next.displayText || guide.next.text}</p>
+        <p>{guide.next.prompt}</p>
+        <Button variant="primary" onClick={() => start(guide.next)}>Compare with other pages</Button>
+      </section>}
+      {guide.rows.length > guide.done + 1 && <details>
+        <summary>Choose another claim</summary>
+        {guide.rows.filter(row => !row.decision && row.source !== guide.next).map(({ source }) =>
+          <button type="button" className="claim-source" key={summaryId(source)} onClick={() => start(source)}>
+            Page {source.page} · {source.displayText || source.text}
+          </button>)}
+      </details>}
+      {error && <p role="alert">{error} Use Check a claim to search for fewer words.</p>}
+    </>}
+    {guide && result && !editing && <Button onClick={() => reset('')}>{hasDraft ? 'Discard draft and return to summary claims' : 'Back to summary claims'}</Button>}
+    {!guide && <p>Compare a draft sentence with the PDF. Check the original page for footnotes and column order.</p>}
+    {(!guide || (!result && decisions.length > 0)) && <ClaimDecisions file={file} hash={report.file?.sha256} items={decisions} editing={editing} notice={notice}
+      onEdit={edit} onRemove={item => { setDecisions(decisions.filter(d => d !== item)); setNotice('Decision removed.'); }} />}
+    {!guide && !editing && pairs.length > 0 && <details>
       <summary>Related passages found by AI ({pairs.length})</summary>
       <p>These experimental suggestions come from the earlier PDF check. They’re separate from your search. Could different dates, groups or units explain the figures?</p>
       {pairs.map(({ a, b, values = [] }, index) => <section key={index} className="heading-review-list">
@@ -136,7 +174,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
         <Button onClick={() => save('', [a, b])}>Save this pair for the author (.txt)</Button>
       </section>)}
     </details>}
-    {!editing && choices.length > 0 && <details>
+    {!guide && !editing && choices.length > 0 && <details>
       <summary>Compare a statement from this PDF’s summary</summary>
       <p>Choose a short passage to look for related wording on other pages. Up to 12 passages from labelled summaries are shown.</p>
       {choices.map((item, index) => <button key={index} type="button" className="claim-source"
@@ -148,22 +186,10 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
           requestAnimationFrame(() => form.current?.querySelector('button[type=submit]')?.focus());
         }}>Page {item.page} · {item.displayText || item.text}</button>)}
     </details>}
-    {!editing && <form ref={form} onSubmit={event => {
+    {!guide && !editing && <form ref={form} onSubmit={event => {
       event.preventDefault();
       if (result && !changed) return;
-      const next = editorSearch(report, input, source, !!source || related);
-      if (next.error) { setError(next.error); return; }
-      setError('');
-      setSelected([]);
-      setNotes({});
-      onClear();
-      setNotice('');
-      setAction('hold');
-      setTarget(next.query);
-      setResult(next);
-      if (narrow) event.currentTarget.querySelector('textarea')?.blur();
-      requestAnimationFrame(() => status.current?.scrollIntoView({ block: 'start' }));
-      if (!narrow && next.matches?.length) onInspect(next.matches[0]);
+      compare(input, source, event.currentTarget.querySelector('textarea'));
     }}>
       <Textarea id="claim-query" label={source ? `Summary on page ${source.page} · edit to search all pages` : 'Sentence, keywords or number'} rows={3}
         value={input} spellCheck={false} autoComplete="off"
@@ -184,7 +210,7 @@ export function ClaimReview({ report, file, onInspect, onClear, titleRef, narrow
       : 'No matching text found. Try fewer words or another spelling. Text inside images may be missing.')}</p>
     {editing && <><p>Editing a decision for “{result.query}”</p><Button onClick={() => reset('Edit cancelled.')}>Cancel edit</Button></>}
     {result && <>
-      {result.source && <><strong>Summary to verify</strong><Passage target={result.source} onInspect={onInspect} compare /></>}
+      {result.source && <><strong>Summary to verify</strong><p>{result.source.prompt}</p><Passage target={result.source} onInspect={onInspect} compare /></>}
       {result.matches.length > 0 && <p>{result.source ? 'The summary is included automatically.' : 'Do the dates, groups and units agree?'} Select up to two excerpts. The handoff includes the nearby text shown with each selection.</p>}
       <div className="heading-review-list">{result.matches.map((target, index) => <div key={target.passageIndex}>
         <Passage compare={result.related} number={index + 1} target={target} terms={result.terms} onInspect={onInspect}>

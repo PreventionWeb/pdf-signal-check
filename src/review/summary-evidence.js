@@ -1,34 +1,88 @@
 import { originalPassages } from '../engine/topic-retrieval.js';
 import { claimLimit, claimToken, normalizeTerm, withRaisedLinks } from './claim-evidence.js';
 
-// Offer complete, short, tagged paragraphs only. Do not silently shorten a
-// statement or infer a summary from a page number or a repeated header.
+const heading = /^(?:executive summary|summary|key findings|highlights|abstract)\s*:?$/i;
+
+// Invite review based on what a reader could misunderstand, never on a
+// predicted error. Prefer a specific question over a generic number check.
+function cue(text) {
+  if (/\b(?:caused|led to|resulted in|due to|because of|prevented)\b/i.test(text))
+    return [5, 'Does the evidence show a cause, or only a link?'];
+  if (/\b(?:more|less|fewer|higher|lower|longer|shorter)\b.{0,80}\bthan\b|\b(?:increased|decreased|fell|rose|grew|declined|doubled)\b/i.test(text))
+    return [5, 'Check the direction of change, the groups and the starting point.'];
+  if (/\b(?:all|every|none|everyone|nobody|only|always|never)\b/i.test(text))
+    return [4, 'Does the evidence cover the whole group described here?'];
+  if (/\b(?:will|projected|forecast|estimated|predicted|expected|could|may have)\b/i.test(text))
+    return [4, 'Is this an observed result, an estimate or a forecast?'];
+  if (/%|\bper\s*cent\b|\b\d+ of \d+\b/i.test(text))
+    return [5, 'Check the period and who or what was counted in the total.'];
+  if (/\b(?:paid|approved|received|delivered|allocated|pledged|distributed|committed)\b/i.test(text))
+    return [4, 'Check what was promised, approved or actually delivered.'];
+  if (/\d/.test(text))
+    return [2, 'Check the number, unit and date against the source.'];
+  return [0, 'Does the rest of the report support this statement?'];
+}
+
+export const summaryId = source => JSON.stringify(['summary', source.page, source.key]);
+
+// Keep only complete, bounded items. Some PDFs use a distinct marked-content
+// key per line, with the logical structure owner identifying the paragraph.
 export function summaryChoices(report) {
   const choices = [];
   if (report.pages.length < 2) return choices;
   for (const page of report.pages) {
-    let inSummary = false, current;
+    if (!page.blocks?.some(b => /^H[1-6]?$/.test(b.role) && heading.test(b.text?.trim()))) continue;
+    const owners = new Map((page.logicalBlocks || []).filter(b => b.key && b.node).map(b => [b.key, b.node]));
+    let level = 0, current, owner, subheading = false;
     const finish = () => {
-      if (current && current.text.length >= 20 && current.text.length <= claimLimit && /[.!?][”’"']?$/.test(current.text.trim())) choices.push(withRaisedLinks(report, current));
+      if (current && current.text.length >= 20 && current.text.length <= claimLimit && /[.!?][”’"']?$/.test(current.text)) {
+        const [priority, prompt] = cue(current.text);
+        choices.push({ ...current, priority, prompt });
+        choices.sort((a, b) => b.priority - a.priority);
+        if (choices.length > 12) choices.pop();
+      }
       current = null;
     };
-    for (const block of page.blocks || []) {
-      if (current && current.key !== block.key) finish();
-      if (choices.length >= 12) return choices;
+    for (const block of page.blocks) {
+      const text = block.text?.trim();
+      if (!text) continue;
+      const group = owners.get(block.key) || block.key;
+      if (current && group !== owner) finish();
       if (/^H[1-6]?$/.test(block.role)) {
-        inSummary = /^(?:executive summary|summary|key findings)$/i.test(block.text.trim());
-      } else if (inSummary && block.role === 'P' && block.key && block.id != null && block.text?.trim()) {
+        finish();
+        const depth = Number(block.role.slice(1)) || 1;
+        if (heading.test(text)) {
+          level = depth;
+          subheading = false;
+        } else if (depth <= level) level = 0;
+        else subheading = true;
+        continue;
+      }
+      if (!level) continue;
+      // A subheading may introduce a nested findings list. Do not treat
+      // ordinary prose in that subsection as part of the summary.
+      if ((block.role === 'LBody' || (!subheading && block.role === 'P')) && block.key && block.id != null) {
+        owner = group;
         current ??= { page: page.number, key: block.key, blockIds: [], text: '' };
         if (current.text.length <= claimLimit) {
-          current.text += (current.text ? ' ' : '') + block.text;
+          current.text += (current.text ? ' ' : '') + text;
           current.blockIds.push(block.id);
         }
-      }
+      } else finish();
     }
     finish();
-    if (choices.length >= 12) break;
   }
-  return choices;
+  return choices.map(choice => withRaisedLinks(report, choice));
+}
+
+export function summaryProgress(choices, decisions = []) {
+  const saved = new Map(decisions.map(item => [item.id, item]));
+  const rows = choices.filter(item => item.priority > 0).map(source => ({
+    source, decision: saved.get(summaryId(source)),
+  }));
+  const remaining = rows.filter(row => !row.decision);
+  const held = rows.filter(row => row.decision?.action === 'hold').length;
+  return { rows, next: remaining[0]?.source, done: rows.length - remaining.length, held };
 }
 
 // Loose retrieval clues only. These groups must never become assertions that

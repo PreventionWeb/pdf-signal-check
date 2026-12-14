@@ -23,6 +23,7 @@ import { ResultHero } from "./ResultHero.jsx";
 import { pairId, relatedStatements } from "./claim-evidence.js";
 import { revisionSummary } from "../export/revision.js";
 import { RevisionReview } from "./RevisionReview.jsx";
+import { summaryChoices, summaryProgress } from "./summary-evidence.js";
 import { ClaimReview } from "./ClaimReview.jsx";
 import { ScoreGauges } from "./ScoreGauges.jsx";
 import { pdfScores } from "./scores.js";
@@ -71,6 +72,8 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     detailRef = useRef(null);
   const { issueId } = state.reviewCursor;
   const groups = useMemo(() => reviewGroups(normalized.findings), [normalized]);
+  const choices = useMemo(() => summaryChoices(report), [report]);
+  const guide = summaryProgress(choices, decisions);
   const hasSuggestions = useMemo(() => relatedStatements(report).length > 0, [report]);
   const overview = { ...reviewSummary(report, groups), checkedWith: checkedWith(report) };
   const scores = useMemo(() => pdfScores(report), [report]);
@@ -256,10 +259,21 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
     </EvidenceDrawer>}
   </>;
   // The summary heads the main column, beside the docked issue list.
-  const lead = <>
+  const openSpecial = kind => {
+    setInitialPair(null);
+    setSpecial(kind);
+    if (narrow || kind === "summary") requestFocus(value => value + 1);
+  };
+  const lead = (open = openSpecial) => <>
     <ResultHero revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
       titleId={state.modelBusy ? undefined : "flow-title"} />
+    {guide.rows.length > 0 && <section className="summary-invite">
+      <strong>Before publishing</strong>
+      <Button onClick={() => open("summary")}>Review summary claims</Button>
+      <p>{guide.done} of {guide.rows.length} decisions recorded{guide.held > 0 && ` · ${guide.held} held for the author`}</p>
+      Compare selected statements with the report before publishing. This optional review doesn’t affect the score.
+    </section>}
     <ScoreGauges scores={scores} counts={overview.counts} />
     <AIComparisonOffer state={state} controller={controller} />
     {!state.modelBusy && (["error", "not-run", "canceled"].includes(state.screeningAttempt?.status)) &&
@@ -267,15 +281,15 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   </>;
   const pagesView = () => <PagePins hasSuggestions={hasSuggestions} entries={pinEntries} unknown={buckets.unknown} travel={buckets.travel} tips={buckets.tip} travelIntro={BUCKETS.travel.intro} limits={[...buckets.limits.map(reviewLimitText), ...STANDING_LIMITS]} report={report} file={file}
     selectedId={finding?.id} onSelect={(item, moveFocus) => choose(item, moveFocus)} focus={focus} onPageChange={setViewerPage}
-    lead={lead} special={summaryLeads && special === "overview" ? null : special} onSpecial={kind => { setInitialPair(null); setSpecial(kind); if (narrow) requestFocus(value => value + 1); }} technical={technical} summaryLeads={summaryLeads}
-    detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "revision" ? "Check a revision" : special === "claims" ? "Check a claim" : special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
+    renderLead={lead} summaryCount={guide.rows.length} special={summaryLeads && special === "overview" ? null : special} onSpecial={openSpecial} technical={technical} summaryLeads={summaryLeads}
+    detail={<section id="selected-item-analysis" className="page-pins-detail-pane" ref={detailRef} aria-labelledby={finding && (!special || (summaryLeads && special === "overview")) ? "finding-title" : undefined} aria-label={special === "revision" ? "Check a revision" : special === "summary" ? "Review summary claims" : special === "claims" ? "Check a claim" : special === "properties" ? "Document properties" : special === "technical" ? "Technical details" : "Selected item"} tabIndex={0}>
       <Button className="review-list-back" onClick={backToList}>Back to the list</Button>
-      {special === "overview" && !summaryLeads ? lead
+      {special === "overview" && !summaryLeads ? lead()
         : special === "revision" ? <PlaceContext.Provider value={placeContext}>
           <RevisionReview report={report} file={file} titleRef={titleRef} revision={revision} setRevision={setRevision} onInspect={inspect} onClear={() => setFocus(null)} />
         </PlaceContext.Provider>
-        : special === "claims" ? <PlaceContext.Provider value={placeContext}>
-          <ClaimReview initialPair={initialPair} decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={state.sourceKey} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
+        : special === "claims" || special === "summary" ? <PlaceContext.Provider value={placeContext}>
+          <ClaimReview choices={choices} guide={special === "summary" ? guide : null} initialPair={initialPair} decisions={decisions} setDecisions={setDecisions} narrow={narrow} key={JSON.stringify([state.sourceKey, special])} report={report} file={file} titleRef={titleRef} onClear={() => setFocus(null)} onInspect={inspect} />
         </PlaceContext.Provider>
         : special === "technical" ? methodCard
         : special === "properties" ? <PropertiesPanel report={report} entries={pinEntries} onSelect={item => choose(item)} />
