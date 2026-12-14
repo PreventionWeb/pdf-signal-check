@@ -77,7 +77,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   const guide = summaryProgress(choices, decisions);
   const suggestions = useSummarySuggestions(report, choices, state.sourceKey);
   const pending = guide.rows.filter(row => !row.decision).flatMap(row =>
-    suggestions.filter(item => summaryId(item.source) === summaryId(row.source)));
+    (suggestions || []).filter(item => summaryId(item.source) === summaryId(row.source)));
   const inviteRef = useRef(null);
   const [shortcut, setShortcut] = useState(null);
   const initialComparison = shortcut?.report === report && shortcut.sourceKey === state.sourceKey ? shortcut.result : null;
@@ -147,7 +147,10 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
         detailRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }, [focusRequest]);
-  useEffect(() => setSpecial("overview"), [state.sourceKey]);
+  useEffect(() => {
+    setSpecial("overview");
+    setShortcut(null);
+  }, [state.sourceKey]);
   const choose = (item, moveFocus = window.matchMedia("(max-width: 820px)").matches) => {
     setInitialPair(null);
     setSpecial(null);
@@ -274,7 +277,7 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
   };
   const lead = (open = openSpecial) => <>
     <ResultHero comparisons={pending.length > 0 && <Button onClick={() => {
-      inviteRef.current?.scrollIntoView({block:"center"});
+      inviteRef.current?.scrollIntoView({ block: "start" });
       inviteRef.current?.querySelector("button")?.focus({preventScroll:true});
     }}>Compare {pending.length} summary {pending.length === 1 ? "figure" : "figures"}</Button>} hasSummaryClaims={guide.rows.length > 0} revisionStatus={revision && revisionSummary(revision)} hasSuggestions={hasSuggestions} overview={overview} file={file}
       exports={<ExportMenu handoff={overview.handoff} ref={exportRef} getState={() => ({ report: controller.getSnapshot().report, file: controller.getSnapshot().file })} sourceKey={state.sourceKey} disabled={state.modelBusy} secondary compact />}
@@ -291,7 +294,8 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
       </>}
       <Button onClick={() => open("summary")}>Review summary claims</Button>
       <p>{guide.done} of {guide.rows.length} decisions recorded{guide.held > 0 && ` · ${guide.held} held for the author`}</p>
-      Compare selected statements with the report before publishing. This optional review doesn’t affect the score.
+      {suggestions === null && guide.done < guide.rows.length && <p>Automatic comparisons aren’t available for this review. You can still compare claims one at a time.</p>}
+      This optional review covers selected statements and doesn’t affect the score.
     </section>}
     <ScoreGauges scores={scores} counts={overview.counts} />
     <AIComparisonOffer state={state} controller={controller} />

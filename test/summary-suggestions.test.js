@@ -1,4 +1,5 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import { requestSuggestions } from '../src/review/use-summary-suggestions.js';
 import { summaryChoices } from '../src/review/summary-evidence.js';
 import { suggestionInput, summarySuggestions } from '../src/review/summary-suggestions.js';
 
@@ -56,4 +57,32 @@ test('names an adjacent digit swap only when the measure matches', () => {
   expect(hint('Dispatch logs list 1,238 used water meters.')).toBeUndefined();
   expect(hint('Dispatch logs list 1,328 new water valves.')).toBeUndefined();
   expect(hint('Dispatch logs list 1,238 new water meters in 2024.')).toBeUndefined();
+});
+
+test('changing sources stops the worker and ignores queued answers', () => {
+  const worker = { postMessage:vi.fn(), terminate:vi.fn() };
+  const publish = vi.fn();
+  const cancel = requestSuggestions({}, publish, () => worker);
+  cancel();
+  worker.onmessage({data:['previous PDF']});
+  expect(publish).not.toHaveBeenCalled();
+  expect(worker.terminate).toHaveBeenCalledTimes(1);
+});
+
+test('a timeout is distinct from a successful empty comparison and cannot overwrite a result', () => {
+  vi.useFakeTimers();
+  try {
+    const worker = { postMessage:vi.fn(), terminate:vi.fn() };
+    const publish = vi.fn();
+    requestSuggestions({}, publish, () => worker);
+    vi.runAllTimers();
+    worker.onmessage({data:[]});
+    expect(publish.mock.calls).toEqual([[null]]);
+    requestSuggestions({}, publish, () => worker);
+    worker.onmessage({data:[]});
+    vi.runAllTimers();
+    expect(publish.mock.calls).toEqual([[null], [[]]]);
+  } finally {
+    vi.useRealTimers();
+  }
 });

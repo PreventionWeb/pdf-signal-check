@@ -1079,7 +1079,7 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 
 .page-pins-zoom.has-issue-gutter { padding-inline-start: 48px; }
 
-.summary-invite { margin-block: 16px; padding: 16px; border: 1px solid rgb(var(--mg-color-neutral-200)); }
+.summary-invite { scroll-margin-block-start: 16px; margin-block: 16px; padding: 16px; border: 1px solid rgb(var(--mg-color-neutral-200)); }
 .summary-invite strong { display: block; margin-bottom: 6px; }
 .summary-invite p { margin-block: 6px 12px; }
 .summary-invite .claim-source { margin-bottom: 12px; overflow-wrap: anywhere; }
