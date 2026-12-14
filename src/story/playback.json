@@ -1,176 +1,182 @@
 {
   "file": "soundtrack.mp3",
-  "duration": 213.94,
-  "bitrateKbps": 32,
+  "duration": 172.51,
+  "bitrateKbps": 64,
   "timeline": [
     {
       "id": "says-it",
       "start": 0,
-      "duration": 4.48
+      "duration": 5.07
     },
     {
       "id": "readers",
-      "start": 4.48,
-      "duration": 9.95
+      "start": 5.07,
+      "duration": 8.89
     },
     {
       "id": "machines",
-      "start": 14.43,
-      "duration": 23.94
+      "start": 13.96,
+      "duration": 16.76
     },
     {
       "id": "chapter-demonstrations",
-      "start": 38.37,
+      "start": 30.72,
       "duration": 3.5
     },
     {
       "id": "picture",
-      "start": 41.87,
-      "duration": 12.68
+      "start": 34.22,
+      "duration": 11.27
     },
     {
       "id": "layers",
-      "start": 54.55,
-      "duration": 13.6
+      "start": 45.49,
+      "duration": 10.64
     },
     {
       "id": "no-description",
-      "start": 68.15,
-      "duration": 10.57
+      "start": 56.13,
+      "duration": 8.39
     },
     {
       "id": "order",
-      "start": 78.72,
-      "duration": 18.78
+      "start": 64.52,
+      "duration": 12.3
     },
     {
       "id": "lonely-number",
-      "start": 97.5,
-      "duration": 12.71
+      "start": 76.82,
+      "duration": 11.96
     },
     {
       "id": "wrong-title",
-      "start": 110.21,
-      "duration": 18.54
+      "start": 88.78,
+      "duration": 12.25
     },
     {
       "id": "chapter-impact",
-      "start": 128.75,
-      "duration": 6.49
+      "start": 101.03,
+      "duration": 5.39
     },
     {
       "id": "search-and-listening",
-      "start": 135.24,
-      "duration": 7.26
+      "start": 106.42,
+      "duration": 6.28
     },
     {
       "id": "chatbots-and-reach",
-      "start": 142.5,
-      "duration": 17.53
+      "start": 112.7,
+      "duration": 12.68
     },
     {
       "id": "garbage-in-garbage-out",
-      "start": 160.03,
-      "duration": 11.18
+      "start": 125.38,
+      "duration": 10.28
     },
     {
       "id": "chapter-repair",
-      "start": 171.21,
+      "start": 135.66,
       "duration": 3.5
     },
     {
       "id": "repair",
-      "start": 174.71,
-      "duration": 8.03
+      "start": 139.16,
+      "duration": 7.96
     },
     {
       "id": "passport",
-      "start": 182.74,
-      "duration": 11.2
+      "start": 147.12,
+      "duration": 10.67
     },
     {
       "id": "check",
-      "start": 193.94,
-      "duration": 20
+      "start": 157.79,
+      "duration": 14.72
     }
   ],
   "inputs": [
     {
       "file": "01-says-it.mp3",
-      "sha256": "8ed3852b0ac6e36732e989642433a85a1b64d2f1386b2c3987dbce611e126b53"
+      "sha256": "f1563e4ff5c9a70b875ce97ed485e6a894daa30e89cb37c96a5c7b411328c90e"
     },
     {
       "file": "02-readers.mp3",
-      "sha256": "3b4288a18ec300ed52614d0545efdbdc306a26a41fcb4fce1a4a475d10178e7f"
+      "sha256": "e340f5302f8ec3f6e8a018b04febcff6f9c3e3bcc3cdfef2c72f317b4dedb324"
     },
     {
       "file": "03-machines.mp3",
-      "sha256": "25f24d3618074c86fa40ad49ec8b9c9be7f8934619ec20ea3b3a72afc6a18cc5"
+      "sha256": "e70c0e3af6ac67a435602247abdd9af76a2caf183a2aabaed142be465b11daa1"
     },
     {
       "file": "04-chapter-demonstrations.mp3",
-      "sha256": "039b5aebd4c536a5baf60cd74d2a7e550ff363204697a4d6cc656913ac51bc69"
+      "sha256": "0325ca0159c0f8009ab8200192c7865241762ad2cb7b219b106541197ea4124a"
     },
     {
       "file": "05-picture.mp3",
-      "sha256": "20253e4ac33db347b934c88a34bd90797c44714cb0d4ed3dffc3391d9953c0cf"
+      "sha256": "55f16afcf0e2dc391d74adc38e82b0e41dbb932365dc57fe227a69f3abfcf642"
     },
     {
       "file": "06-layers.mp3",
-      "sha256": "86d8e36063fee43058cf1c5ac2b932ef577d114d254414afa0184638f33fd8a3"
+      "sha256": "3e7176b9834e09bebde69e6363195934424b032924449e290ae6ee5446a4800e"
     },
     {
       "file": "07-no-description.mp3",
-      "sha256": "daec5d4085ad36128f82f0ba86af982cf9a0efccace5f38c8f90cf02155c5e56"
+      "sha256": "887d864f99e21c4923c17cb3b11ec5dab5066fc808fc5a4576c3502400ae7eda"
     },
     {
       "file": "08-order.mp3",
-      "sha256": "c0da45797504bc753d7ad3013cc3f4ba1445dd0355db23ef28ff096bd3acc9aa"
+      "sha256": "9c1a26a3939358a3d5a877fa3485f838acd0e69c917202a0d467473a1540c096"
     },
     {
       "file": "09-lonely-number.mp3",
-      "sha256": "8027f4dedc525ba13cb7702b86580b73892dca25f376369e293b44d46e52f5fe"
+      "sha256": "790a7567efd14d9db1067ae686006595ec095d1b20f00f5e2effce5c9b4a9f8f"
     },
     {
       "file": "10-wrong-title.mp3",
-      "sha256": "04c9c7bbfb56a20e80cfb29f8196c05aa6f8de1d735439e2c25705e9ece7a845"
+      "sha256": "21f4bd0539808ad1b74393dd8fcc045d82e2122f2a74a58e2c7b255a9b292166"
     },
     {
       "file": "11-chapter-impact.mp3",
-      "sha256": "48ba297591018fd1373d7a0e10e4b1d5bf575bddb60e7383b3256c7792e985eb"
+      "sha256": "7dbb0df35bd602461cfba6e7f28544b7c151529dfb2c35cac91fa3dba7e4aa8f"
     },
     {
       "file": "12-search-and-listening.mp3",
-      "sha256": "2f627a51449a314b837488b5c47593a8c80ad2a7de695eaa11675bd22aa4107d"
+      "sha256": "13497666c0dc5687e8c5dffbf9786a3ea765f3759d1a8be86f5fa16f5e00c81e"
     },
     {
       "file": "13-chatbots-and-reach.mp3",
-      "sha256": "6244f3b45e21ef07cf1690408196c372d046de330ee9cc8d23590dcb2da1826b"
+      "sha256": "bae9ac0c2881556210c46c4ad2e11b62d436c2550457b7c8b4ac50b0302babc3"
     },
     {
       "file": "14-garbage-in-garbage-out.mp3",
-      "sha256": "8b901abd2b95d7192c1a93d06bc91aa8f3fab29dedbfacc81f70a68f6336ee1d"
+      "sha256": "64615b591c3f50ff6324e035427519324a1486fa66eb63d58bcbc638eccfcabe"
     },
     {
       "file": "15-chapter-repair.mp3",
-      "sha256": "8742826b94d8532cd6fc38b483d65da183316015cea9987664eb636472b0fba5"
+      "sha256": "12361f345678afa10bdc6448fede5d97f5342da9121c88f352b8f240f3959aac"
     },
     {
       "file": "16-repair.mp3",
-      "sha256": "f906121c1ae9b25f73092fca450086b35db14ea485caaf745cc98419b59a379e"
+      "sha256": "0da0a5d7d92c20d37fe5346280ca003fbe184e3134b8989cfe05b86bb9f13bc2"
     },
     {
       "file": "17-passport.mp3",
-      "sha256": "9da4360ab1b3461feb20ba51ce8327c830e6e4a22da573bb4655cdfbf34156f5"
+      "sha256": "4a2657e790a2fdec7ecbf01abd2e27b5daccfce8a46deb6ec41b8a085c6458cc"
     },
     {
       "file": "18-check.mp3",
-      "sha256": "650a8bb2c54dea82f6fa6fbebc48e6e77cde4b2f984ae85f9b008cb3ae4f6019"
+      "sha256": "a8c10b551dc2cdddf563dabf339f9bddb348127eb5fad3ee0e9ff9207582ed24"
     },
     {
       "file": "music-bed.mp3",
-      "sha256": "ce426a96f6ba77c14bfe0ccef2e99176a0f53bda782c54b1eac797cd2139b3ed"
+      "sha256": "981ce2e1cd423012e307f9e8a6ec186651dfa83594b45871c8f016f61b77fa9d"
     }
   ],
-  "sha256": "0b4df2ba7c3becfb39a6b387e53a951c1b72a932da584555a46c9786b2d61528"
+  "sha256": "410be613861f1d0211df56c20e5a7dd57a455898675141d28a392c5a821958c5",
+  "musicMix": {
+    "file": "soundtrack-channels.mp3",
+    "defaultLevel": 0.75,
+    "bitrateKbps": 128,
+    "sha256": "08afe23e11e3d19d7349a2ef855a9bf90abd4ecf1853c0930f15f12ad78cc04d"
+  }
 }

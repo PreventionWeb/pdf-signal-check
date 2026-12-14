@@ -1,5 +1,5 @@
 // One media element owns time, rate, buffering and audio. Visuals only sample its position.
-export function createPlayback(media, { url, duration, initialTime = 0, requestFrame = requestAnimationFrame, cancelFrame = cancelAnimationFrame }) {
+export function createPlayback(media, { url, duration, initialTime = 0, setOutputLevel, requestFrame = requestAnimationFrame, cancelFrame = cancelAnimationFrame }) {
   let snapshot = { time: initialTime, playing: false, buffering: false, muted: false, volume: 1, rate: 1, error: '' };
   let pendingTime = initialTime, disposed = false, epoch = 0, frame, lastSample = -Infinity;
   const listeners = new Set();
@@ -12,6 +12,11 @@ export function createPlayback(media, { url, duration, initialTime = 0, requestF
   };
   const position = () => pendingTime ?? Math.min(duration, media.currentTime || 0);
   const sample = () => publish({ time: position() });
+  const updateVolume = (volume, muted) => {
+    if (setOutputLevel) setOutputLevel(muted ? 0 : volume);
+    else { media.volume = volume; media.muted = muted; }
+    publish({ volume, muted });
+  };
   const load = () => {
     if (!media.getAttribute('src') || media.error) {
       if (media.error) pendingTime = snapshot.time;
@@ -35,7 +40,7 @@ export function createPlayback(media, { url, duration, initialTime = 0, requestF
     ended: () => publish({ time: duration, playing: false, buffering: false }),
     error: () => { media.pause(); publish({ playing: false, buffering: false, error: 'Playback could not load. Try Play again.' }); },
     ratechange: () => publish({ rate: media.playbackRate }),
-    volumechange: () => publish({ muted: media.muted, volume: media.volume }),
+    volumechange: () => { if (!setOutputLevel) publish({ muted: media.muted, volume: media.volume }); },
   };
   for (const [name, handler] of Object.entries(events)) media.addEventListener(name, handler);
   const tick = now => {
@@ -63,8 +68,11 @@ export function createPlayback(media, { url, duration, initialTime = 0, requestF
       pendingTime = Math.max(0, Math.min(duration, time));
       publish({ time: pendingTime }); load(); applySeek();
     },
-    mute() { media.muted = !media.muted; publish({ muted: media.muted }); },
-    setVolume(volume) { media.volume = Math.max(0, Math.min(1, volume)); media.muted = media.volume === 0; publish({ volume: media.volume, muted: media.muted }); },
+    mute() { updateVolume(snapshot.volume, !snapshot.muted); },
+    setVolume(volume) {
+      const level = Math.max(0, Math.min(1, volume));
+      updateVolume(level, level === 0);
+    },
     setRate(rate) { media.playbackRate = rate; publish({ rate }); },
     dispose() {
       ++epoch; disposed = true; cancelFrame(frame);

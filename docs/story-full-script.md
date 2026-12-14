@@ -1,6 +1,6 @@
 # Full animation script: Your report says it. But can everyone understand it?
 
-Integrated script — 2026-10-08. Current runtime: 213.94 seconds (about 3.6 minutes).
+Integrated script — 2026-12-14. Current runtime: 172.51 seconds (about 2.9 minutes).
 
 Narration, captions and visuals below match the current animation. Edit this file freely for the next review; builds never overwrite it. The source is `src/story/script.js`, and recorded narration follows its spoken-number variants.
 
@@ -10,7 +10,7 @@ The fictional report is *Harbor Observatory Annual Report 2025*. Evidence comes 
 
 ### 1. Your report says it
 
-**Timing:** 0.00–4.48 seconds (4.48 seconds).
+**Timing:** 0.00–5.07 seconds (5.07 seconds).
 
 **Caption**
 
@@ -22,7 +22,7 @@ Your report says it. But can everyone understand it?
 
 **Visuals**
 
-The cover of the fictional “Harbor Observatory Annual Report 2025” drops onto a sheet of cream paper. Torn paper tiles spell out “Your report says it. But can EVERYONE understand it?”, with paper question marks around them.
+The cover of the fictional “Harbor Observatory Annual Report 2025” drops onto archival cream paper. Torn paper tiles spell out “Your report says it. But can EVERYONE understand it?”, with paper question marks around them.
 
 **Your edits / notes**
 
@@ -30,7 +30,7 @@ The cover of the fictional “Harbor Observatory Annual Report 2025” drops ont
 
 ### 2. Seeing, listening, processing
 
-**Timing:** 4.48–14.43 seconds (9.95 seconds).
+**Timing:** 5.07–13.96 seconds (8.89 seconds).
 
 **Caption**
 
@@ -38,11 +38,11 @@ People **see**, people **listen**, and machines analyse and process. A screen re
 
 **Narration**
 
-Reports have at least three types of reader: people who see the page, people who listen as a screen reader speaks it aloud, and machines that analyse and process it.
+Your report reaches people who see the page, people who listen as a screen reader speaks it aloud, and machines that analyse and process it.
 
 **Visuals**
 
-Three paper routes labelled “People who see”, “People who listen” and “Machines that analyse”. An open-book reader labelled “See the page” slides into the first route. A listener with headphones and a speaking screen, labelled “Listen with a screen reader”, slides into the second. A paper data table labelled “Process the report” fills the third.
+Three paper routes labelled “People who see”, “People who listen” and “Machines that analyse”. An open-book reader labelled “See the page” slides into the first route. A listener with headphones and a speaking screen, labelled “Listen with a screen reader”, slides into the second. A cut-paper data analytics card labelled “Process the report” fills the third.
 
 **Your edits / notes**
 
@@ -50,7 +50,7 @@ Three paper routes labelled “People who see”, “People who listen” and �
 
 ### 3. Machines, and reach
 
-**Timing:** 14.43–38.37 seconds (23.94 seconds).
+**Timing:** 13.96–30.72 seconds (16.76 seconds).
 
 **Caption**
 
@@ -58,7 +58,7 @@ Three paper routes labelled “People who see”, “People who listen” and �
 
 **Narration**
 
-Machines power web search, helping people find reports. Data tools compare findings for researchers. AI chatbots answer questions using large language models trained on huge amounts of text. These tools can bring your report's findings to much larger audiences. But a small mistake in the PDF's hidden formatting can spread errors just as widely.
+Web search helps people find reports. Data tools compare findings for researchers, and AI chatbots answer questions. These tools can bring your findings to wider audiences. But a small mistake in hidden formatting can spread errors just as widely.
 
 **Visuals**
 
@@ -72,7 +72,7 @@ The person reading and the person listening move up to the corner. Three process
 
 ### 4. Where meaning gets lost
 
-**Timing:** 38.37–41.87 seconds (3.50 seconds).
+**Timing:** 30.72–34.22 seconds (3.50 seconds).
 
 **Caption**
 
@@ -92,7 +92,7 @@ Chapter 2: “Where meaning gets lost”. A large paper title, numbered tab and 
 
 ### 5. One clear finding
 
-**Timing:** 41.87–54.55 seconds (12.68 seconds).
+**Timing:** 34.22–45.49 seconds (11.27 seconds).
 
 **Caption**
 
@@ -100,7 +100,7 @@ A **bar chart** shows water clarity at three stations. South has the tallest bar
 
 **Narration**
 
-In this fictional report, a picture of a bar chart shows water clarity at three stations. For someone looking at the page, the meaning is clear: South has the tallest bar, and the clearest water.
+In this fictional report, a picture of a bar chart shows water clarity at three stations. On the page, the meaning is clear: South has the tallest bar and the clearest water.
 
 **Visuals**
 
@@ -112,7 +112,7 @@ The made-up report's chart page comes forward. The chart, titled “Water clarit
 
 ### 6. Meaning behind the page
 
-**Timing:** 54.55–68.15 seconds (13.60 seconds).
+**Timing:** 45.49–56.13 seconds (10.64 seconds).
 
 **Caption**
 
@@ -120,7 +120,7 @@ The picture alone may not **reach everyone**. Text and invisible labels called t
 
 **Narration**
 
-But the picture alone may not reach everyone. This PDF also carries text that machines can extract, and invisible labels called tags that help machines and screen readers follow its structure.
+But the picture alone may not reach everyone. This PDF also holds text that machines extract, and invisible labels called tags that guide the reading order.
 
 **Visuals**
 
@@ -132,7 +132,7 @@ Behind the page, the report fans out into three stacked sheets of paper. The top
 
 ### 7. The finding is missing
 
-**Timing:** 68.15–78.72 seconds (10.57 seconds).
+**Timing:** 56.13–64.52 seconds (8.39 seconds).
 
 **Caption**
 
@@ -140,11 +140,11 @@ With **no written description**, a screen reader may only say “image”. Peopl
 
 **Narration**
 
-Here, the chart image has no written description. A screen reader may only say “image”. A person or machine relying on that description can miss the finding.
+Here, the chart image has no written description. A screen reader may only say “image”, so people and machines can miss the finding.
 
 **Visuals**
 
-Left: the chart as people see it, with the bubble “South is highest”. Right: the tags that screen readers follow, where the chart is only an empty dashed frame with a question mark, and its description is blank, marked with a red no sign. Below, the person listening with a screen reader hears only “Image.”
+Left: the chart as people see it, with the bubble “South is highest”. Right: the tags that screen readers follow, where the chart is only an empty dashed frame with a question mark, and its description is blank, marked with a red no sign. Below, the person listening with a screen reader hears only “Image.”, beside a coral question mark.
 
 **Your edits / notes**
 
@@ -152,7 +152,7 @@ Left: the chart as people see it, with the bubble “South is highest”. Right:
 
 ### 8. Having tags is not enough
 
-**Timing:** 78.72–97.50 seconds (18.78 seconds).
+**Timing:** 64.52–76.82 seconds (12.30 seconds).
 
 **Caption**
 
@@ -160,7 +160,7 @@ The method steps come out as **3, 4, 1, 2**: store before collect. Like icing a 
 
 **Narration**
 
-Tags help people using screen readers, as well as machines. But here, the tags put the method steps out of order: 3, 4, 1, 2. Store comes before collect. It's like icing a cake before baking it.
+Having tags isn't enough. Here, they put the method steps out of order: 3, 4, 1, 2. Store comes before collect. It's like icing a cake before baking it.
 
 **Visuals**
 
@@ -172,7 +172,7 @@ Left: the page people see, with method steps 1 and 2 in the left column and 3 an
 
 ### 9. A number without its meaning
 
-**Timing:** 97.50–110.21 seconds (12.71 seconds).
+**Timing:** 76.82–88.78 seconds (11.96 seconds).
 
 **Caption**
 
@@ -180,11 +180,11 @@ Left: the page people see, with method steps 1 and 2 in the left column and 3 an
 
 **Narration**
 
-On the page, +0.7 m draws attention to a rise in water clarity. But in copied-out text, the number loses its label. A person or machine may no longer know what it refers to.
+On the page, +0.7 m highlights a rise in water clarity. In copied-out text, the number loses its label, so people and machines may not know what it means.
 
 **Visuals**
 
-First, as people see it on the page: the big number “+0.7 m” beside its label, “rise in mean water visibility since 2024, across all three stations”. Then the same page as machines copy it out: the label line, then unrelated lines, and “+0.7 m” last of all, alone, with a question mark.
+First, as people see it on the page: the big number “+0.7 m” ringed beside its label, “rise in mean water visibility since 2024, across all three stations”. Then the same page as machines copy it out: the label line, then unrelated lines, and “+0.7 m” last of all, alone, with a question mark.
 
 **Your edits / notes**
 
@@ -192,7 +192,7 @@ First, as people see it on the page: the big number “+0.7 m” beside its labe
 
 ### 10. Last year's title
 
-**Timing:** 110.21–128.75 seconds (18.54 seconds).
+**Timing:** 88.78–101.03 seconds (12.25 seconds).
 
 **Caption**
 
@@ -200,7 +200,7 @@ The cover says **2025**. The saved title says **2024**. Which year does the repo
 
 **Narration**
 
-This report presents 2025 data. But the title saved inside still says 2024, a detail easily carried over from last year's file. Is it the 2024 report or the 2025 report? The cover and saved title give software conflicting clues.
+The cover shows 2025, while the saved title still says 2024, a detail easily carried over from last year's file. Cover and saved title give software conflicting clues.
 
 **Visuals**
 
@@ -214,15 +214,15 @@ A folder labelled “Title saved inside the PDF” holds the title “Harbor Obs
 
 ### 11. Why it matters
 
-**Timing:** 128.75–135.24 seconds (6.49 seconds).
+**Timing:** 101.03–106.42 seconds (5.39 seconds).
 
 **Caption**
 
-Small mistakes can **ripple outwards**. What reaches the people who need your findings?
+Small mistakes can **ripple outwards**. What reaches people seeking your findings?
 
 **Narration**
 
-These small mistakes can ripple outwards. So what reaches the people who need your findings?
+Small mistakes can ripple outwards. What reaches people seeking your findings?
 
 **Visuals**
 
@@ -234,7 +234,7 @@ Chapter 3: “Why it matters”. A large paper title, numbered tab and small cha
 
 ### 12. What people receive
 
-**Timing:** 135.24–142.50 seconds (7.26 seconds).
+**Timing:** 106.42–112.70 seconds (6.28 seconds).
 
 **Caption**
 
@@ -242,7 +242,7 @@ Search may show the **wrong year**. People listening may miss the chart or hear 
 
 **Narration**
 
-Search may present it as last year's report. Someone listening may miss the chart or hear the steps in the wrong order.
+Search may show it as last year's report. Someone listening may miss the chart or hear steps in the wrong order.
 
 **Visuals**
 
@@ -254,7 +254,7 @@ Left: a search result lists “Harbor Observatory Annual Report 2024”, with 20
 
 ### 13. What AI may pass on
 
-**Timing:** 142.50–160.03 seconds (17.53 seconds).
+**Timing:** 112.70–125.38 seconds (12.68 seconds).
 
 **Caption**
 
@@ -262,11 +262,11 @@ An AI chatbot may **invent an answer** from incomplete information. Your finding
 
 **Narration**
 
-An AI chatbot may miss the data in a chart or misinterpret it: the wrong finding, for the wrong year. Piecing together incomplete information, it may invent an answer: a hallucination. The finding reaches fewer people, or arrives with a meaning you never intended.
+An AI chatbot may miss chart data or mix up the year. From incomplete information, it may invent an answer, called a hallucination. Your finding reaches fewer people, or arrives with a different meaning.
 
 **Visuals**
 
-Two small paper fragments approach the AI chatbot before a clearly hypothetical answer says “In 2024, Central was highest.” under the label “Possible wrong answer”. A red pencil ring circles it. A separate teal reference headed “What the report actually says” reads “2025 · South is highest”, showing why both the year and station in the possible answer are wrong. Two white copies of the possible wrong answer drift outward, away from the reference. Seven solid paths reach people; five end at an X, with a faint dashed continuation towards the people they do not reach.
+Two small paper fragments approach the AI chatbot before a clearly hypothetical answer says “In 2024, Central was highest.” under the label “Possible wrong answer”. A red pencil ring circles it. A separate teal reference headed “What the report actually says” reads “2025, South is highest”, showing why both the year and station in the possible answer are wrong. Two white copies of the possible wrong answer drift outward, away from the reference. Seven solid paths reach people; five end at an X, with a faint dashed continuation towards the people they do not reach.
 
 **Your edits / notes**
 
@@ -274,7 +274,7 @@ Two small paper fragments approach the AI chatbot before a clearly hypothetical 
 
 ### 14. Garbage in, garbage out
 
-**Timing:** 160.03–171.21 seconds (11.18 seconds).
+**Timing:** 125.38–135.66 seconds (10.28 seconds).
 
 **Caption**
 
@@ -286,7 +286,7 @@ There's an old saying from the early days of computing in the 1950s: garbage in,
 
 **Visuals**
 
-A small paper strip reads “1950s · Early computing” beside the saying “Garbage in, garbage out”. Three paper scraps, “Missing description”, “Mixed-up order” and “Wrong year”, move towards a neutral AI box. A crumpled possible answer and a question mark come out, showing a possible misleading result from missing or misleading information.
+A small paper strip reads “1950s, Early computing” beside the saying “Garbage in, garbage out”. Three paper scraps, “Missing description”, “Mixed-up order” and “Wrong year”, move towards a neutral AI box. A crumpled possible answer and a question mark come out, showing a possible misleading result from missing or misleading information.
 
 **Your edits / notes**
 
@@ -296,7 +296,7 @@ A small paper strip reads “1950s · Early computing” beside the saying “Ga
 
 ### 15. What you can do
 
-**Timing:** 171.21–174.71 seconds (3.50 seconds).
+**Timing:** 135.66–139.16 seconds (3.50 seconds).
 
 **Caption**
 
@@ -316,7 +316,7 @@ Chapter 4: “What you can do”. A large paper title, numbered tab and small ch
 
 ### 16. Repair the meaning
 
-**Timing:** 174.71–182.74 seconds (8.03 seconds).
+**Timing:** 139.16–147.12 seconds (7.96 seconds).
 
 **Caption**
 
@@ -336,7 +336,7 @@ Four paper repair cards show changes people can make: describe the chart as wate
 
 ### 17. A passport for wider reach
 
-**Timing:** 182.74–193.94 seconds (11.20 seconds).
+**Timing:** 147.12–157.79 seconds (10.67 seconds).
 
 **Caption**
 
@@ -344,7 +344,7 @@ Help findings **travel further**: share data, add a clear summary, clickable lin
 
 **Narration**
 
-Then help findings travel further: share the chart's data, add a clear summary, make links clickable, and add bookmarks to jump between sections. A passport for reuse.
+Then help findings travel further: share the chart's data, add a clear summary, make links clickable, and bookmark sections. A passport for reuse.
 
 **Visuals**
 
@@ -356,7 +356,7 @@ An open paper passport carries four optional stamps: “Data” with a chart-dat
 
 ### 18. Check your own PDF
 
-**Timing:** 193.94–213.94 seconds (20.00 seconds).
+**Timing:** 157.79–172.51 seconds (14.72 seconds).
 
 **Caption**
 
@@ -368,7 +368,7 @@ PDF Signal Check finds problems like these: here, 1 to fix and 4 to check. Check
 
 **Visuals**
 
-A paper laptop shows a torn-out screenshot of the real tool's result for the scrambled sample: “1 thing to fix, 4 to check”, listing 1. Add descriptions for images (1) (fix); 2. Text is drawn out of order (check); 3. “Map 2” isn’t a link (check); 4. “+0.7 m” is drawn apart from its label (check); 5. Check graphics marked as decorative (2) (check). Paper pins with the same numbers drop onto a page beside it. Torn strips read “A free service from UNDRR and PreventionWeb”, “All processing stays private, on your device”, and “PreventionWeb.net/signal-check”.
+A paper laptop shows a torn-out screenshot of the real tool's result for the scrambled sample: “1 thing to fix, 4 to check”, listing 1. Add descriptions for images (1) (fix); 2. Text is drawn out of order (check); 3. “Map 2” isn’t a link (check); 4. “+0.7 m” is drawn apart from its label (check); 5. Check graphics marked as decorative (2) (check). Paper pins with the same numbers drop onto a page beside it. Above a four-colour hairline rule, torn strips read “A free service from UNDRR and PreventionWeb”, “All processing stays private, on your device”, and “PreventionWeb.net/signal-check”.
 
 **Your edits / notes**
 

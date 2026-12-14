@@ -5,11 +5,14 @@
 // Paper is never translucent: pieces arrive fully opaque from beyond the stage edge or from scale. Only `fade`
 // (used for strings and marker lines) ramps opacity, and a piece waiting for its cue is simply not shown yet.
 export const FPS = 12;
+export const DEFAULT_TRANSITION_MS = 450;
 
 /** Deterministic jitter per element so a scene looks the same every time it plays. */
 const noise = seed => { const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 /** Damped overshoot: 0 → about 1.1 → settles at 1. */
 const settle = t => t >= 1 ? 1 : 1 - Math.exp(-6 * t) * Math.cos(2.6 * Math.PI * t);
+const easeOut = t => 1 - (1 - t) ** 3;
+const smoothEase = t => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
 /**
  * How far a piece must move, in its own coordinates, to sit just beyond one edge of the visible stage.
@@ -22,12 +25,16 @@ function offStage(element, stage, side) {
   return distance / scale;
 }
 
-/** Entry states, as offsets from the final frame: x/y in px, r in degrees, s scale, sy vertical scale. */
+/** Entry states, as offsets from the final frame: x/y (px or %), r in degrees, s scale, sy vertical scale. */
 const entry = {
   drop: (el, n, stage) => ({ y: offStage(el, stage, 'top'), r: (n - 0.5) * 26 }),
   rise: (el, n, stage) => ({ y: offStage(el, stage, 'bottom'), r: (n - 0.5) * 14 }),
   left: (el, n, stage) => ({ x: offStage(el, stage, 'left'), r: -8 - n * 6 }),
   right: (el, n, stage) => ({ x: offStage(el, stage, 'right'), r: 8 + n * 6 }),
+  // Percent offsets keep HTML backdrop edge strips offstage across viewport resizes.
+  'edge-left': () => ({ x: -140, unit: '%', r: -4 }),
+  'edge-right': () => ({ x: 140, unit: '%', r: 3 }),
+  'edge-bottom': () => ({ y: 150, unit: '%', r: -2 }),
   pop: (el, n) => ({ s: 0.05, r: (n - 0.5) * 40 }),
   slap: (el, n) => ({ s: 1.7, r: (n - 0.5) * 30 }),
   grow: () => ({ sy: 0 }),
@@ -59,6 +66,7 @@ function tourFrames(element, duration, seed) {
 
 function frames(from, steps, seed) {
   const list = [];
+  const unit = from.unit ?? 'px';
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     if (from.still) { list.push({ opacity: t, offset: t }); continue; }  // fade only
@@ -66,20 +74,128 @@ function frames(from, steps, seed) {
     if (from.swing) p = 1 - Math.exp(-4.5 * t) * Math.cos(3 * Math.PI * t);
     const k = 1 - p, wob = i === steps ? 0 : (noise(seed + i) - 0.5) * 1.4 * (1 - t);
     const lift = from.arc ? Math.sin(Math.PI * Math.min(t * 1.25, 1)) * from.arc : 0;
-    const transform = `translate(${((from.x || 0) * k).toFixed(1)}px, ${((from.y || 0) * k + lift).toFixed(1)}px) rotate(${((from.r || 0) * k + wob).toFixed(2)}deg) scale(${(1 + ((from.s ?? 1) - 1) * k).toFixed(3)}, ${(1 + ((from.sy ?? from.s ?? 1) - 1) * k).toFixed(3)})`;
+    const transform = `translate(${((from.x || 0) * k).toFixed(1)}${unit}, ${((from.y || 0) * k + lift).toFixed(1)}${unit}) rotate(${((from.r || 0) * k + wob).toFixed(2)}deg) scale(${(1 + ((from.s ?? 1) - 1) * k).toFixed(3)}, ${(1 + ((from.sy ?? from.s ?? 1) - 1) * k).toFixed(3)})`;
     list.push({ transform, offset: t, easing: 'steps(1, end)' });
   }
   return from.still ? list : cue(list);
 }
 
+/**
+ * Compute deterministic clock-sampled scene transition styles from scene-local media time.
+ */
+export function computeTransition(kind, localMs, durationMs = DEFAULT_TRANSITION_MS, { sharedBackdrop = false } = {}) {
+  const ms = Number(durationMs);
+  if (!kind || kind === 'cut' || !Number.isFinite(ms) || ms <= 0 || localMs < 0 || localMs >= ms) {
+    return { active: false };
+  }
+  const progress = Math.max(0, Math.min(1, localMs / ms));
+  const eased = easeOut(progress);
+  if (kind === 'paper-wipe') {
+    const rightInset = ((1 - eased) * 100).toFixed(3);
+    const leftInset = (eased * 100).toFixed(3);
+    const edgeAlpha = (0.28 * (1 - eased)).toFixed(3);
+    return {
+      active: true,
+      progress,
+      eased,
+      incoming: {
+        clipPath: `inset(0 ${rightInset}% 0 0)`,
+        transform: '',
+        opacity: '',
+        filter: `drop-shadow(0.45cqw 0 0.7cqw rgb(36 26 18 / ${edgeAlpha}))`,
+      },
+      outgoing: sharedBackdrop
+        ? { clipPath: `inset(0 0 0 ${leftInset}%)`, transform: '', opacity: (1 - eased * 0.25).toFixed(3) }
+        : { clipPath: '', transform: '', opacity: '1' },
+    };
+  }
+  if (kind === 'card-slide') {
+    return {
+      active: true,
+      progress,
+      eased,
+      incoming: {
+        clipPath: '',
+        transform: `translateX(${((1 - eased) * 100).toFixed(3)}%)`,
+        opacity: '',
+        filter: '',
+      },
+      outgoing: sharedBackdrop
+        ? { clipPath: '', transform: `translateX(${(-eased * 100).toFixed(3)}%)`, opacity: (1 - eased).toFixed(3) }
+        : { clipPath: '', transform: `translateX(${(-eased * 22).toFixed(3)}%)`, opacity: (1 - eased * 0.25).toFixed(3) },
+    };
+  }
+  if (kind === 'cross-dissolve') {
+    return {
+      active: true,
+      progress,
+      eased,
+      incoming: {
+        clipPath: '',
+        transform: '',
+        opacity: eased.toFixed(4),
+        filter: '',
+      },
+      outgoing: sharedBackdrop
+        ? { clipPath: '', transform: '', opacity: (1 - eased).toFixed(4) }
+        : { clipPath: '', transform: '', opacity: '1' },
+    };
+  }
+  return { active: false };
+}
+
+/**
+ * Compute deterministic camera pose { x, y, scale } at local media time.
+ */
+export function computeCameraPose(cameraSpec, localMs, sceneDurationMs, { handoffFrom, transitionMs } = {}) {
+  const t = Number.isFinite(sceneDurationMs) && sceneDurationMs > 0
+    ? Math.max(0, Math.min(1, localMs / sceneDurationMs))
+    : 0;
+  const e = cameraSpec?.ease === 'linear' ? t : smoothEase(t);
+  const active = !cameraSpec || cameraSpec.still
+    ? { x: 0, y: 0, scale: 1 }
+    : {
+        x: cameraSpec.from.x + (cameraSpec.to.x - cameraSpec.from.x) * e,
+        y: cameraSpec.from.y + (cameraSpec.to.y - cameraSpec.from.y) * e,
+        scale: cameraSpec.from.scale + (cameraSpec.to.scale - cameraSpec.from.scale) * e,
+      };
+  const ms = Number(transitionMs);
+  if (handoffFrom && Number.isFinite(ms) && ms > 0 && localMs >= 0 && localMs < ms) {
+    const h = smoothEase(Math.max(0, Math.min(1, localMs / ms)));
+    return {
+      x: handoffFrom.x + (active.x - handoffFrom.x) * h,
+      y: handoffFrom.y + (active.y - handoffFrom.y) * h,
+      scale: handoffFrom.scale + (active.scale - handoffFrom.scale) * h,
+    };
+  }
+  return active;
+}
+
+/**
+ * Format a camera pose as a GPU-composited translate3d + scale transform (or 'none' at neutral).
+ */
+export function formatCameraTransform(pose) {
+  if (!pose) return 'none';
+  const x = Number.isFinite(pose.x) ? pose.x : 0;
+  const y = Number.isFinite(pose.y) ? pose.y : 0;
+  const scale = Number.isFinite(pose.scale) ? pose.scale : 1;
+  if (Math.abs(x) < 1e-6 && Math.abs(y) < 1e-6 && Math.abs(scale - 1) < 1e-6) return 'none';
+  return `translate3d(${x.toFixed(3)}%, ${y.toFixed(3)}%, 0) scale(${scale.toFixed(5)})`;
+}
+
 function prepare(element) {
-  if (!(element instanceof SVGElement)) return;
+  if (!(element instanceof SVGElement)) {
+    if (element instanceof HTMLElement && element.dataset.origin) {
+      element.style.transformOrigin = element.dataset.origin;
+    }
+    return;
+  }
   element.style.transformBox = 'fill-box';
   element.style.transformOrigin = element.dataset.origin || 'center';
 }
 
 /** Build scene animations. The player pauses and samples every one against its media clock. */
-export function playScene(stage, { motion }) {
+export function playScene(stage, { motion, bounds = stage } = {}) {
   if (!stage || !motion) return 0;
   let end = 0, seed = 1;
   // Measure every piece in its final place before any motion moves a parent.
@@ -87,7 +203,7 @@ export function playScene(stage, { motion }) {
     seed += 7;
     const kind = element.dataset.anim, n = noise(seed);
     prepare(element);
-    return { element, kind, seed, from: entry[kind]?.(element, n, stage) };
+    return { element, kind, seed, from: entry[kind]?.(element, n, bounds) };
   });
   for (const { element, kind, seed: own, from } of pieces) {
     const delay = Number(element.dataset.delay || 0), duration = Number(element.dataset.dur || 700);
