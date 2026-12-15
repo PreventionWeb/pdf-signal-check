@@ -2,6 +2,11 @@
 
 Updates to PDF Signal Check, newest first. Entries use dates rather than release versions and describe changes merged to `main`. The initial entry groups the work delivered with the first preview.
 
+## 2026-12-15
+
+- Removed the preview access PIN gate so the app opens directly for soft launch, including forwarded `story.html` links.
+- Updated pinned dependencies (`react` and `react-dom` 19.3.1, `@huggingface/transformers` 4.3.2, `vite` 8.4.3, `@vitejs/plugin-react` 6.3.1, and `vitest` 5.1.2), clearing the reported Vite audit advisories.
+
 ## 2026-12-14
 
 - Standard checks now flag more potential conflicts in counts, percentages and trends. Compare the original passages to check dates, populations and units before requesting a correction.
