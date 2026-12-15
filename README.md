@@ -2,7 +2,7 @@
 
 Find PDF problems that can make reports harder for people and their tools to understand. Review the evidence on the page and download a fix list for whoever edits the original document.
 
-**As of December 2026, PDF Signal Check is in soft launch without an access PIN.** [Open PDF Signal Check](https://preventionweb.github.io/pdf-signal-check/).
+[Open PDF Signal Check](https://preventionweb.github.io/pdf-signal-check/).
 
 See the [changelog](CHANGELOG.md) for dated updates.
 
@@ -27,7 +27,7 @@ Your PDF, extracted text and results stay on your device. Optional AI runs local
 
 This is a limited check, not an accessibility certification or a guarantee of accurate AI answers. It does not repair PDFs or interpret chart pixels. See the [implemented profile](docs/PROFILE.md) and [evaluation limits](docs/EVALUATION.md).
 
-## Development
+## Development and contributing
 
 Requires Node.js 24 or later. Built with React, Vite, PDF.js, pdf-lib and Mangrove 2.0.
 
@@ -36,15 +36,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-```sh
-npm test
-npm run build
-npm run preview
-```
-
-Successful builds of `main` deploy to GitHub Pages; pull requests run tests and build checks. The planned PreventionWeb redirect is separate from this deployment.
-
-For implementation details, see [architecture](docs/ARCHITECTURE.md), [UI guidance](docs/UX-ARCHITECTURE.md), [Mangrove integration](docs/MANGROVE.md) and [local AI](docs/SEMANTIC.md). Sample PDFs are committed; regenerate them with `npm run samples` or `npm run calibration`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for testing, build, changelog, verification and pull request guidelines. For implementation details, see [architecture](docs/ARCHITECTURE.md), [UI guidance](docs/UX-ARCHITECTURE.md), [Mangrove integration](docs/MANGROVE.md) and [local AI](docs/SEMANTIC.md).
 
 ## Attribution
 
