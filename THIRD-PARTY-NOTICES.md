@@ -37,4 +37,4 @@ The PreventionWeb theme of [Mangrove 2.2.0](https://github.com/PreventionWeb/und
 
 The application header uses the official UNDRR horizontal logo from the UNDRR asset library. The story retains both UNDRR and PreventionWeb logos. The project’s Apache licence does not relicense these institutional identity assets. See [migration and refresh instructions](docs/MANGROVE.md) for the pinned theme and external-asset policy.
 
-React and React DOM 19.3.0 are distributed under the MIT license; Vite’s React plugin 6.1.2 is MIT. The published `@undrr/undrr-mangrove` 2.2.0 React components are Apache-2.0 and use the same independently attributed CDN theme/fonts/assets described above. Package component imports do not load remote institutional widgets or styles.
+React and React DOM 19.3.1 are distributed under the MIT license; Vite’s React plugin 6.3.1 is MIT. The published `@undrr/undrr-mangrove` 2.2.0 React components are Apache-2.0 and use the same independently attributed CDN theme/fonts/assets described above. Package component imports do not load remote institutional widgets or styles.

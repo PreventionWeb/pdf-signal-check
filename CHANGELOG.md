@@ -2,6 +2,12 @@
 
 Updates to PDF Signal Check, newest first. Entries use dates rather than release versions and describe changes merged to `main`. The initial entry groups the work delivered with the first preview.
 
+## 2026-12-15
+
+- Removed the preview access PIN gate so the app opens directly for soft launch, including forwarded `story.html` links.
+- Fixed first-visit keyboard focus after closing the AI and privacy notice when opening a forwarded story or About link.
+- Updated React, Transformers.js and build tools with routine security and reliability fixes.
+
 ## 2026-12-14
 
 - Standard checks now flag more potential conflicts in counts, percentages and trends. Compare the original passages to check dates, populations and units before requesting a correction.

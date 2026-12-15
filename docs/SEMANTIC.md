@@ -78,7 +78,7 @@ The worker caches one loaded encoder. Same-model runs reuse it; switching models
 
 ## Deferred alternatives
 
-[Potion-base-2M](https://huggingface.co/minishlab/potion-base-2M), revision `389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da`, offers a 7,563,349-byte ONNX graph and MIT licensing. Its static `model2vec`/`StaticModel` configuration has no mapping in installed Transformers.js 4.3.0, requiring separate verified integration. It remains a smaller-download comparison, not a contextual drop-in. The MiniLM q4 export here is larger than q8; precision labels do not imply download size. Multilingual E5-small is a useful future control but needs its own prefixes, model verification and policy calibration; it is not shipped in this cycle.
+[Potion-base-2M](https://huggingface.co/minishlab/potion-base-2M), revision `389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da`, offers a 7,563,349-byte ONNX graph and MIT licensing. Its static `model2vec`/`StaticModel` configuration has no mapping in installed Transformers.js 4.3.2, requiring separate verified integration. It remains a smaller-download comparison, not a contextual drop-in. The MiniLM q4 export here is larger than q8; precision labels do not imply download size. Multilingual E5-small is a useful future control but needs its own prefixes, model verification and policy calibration; it is not shipped in this cycle.
 
 
 ## Resource and policy measurements

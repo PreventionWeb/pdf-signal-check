@@ -29,8 +29,9 @@
 ## Repository and delivery
 
 - Public remote: `https://github.com/PreventionWeb/pdf-signal-check`.
-- `main` is the empty baseline; initial implementation is on `feature/initial-implementation` for a squash PR.
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit, changelog, dependency and pull request conventions.
 - Make focused, reviewable commits. Do not add `Co-authored-by` lines.
+- Update [CHANGELOG.md](CHANGELOG.md) in plain language for user-visible changes.
 - Create goals, push, merge, deploy, or publish only when the user's request authorizes that action. Do not introduce extra approval steps for ordinary authorized local work.
 
 ## Verification

@@ -18,18 +18,18 @@
     "story:script": "node scripts/export-story-script.mjs"
   },
   "dependencies": {
-    "@huggingface/transformers": "4.3.0",
+    "@huggingface/transformers": "4.3.2",
     "@pdf-lib/fontkit": "1.1.1",
     "@undrr/undrr-mangrove": "2.2.0",
     "@xmldom/xmldom": "0.9.12",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.4.299",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "6.1.2",
-    "vite": "8.3.2",
-    "vitest": "5.0.3"
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
   }
 }
