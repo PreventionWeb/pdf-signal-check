@@ -71,7 +71,7 @@ Generated reports carry English language, a logical Document/heading/paragraph/l
 
 Concise reading-order items use `orderComparisonData` from the captured report, sharing the UI's uniquely matched and located heading evidence. Text records the source page and both recovered sequences, with at most eight headings from one supported concern, shortened unnumbered labels, explicit omissions and an intended-order caveat. Unavailable comparisons remain explicit rather than inferred from filenames or partial matches. JSON retains complete recovered details; the full report adds bounded evidence with its existing text and entry caps. A single-region crop is still excluded. This export presentation does not change engine outcomes, profile acceptance or review buckets.
 
-The bootstrap preview gate renders before the lazy App: a correct PIN permits mounting, and a base-path-scoped localStorage record (Mangrove `persist="local"`, 30-day expiry) avoids repeated entry across tabs and visits, falling back to sessionStorage. It stores a PIN fingerprint and timestamp, not the PIN, PDF data or report. The legacy story forwards into the same gate. This client-side preview notice is separate from PDF outcomes and download consent; see [preview access](PREVIEW-ACCESS.md).
+The earlier client-side preview PIN gate was removed for soft launch (15 December 2026); `src/main.jsx` mounts the lazy App directly and `story.html` forwards straight to `#about-video` while preserving its query string. See [preview access](PREVIEW-ACCESS.md) for the historical record.
 
 ## Results-first AI and source context — 22 October 2026
 

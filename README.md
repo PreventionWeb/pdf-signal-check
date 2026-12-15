@@ -2,7 +2,7 @@
 
 Find PDF problems that can make reports harder for people and their tools to understand. Review the evidence on the page and download a fix list for whoever edits the original document.
 
-**As of October 2026, PDF Signal Check is in internal preview.** [Open the preview](https://preventionweb.github.io/pdf-signal-check/).
+**As of December 2026, PDF Signal Check is in soft launch without an access PIN.** [Open PDF Signal Check](https://preventionweb.github.io/pdf-signal-check/).
 
 See the [changelog](CHANGELOG.md) for dated updates.
 
