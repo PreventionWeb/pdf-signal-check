@@ -1,6 +1,6 @@
 # Preview access (removed)
 
-> **Status (15 December 2026):** The client-side preview PIN gate was removed for soft launch. `src/main.jsx` now mounts the lazy application directly without a PIN dialog, and `story.html` forwards directly to `#about-video`. Any previously stored `mg-preview-access:*` unlock record in browser storage is unused and harmless.
+> **Status (15 December 2026):** The client-side preview PIN gate was removed for soft launch. `src/main.jsx` now mounts `App` directly without a PIN dialog, and `story.html` forwards directly to `#about-video`. Any previously stored `mg-preview-access:*` unlock record in browser storage is unused and harmless.
 
 ## Historical record
 

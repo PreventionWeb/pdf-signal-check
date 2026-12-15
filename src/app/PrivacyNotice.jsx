@@ -1,6 +1,21 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Button, Checkbox } from "../ui/react.jsx";
 const KEY = "pdf-input-check.hide-ai-notice.v1";
+
+/** Choose a connected, non-hidden focus target when the privacy dialog closes. */
+export function pickPrivacyCloseTarget(returnFocus, opener, doc = document) {
+  const visible = (el) => Boolean(el?.isConnected && !el.closest?.("[hidden]"));
+  if (visible(returnFocus) && returnFocus !== doc.body) return returnFocus;
+  const preferred = doc.location?.hash === "#about-video"
+    ? ["about-video-title", "about-title", "flow-title", "main"]
+    : ["about-title", "flow-title", "main"];
+  for (const id of preferred) {
+    const el = doc.getElementById(id);
+    if (visible(el)) return el;
+  }
+  return visible(opener) ? opener : null;
+}
+
 /** Native dialog owns the focus trap/top layer; preferences never contain PDF data. */
 export function PrivacyNotice({ openerRef, onStorageFailure = () => {}, ref }) {
   const read = () => {
@@ -50,10 +65,8 @@ export function PrivacyNotice({ openerRef, onStorageFailure = () => {}, ref }) {
     }
     setOpen(false);
     dialog.current.close();
-    const target =
-      returnFocus.current?.isConnected && returnFocus.current !== document.body
-        ? returnFocus.current
-        : document.getElementById("flow-title") || openerRef.current;
+    const target = pickPrivacyCloseTarget(returnFocus.current, openerRef.current);
+    returnFocus.current = null;
     target?.focus({ preventScroll: true });
   };
   return (

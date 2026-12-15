@@ -5,7 +5,8 @@ Updates to PDF Signal Check, newest first. Entries use dates rather than release
 ## 2026-12-15
 
 - Removed the preview access PIN gate so the app opens directly for soft launch, including forwarded `story.html` links.
-- Updated pinned dependencies (`react` and `react-dom` 19.3.1, `@huggingface/transformers` 4.3.2, `vite` 8.4.3, `@vitejs/plugin-react` 6.3.1, and `vitest` 5.1.2), clearing the reported Vite audit advisories.
+- Fixed first-visit keyboard focus after closing the AI and privacy notice when opening a forwarded story or About link.
+- Updated React, Transformers.js and build tools with routine security and reliability fixes.
 
 ## 2026-12-14
 
