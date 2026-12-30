@@ -327,6 +327,14 @@ export function fixCard(item, report = {}) {
   }
   if (item.members && !item.figureGroup && !item.consistencyGroup && fixBucket(item) === 'unknown') return { ...card, title: `Headings the AI could not judge (${item.members.length})`,
     summary: 'The AI could not tell whether these headings describe the text below them. This is not a problem found in your PDF.', change: '' };
+  // The model compared each heading with its neighbours, so name the section it seems to belong to.
+  const placed = item.members && !item.figureGroup && !item.consistencyGroup && item.members.find(member => member.comparison?.betterMatch?.heading);
+  if (placed) {
+    const { betterMatch, query } = placed.comparison, page = placed.evidence?.[0]?.page, at = number => number ? ` (page ${number})` : '';
+    return { ...card, title: `Headings that may belong to a nearby section (${item.members.length})`,
+      summary: `${item.members.length > 1 ? 'Start with this one: the' : 'The'} text under “${quote(betterMatch.heading)}”${at(betterMatch.page)} seems to fit the heading “${quote(query)}”${at(page)} better than its own text does. The AI compares short excerpts and can be wrong.`,
+      change: 'Read both sections. If the headings or their text are in the wrong place, correct them in the source document. If the source is right, ask the designer to fix the reading order. Then export again.' };
+  }
   if (item.members && !item.figureGroup && !item.consistencyGroup) return { ...card, title: `Headings that may not match their sections (${item.members.length})`,
     summary: 'The AI found little connection between these headings and the text below them. Read each one and decide.',
     change: 'If a heading doesn’t describe its section, reword it in the source document. If the wrong text follows it, ask the designer to fix the reading order. Then export again.' };

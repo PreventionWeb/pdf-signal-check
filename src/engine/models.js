@@ -22,9 +22,9 @@ export const SEMANTIC_MODELS = Object.freeze([
     language: '52 languages, with uneven quality', languages: MULTILINGUAL,
     graphBytes: 130099079, tokenizerBytes: 34363442,
     tradeoff: 'About 164 MB model/tokenizer; faster multilingual comparison than Granite with a larger download. Application uses 512 tokens, not the full 8K context.',
-    // Scores run far lower than Granite's, so its cut-offs cannot be reused. See evaluation/bekko-thresholds.
-    thresholds: { titleLow: 0.37, titleHigh: 0.58, topicLow: 0.13, topicHigh: 0.53, metadataLow: 0.20, metadataHigh: 0.38, factHigh: 0.86 },
-    budget: { facts: 160, figures: 24, contents: 12, sections: 20 } }),
+    // Scores run far lower than Granite's, so its cut-offs cannot be reused. See evaluation/bekko-thresholds and heading-placement.
+    thresholds: { titleLow: 0.37, titleHigh: 0.58, topicLow: 0.13, topicHigh: 0.53, metadataLow: 0.20, metadataHigh: 0.38, factHigh: 0.86, sectionGain: 0.30 },
+    budget: { facts: 160, figures: 24, contents: 12, sections: 60 } }),
 ]);
 /** The one text model offered for new checks. Others stay registered so earlier reports and evaluations remain readable. */
 export const DEFAULT_MODEL = 'bekko-a8m';
