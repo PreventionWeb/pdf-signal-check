@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { getSemanticModel } from '../../src/engine/models.js';
+import { roles, score } from '../embedding-trial/score.mjs';
 import { IMAGE_MODEL } from '../../src/engine/image-model.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
@@ -16,6 +17,7 @@ const out = path.join(work, 'site'), profile = path.join(work, 'profile');
 await build({ root, configFile: false, base: './', logLevel: 'error', worker: { format: 'es' }, build: { outDir: out, emptyOutDir: true, rollupOptions: { input: path.join(here, 'index.html') } } });
 await writeFile(path.join(out, 'isolate-sw.js'), await readFile(path.join(here, 'isolate-sw.js')));
 if (process.env.SMALL_GRANITE) await copyFile(process.env.SMALL_GRANITE, path.join(out, 'small-granite.onnx'));
+if (process.env.TRIAL_INPUT) { const input = JSON.parse(await readFile(process.env.TRIAL_INPUT, 'utf8')); await writeFile(path.join(out, 'trial.json'), JSON.stringify({ roles: roles(input), workloads: input.workloads })); }
 const images = (await readdir(path.join(root, 'public/story/images'))).filter(file => /\.(webp|png)$/.test(file)).slice(0, 8).map(file => `/story/images/${file}`);
 
 const text = (model, device, dtype, extra = {}) => ({ name: `${model}/${device}/${dtype}${extra.threads ? `/${extra.threads}t` : ''}${extra.tag || ''}`, kind: 'text', model, device, dtype, evaluate: true, ...extra });
@@ -25,10 +27,17 @@ const SCOUTS = {
   granite: { id: 'onnx-community/granite-embedding-97m-multilingual-r2-ONNX', revision: '536a9f241cb3f02a9c5995a1e708c784bd274859', pooling: 'cls' },
   'bekko-a8m': { id: 'hotchpotch/bekko-embedding-v1-a8m', revision: 'c721113d59a1d91b447450324f51c4b3332c924a', pooling: 'mean' },
   'bekko-a25m': { id: 'hotchpotch/bekko-embedding-v1-a25m', revision: '44f0b8af0f487acd0ccf1a7cb7ae7a29a6dfc09c', pooling: 'mean' },
-  'embeddinggemma-2': { id: 'onnx-community/embeddinggemma-2-ONNX', revision: 'daa72c51243991dfcaf9f9137d2c573d8f7790c0', pooling: 'mean', prefix: 'task: sentence similarity | query: ', external: true },
+  'embeddinggemma-2': { id: 'onnx-community/embeddinggemma-2-ONNX', revision: 'daa72c51243991dfcaf9f9137d2c573d8f7790c0', pooling: 'mean', prefix: 'task: sentence similarity | query: ', prefixes: { query: 'task: search result | query: ', document: 'title: none | text: ' }, external: true },
 };
 const scout = (model, device, dtype, extra = {}) => ({ name: `scout/${model}/${device}/${dtype}`, kind: 'scout', scout: SCOUTS[model], device, dtype, ...extra });
+const trial = (model, device, dtype, extra = {}) => ({ name: `trial/${model}/${device}/${dtype}${extra.timing ? '/timing' : ''}`, kind: 'trial', scout: SCOUTS[model], device, dtype, ...extra });
+// Runs only with TRIAL_INPUT, the output of evaluation/embedding-trial/prepare.mjs. Threads do not change q8 vectors, so quality rows may use them.
+const TRIALS = process.env.TRIAL_INPUT ? [
+  trial('granite', 'wasm', 'q8', { threads: 8, isolate: true }), ...['bekko-a8m', 'bekko-a25m'].map(model => trial(model, 'webgpu', 'fp32')), trial('embeddinggemma-2', 'webgpu', 'q4'),
+  trial('granite', 'wasm', 'q8', { threads: 1, timing: true }), ...['bekko-a8m', 'bekko-a25m'].flatMap(model => [trial(model, 'wasm', 'fp32', { threads: 1, timing: true }), trial(model, 'webgpu', 'fp32', { timing: true })]), trial('embeddinggemma-2', 'webgpu', 'q4', { timing: true }),
+] : [];
 const CONFIGS = [
+  ...TRIALS,
   scout('granite', 'wasm', 'q8', { threads: 1 }), scout('granite', 'webgpu', 'q4'),
   ...['bekko-a8m', 'bekko-a25m'].flatMap(model => [scout(model, 'wasm', 'fp32', { threads: 1 }), scout(model, 'webgpu', 'fp32')]),
   scout('embeddinggemma-2', 'wasm', 'q4', { threads: 1 }), scout('embeddinggemma-2', 'webgpu', 'q4'),
@@ -67,7 +76,7 @@ async function once(config) {
   const url = `http://127.0.0.1:4199/evaluation/inference-backends/index.html?config=${encodeURIComponent(JSON.stringify(config))}`;
   const chrome = spawn(CHROME, ['--headless=new', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', ...(config.flags || []), url], { stdio: 'ignore' });
   let timer;
-  const result = await Promise.race([new Promise(resolve => { deliver = resolve; }), new Promise(resolve => { timer = setTimeout(() => resolve({ error: 'timed out' }), config.prefetch ? 480_000 : 90_000); })]);
+  const result = await Promise.race([new Promise(resolve => { deliver = resolve; }), new Promise(resolve => { timer = setTimeout(() => resolve({ error: 'timed out' }), config.prefetch ? 480_000 : config.kind === 'trial' ? 240_000 : 90_000); })]);
   clearTimeout(timer); deliver = null;
   const closed = new Promise(resolve => chrome.once('exit', resolve)); chrome.kill(); await closed;
   return result;
@@ -84,7 +93,8 @@ const baselines = {}, rows = [];
 for (const config of CONFIGS) {
   const group = config.kind === 'image' ? 'clip' : config.model;
   const result = await once(config);
-  const { vectors, evaluation, ...rest } = result;
+  const { vectors, evaluation, trialVectors, ...rest } = result;
+  if (trialVectors) rest.scores = score(JSON.parse(await readFile(process.env.TRIAL_INPUT, 'utf8')), trialVectors);
   const row = { name: config.name, config: { ...config, images: undefined }, ...rest };
   if (vectors) {
     baselines[group] ||= { name: config.name, vectors, evaluation, verdicts: result.verdicts };
@@ -97,7 +107,7 @@ for (const config of CONFIGS) {
     if (result.verdicts) row.verdictChanges = result.verdicts.filter((item, i) => item.verdict !== base.verdicts[i].verdict).length;
   }
   rows.push(row);
-  console.log(JSON.stringify({ name: row.name, error: row.error, isolated: row.crossOriginIsolated, threads: row.threads, load: row.loadMs, first: row.firstMs, fixed: row.fixedMedianMs, mixed1: row.mixedFirstMs, mixed2: row.mixedSecondMs, perImage: row.perImageMedianMs, dims: row.dimensions, separation: row.labelled?.separation, translated: row.translated, gap: row.page?.longestGapMs, agreement: row.agreement, evalCases: row.evaluation?.length, changes: row.outcomeChanges, verdictChanges: row.verdictChanges }));
+  console.log(JSON.stringify({ name: row.name, error: row.error, isolated: row.crossOriginIsolated, threads: row.threads, load: row.loadMs, first: row.firstMs, fixed: row.fixedMedianMs, mixed1: row.mixedFirstMs, mixed2: row.mixedSecondMs, perImage: row.perImageMedianMs, dims: row.dimensions, workloads: row.workloads, scores: row.scores && { ...row.scores, headings: { ...row.scores.headings, byDocument: undefined } }, separation: row.labelled?.separation, translated: row.translated, gap: row.page?.longestGapMs, agreement: row.agreement, evalCases: row.evaluation?.length, changes: row.outcomeChanges, verdictChanges: row.verdictChanges }));
 }
 server.close();
 const target = process.env.SPIKE_OUT || path.join(here, 'results.json');

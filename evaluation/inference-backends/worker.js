@@ -55,6 +55,18 @@ async function scout(config) {
   return { loadMs, firstMs, fixedMedianMs: median(runs), mixedFirstMs, mixedSecondMs, dimensions: vectors[0].length, finite: vectors.flat().every(Number.isFinite),
     labelled: { support, mismatch, separation: wins.reduce((a, b) => a + b, 0) / wins.length }, translated: { correct, total, meanMargin: margins.reduce((a, b) => a + b, 0) / total } };
 }
+/** Embeds the local trial corpus for evaluation/embedding-trial, or times one report's real screening inputs. */
+async function trial(config) {
+  const { id, revision, pooling, prefix = '', prefixes = {} } = config.scout, input = await (await fetch('/trial.json')).json();
+  const [loadMs, extractor] = await time(() => runtime.pipeline('feature-extraction', id, { revision, device: config.device, dtype: config.dtype }));
+  const embed = async (texts, lead = prefix) => { const rows = []; for (let i = 0; i < texts.length; i += 4) rows.push(...(await extractor(texts.slice(i, i + 4).map(text => lead + text), { pooling, normalize: true })).tolist()); return rows; };
+  await embed(WORKLOAD.texts);
+  const result = { loadMs, workloads: [] };
+  if (config.timing) for (const { file, texts } of input.workloads) result.workloads.push({ file, texts: texts.length, ms: (await time(() => embed(texts)))[0] });
+  else { result.trialVectors = {}; for (const [role, texts] of Object.entries(input.roles)) result.trialVectors[role] = (await embed(texts, prefixes[role] ?? prefix)).map(row => row.map(value => Math.round(value * 1e5) / 1e5)); }
+  await extractor.dispose();
+  return result;
+}
 async function image(config) {
   const options = { revision: IMAGE_MODEL.revision };
   const processor = await runtime.AutoProcessor.from_pretrained(IMAGE_MODEL.id, options);
@@ -74,7 +86,7 @@ self.onmessage = async ({ data: config }) => {
     receipt.adapter = await adapterInfo();
     runtime.env.allowLocalModels = false;
     if (config.threads) runtime.env.backends.onnx.wasm.numThreads = config.threads;
-    Object.assign(receipt, await ({ image, scout, text })[config.kind](config));
+    Object.assign(receipt, await ({ image, scout, text, trial })[config.kind](config));
     receipt.threads = runtime.env.backends.onnx.wasm.numThreads;
     receipt.runtimeFiles = performance.getEntriesByType('resource').filter(entry => /ort-|onnx|\.wasm/.test(entry.name)).map(entry => ({ url: entry.name, bytes: entry.decodedBodySize }));
   } catch (error) { receipt.error = String(error?.message || error).slice(0, 1500); }

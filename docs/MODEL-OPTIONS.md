@@ -44,7 +44,9 @@ Why Bekko suits WebGPU: its recommended file compresses only the vocabulary tabl
 | [F2LLM v2 80M](https://huggingface.co/codefuse-ai/F2LLM-v2-80M), [EmbeddingNandi 150M](https://huggingface.co/FrontiersMind/EmbeddingNandi-150M), [BitNet embedding 270M](https://huggingface.co/microsoft/bitnet-embedding-270m) | No browser-ready ONNX file in their repositories. |
 | [Jina v5.1 omni nano](https://huggingface.co/jinaai/jina-embeddings-v5.1-omni-nano) | Non-commercial licence and no ONNX file in the repository. |
 
-Before switching to Bekko: compare it with Granite on real reports in several languages, set new thresholds (its scores have a different range), confirm its language list for the consent screen, check memory, and test a Windows laptop, Safari and Firefox. Pin revision `c721113d59a1d91b447450324f51c4b3332c924a`, mean pooling, no prefixes, `dtype: "fp32"`.
+A follow-up [trial on public reports](../evaluation/embedding-trial/README.md) supports Bekko a8m: far better matching across the UN languages, similar results elsewhere, and 4 to 6 times faster on one thread.
+
+Before switching to Bekko: set new thresholds (its scores have a different range), confirm its language list for the consent screen, check memory, and test a Windows laptop, Safari and Firefox. Pin revision `c721113d59a1d91b447450324f51c4b3332c924a`, mean pooling, no prefixes, `dtype: "fp32"`.
 
 Reproduce with `SPIKE_OUT=evaluation/inference-backends/scout-results.json node evaluation/inference-backends/run.mjs '^scout'`.
 
