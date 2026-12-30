@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL, getSemanticModel } from '../engine/models.js';
 import { pageLimitLabel } from "../engine/limits.js";
 import { APP_VERSION, BUILD_TIMESTAMP, buildLabel } from "../build-info.js";
 import { SiteNavigation } from "./SiteNavigation.jsx";
@@ -327,7 +328,7 @@ function Entry({ state, controller, batchBusy, onAbout, onWatch }) {
       </section>
       <Samples disabled={disabled} onChoose={path => controller.selectSample(path)} />
       <div className="intake-settings">
-        <p className="model-note">{state.setupComplete ? `Using ${state.aiEnabled ? "Granite R2, multilingual" : "rule-based checks without AI"}${state.settingsSaved ? ", saved in this browser" : ", this session only"}.` : "Choose a PDF to set up optional on-device AI. Standard checks need no model download."}</p>
+        <p className="model-note">{state.setupComplete ? `Using ${state.aiEnabled ? getSemanticModel(DEFAULT_MODEL).label.replace(' · ', ', ') : "rule-based checks without AI"}${state.settingsSaved ? ", saved in this browser" : ", this session only"}.` : "Choose a PDF to set up optional on-device AI. Standard checks need no model download."}</p>
       </div>
       <Capabilities />
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { getSemanticModel } from '../engine/models.js';
+import { DEFAULT_MODEL, getSemanticModel } from '../engine/models.js';
 import { Help } from '../help/Help.jsx';
 import { CalibrationPanel } from '../calibration/CalibrationPanel.jsx';
 import { createDevicePreferences, rateDevice } from '../calibration/preferences.js';
@@ -8,7 +8,7 @@ import { Button, Actions, Checkbox } from '../ui/react.jsx';
 import { IMAGE_MODEL } from '../engine/image-model.js';
 import './setup.css';
 
-const model = getSemanticModel('granite-r2');
+const model = getSemanticModel(DEFAULT_MODEL);
 const textBytes = model.graphBytes + model.tokenizerBytes;
 const megabytes = bytes => `${(bytes / 1e6).toFixed(2)} MB`;
 export function Setup({ controller, calibrationRef, batchBusy, canCalibrate }) {
@@ -44,6 +44,7 @@ export function Setup({ controller, calibrationRef, batchBusy, canCalibrate }) {
       </Actions>
     </> : <>
       <h2 id="setup-model-title" className="mg-u-sr-only" tabIndex={-1}>Add AI checks</h2>
+      {snapshot.modelChanged && <p>We now use a different AI model for text checks, so your earlier download permission no longer applies. Please choose again.</p>}
       <div className="setup-check-option">
         <Checkbox id="setup-standard" name="setup-standard" checked disabled label="Standard checks (always on)" />
         <div className="setup-check-description">
@@ -55,7 +56,7 @@ export function Setup({ controller, calibrationRef, batchBusy, canCalibrate }) {
         <Checkbox id="setup-text-ai" name="setup-text-ai" checked={textAI} disabled={batchBusy}
           onChange={event => { setTextAI(event.target.checked); if (!event.target.checked) setImageAI(false); }} label="AI text checks" />
         <div className="setup-check-description">
-          <p className="setup-check-meta">Granite R2, <Help topic="ai" label="About 52 supported languages" extraText={model.languages.map(code => new Intl.DisplayNames(['en'], { type: 'language' }).of(code)).join(', ')}>52 supported languages</Help>. <strong>{megabytes(textBytes)}</strong> download.</p>
+          <p className="setup-check-meta">{model.label.split(' · ')[0]}, <Help topic="ai" label={`About ${model.languages.length} supported languages`} extraText={model.languages.map(code => new Intl.DisplayNames(['en'], { type: 'language' }).of(code)).join(', ')}>{model.languages.length} languages</Help>, better in some than others. <strong>{megabytes(textBytes)}</strong> download.</p>
           <p>AI can flag a heading that seems unrelated to the text below it. It compares <Help topic="excerptLimit" label="How much text AI compares">short excerpts</Help>. It may miss errors or raise false alarms.</p>
         </div>
       </div>

@@ -218,8 +218,10 @@ export async function assessSemantic(input, embed) {
         modelInput:result.inferenceProvenance[e.embeddingIndex] || null})).sort((a,b)=>b.similarity-a.similarity);
       const best = evidence[0].similarity;
       const titleLike = task.field.startsWith('title') || ['name', 'figure', 'contents'].includes(task.field);
-      const low = titleLike ? limits.titleLow : limits.topicLow;
-      const high = titleLike ? limits.titleHigh : limits.topicHigh;
+      // A wrong heading still shares its report's vocabulary; a wrong keyword usually does not. A model may set cut-offs for each.
+      const saved = ['subject', 'keyword'].includes(task.field);
+      const low = titleLike ? limits.titleLow : (saved && limits.metadataLow) || limits.topicLow;
+      const high = titleLike ? limits.titleHigh : (saved && limits.metadataHigh) || limits.topicHigh;
       const assessment = { status:best>=high?'semantically-related':best<low?'suspected-mismatch':'uncertain',
         retrieval: task.retrieval || undefined, method:'embedding-screening',inferencePerformed:true,evidence, queryInput:result.inferenceProvenance[task.queryIndex] || null,
         reason:best>=high?'The bounded evidence is topically related; identity and factual correctness remain unconfirmed.':best<low?'The query is weakly related to the bounded evidence. Inspect the text; later sections, generic headings or alternate wording may supply missing context.':'Similarity falls in this model’s provisional review range.' };

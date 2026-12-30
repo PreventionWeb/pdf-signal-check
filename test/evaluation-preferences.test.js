@@ -8,21 +8,21 @@ const storage = () => { const values = new Map(); return { getItem: key => value
 const key = 'pdf-signal-check:evaluation-settings:v2';
 const pdf = name => ({ name, size: 4, arrayBuffer: vi.fn(async () => new ArrayBuffer(4)) });
 const flush = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
-it('restores only current explicit Granite consent with automatic all-check policy and starts no work', () => {
+it('restores only current explicit consent with automatic all-check policy and starts no work', () => {
   const local = storage(), preferences = createEvaluationPreferences({ storage: local });
   const workerFactory = vi.fn(), fetcher = vi.fn();
   const first = createAppController({ preferences, workerFactory, fetcher });
-  first.completeSetup('granite-r2', { imageAI: true });
+  first.completeSetup('bekko-a8m', { imageAI: true });
   first.setChecks(['title']);
   const restored = createAppController({ preferences, workerFactory, fetcher });
-  expect(restored.getSnapshot()).toMatchObject({ stage: 'document', setupComplete: true, aiEnabled: true, imageAI: true, evaluationModel: 'granite-r2', checks, file: null, report: null });
+  expect(restored.getSnapshot()).toMatchObject({ stage: 'document', setupComplete: true, aiEnabled: true, imageAI: true, evaluationModel: 'bekko-a8m', checks, file: null, report: null });
   const batch = { setSettings: vi.fn(), setConsent: vi.fn() };
   restored.bindServices({ batch });
-  expect(batch.setSettings).toHaveBeenCalledWith({ useAI: true, modelId: 'granite-r2', checks });
+  expect(batch.setSettings).toHaveBeenCalledWith({ useAI: true, modelId: 'bekko-a8m', checks });
   restored.openSetup();
   expect(workerFactory).not.toHaveBeenCalled();
   expect(fetcher).not.toHaveBeenCalled();
-  expect(JSON.parse(local.getItem(key))).toMatchObject({ version: 2, policy: 'automatic-granite-v2', confirmed: true });
+  expect(JSON.parse(local.getItem(key))).toMatchObject({ version: 2, policy: 'automatic-bekko-v1', confirmed: true });
 });
 it.each(['minilm', null, 'granite-r2'])('requires fresh consent for legacy saved %s policy without downloading or substituting', modelId => {
   const local = storage();
@@ -30,12 +30,24 @@ it.each(['minilm', null, 'granite-r2'])('requires fresh consent for legacy saved
   const workerFactory = vi.fn(), fetcher = vi.fn();
   const app = createAppController({ preferences: createEvaluationPreferences({ storage: local }), workerFactory, fetcher });
   app.selectFiles([pdf('new.pdf')]);
-  expect(app.getSnapshot()).toMatchObject({ setupComplete: false, aiEnabled: false, stage: 'setup', evaluationModel: 'granite-r2' });
+  expect(app.getSnapshot()).toMatchObject({ setupComplete: false, aiEnabled: false, stage: 'setup', evaluationModel: 'bekko-a8m' });
   expect(workerFactory).not.toHaveBeenCalled(); expect(fetcher).not.toHaveBeenCalled();
+});
+it('never applies saved Granite consent to the larger replacement download', () => {
+  const local = storage();
+  local.setItem(key, JSON.stringify({ version: 2, policy: 'automatic-granite-v2', confirmed: true, modelId: 'granite-r2', modelFingerprint: JSON.stringify(getSemanticModel('granite-r2')), checks, imageAI: true }));
+  const workerFactory = vi.fn(), preferences = createEvaluationPreferences({ storage: local });
+  expect(preferences.load()).toBeNull(); expect(preferences.modelChanged()).toBe(true);
+  const app = createAppController({ preferences, workerFactory });
+  app.selectFiles([pdf('new.pdf')]);
+  expect(app.getSnapshot()).toMatchObject({ stage: 'setup', setupComplete: false, aiEnabled: false, imageAI: false, modelChanged: true });
+  expect(workerFactory).not.toHaveBeenCalled();
+  app.completeSetup('bekko-a8m');
+  expect(app.getSnapshot().modelChanged).toBe(false); expect(preferences.modelChanged()).toBe(false);
 });
 it('rejects changed fingerprints, missing consent and malformed current settings', () => {
   const local = storage(), preferences = createEvaluationPreferences({ storage: local });
-  preferences.save({ modelId: 'granite-r2', checks });
+  preferences.save({ modelId: 'bekko-a8m', checks });
   const saved = JSON.parse(local.getItem(key));
   for (const patch of [{ confirmed: false }, { modelFingerprint: 'old revision' }, { modelId: 'minilm' }, { modelId: null }, { checks: ['arbitrary'] }, { version: 1 }, { policy: 'manual' }]) {
     local.setItem(key, JSON.stringify({ ...saved, ...patch }));
@@ -46,7 +58,7 @@ it('rejects changed fingerprints, missing consent and malformed current settings
 it('keeps confirmed setup usable in-session when browser storage is blocked', () => {
   const preferences = createEvaluationPreferences({ storage: { getItem() { throw Error(); }, setItem() { throw Error(); } } });
   const app = createAppController({ preferences });
-  app.completeSetup('granite-r2');
+  app.completeSetup('bekko-a8m');
   expect(app.getSnapshot()).toMatchObject({ setupComplete: true, aiEnabled: true, settingsSaved: false });
 });
 it('requires setup before reading a first PDF and skips only that intake without persisting a choice', async () => {
@@ -73,7 +85,7 @@ it('holds samples before fetch, and closing setup releases pending intake', () =
   app.selectSample('./samples/well-prepared.pdf');
   expect(fetcher).not.toHaveBeenCalled();
   expect(app.getSnapshot()).toMatchObject({ stage: 'setup', pendingSetupLabel: 'well-prepared.pdf' });
-  app.cancelSetup(); app.completeSetup('granite-r2');
+  app.cancelSetup(); app.completeSetup('bekko-a8m');
   expect(fetcher).not.toHaveBeenCalled(); expect(workerFactory).not.toHaveBeenCalled();
   expect(cancel).toHaveBeenCalled(); expect(app.skipSetupForCurrentIntake()).toBe(false);
 });
@@ -83,8 +95,8 @@ it.each([false, true])('admits a batch only after current intake decision, useAI
   const app = createAppController({ preferences }); app.bindServices({ batch });
   app.selectFiles([pdf('one.pdf'), pdf('two.pdf')]);
   expect(batch.add).not.toHaveBeenCalled();
-  if (useAI) app.completeSetup('granite-r2'); else app.skipSetupForCurrentIntake();
-  expect(batch.setSettings).toHaveBeenLastCalledWith({ useAI, modelId: 'granite-r2', checks });
+  if (useAI) app.completeSetup('bekko-a8m'); else app.skipSetupForCurrentIntake();
+  expect(batch.setSettings).toHaveBeenLastCalledWith({ useAI, modelId: 'bekko-a8m', checks });
   expect(batch.setConsent).toHaveBeenLastCalledWith(useAI);
   expect(batch.add).toHaveBeenCalledOnce(); expect(app.getSnapshot().stage).toBe('batch');
   expect(Boolean(preferences.load())).toBe(useAI);
@@ -93,17 +105,17 @@ it.each([false, true])('admits a batch only after current intake decision, useAI
 it('reset clears current consent, legacy settings, benchmarks and pending intake', () => {
   const preferences = createEvaluationPreferences({ storage: storage() }), devicePreferences = { clear: vi.fn(() => true) }, workerFactory = vi.fn();
   const app = createAppController({ preferences, devicePreferences, workerFactory });
-  app.completeSetup('granite-r2'); expect(app.resetSetup()).toBe(true);
+  app.completeSetup('bekko-a8m'); expect(app.resetSetup()).toBe(true);
   expect(preferences.load()).toBeNull(); expect(devicePreferences.clear).toHaveBeenCalledOnce();
-  app.selectFiles([pdf('pending.pdf')]); app.resetSetup(); app.completeSetup('granite-r2');
+  app.selectFiles([pdf('pending.pdf')]); app.resetSetup(); app.completeSetup('bekko-a8m');
   expect(workerFactory).not.toHaveBeenCalled();
 });
 it('rejects old setup API choices rather than silently granting different consent', () => {
   const app = createAppController({ preferences: createEvaluationPreferences({ storage: storage() }) });
-  expect(() => app.completeSetup(null)).toThrow('Fresh Granite');
-  expect(() => app.completeSetup('minilm')).toThrow('Fresh Granite');
-  expect(() => app.setModel('minilm')).toThrow('New scans use Granite');
-  expect(() => app.setModel(null)).toThrow('New scans use Granite');
+  expect(() => app.completeSetup(null)).toThrow('Fresh AI download consent');
+  expect(() => app.completeSetup('minilm')).toThrow('Fresh AI download consent');
+  expect(() => app.setModel('minilm')).toThrow('New scans use the current AI text model');
+  expect(() => app.setModel(null)).toThrow('New scans use the current AI text model');
   expect(app.getSnapshot().setupComplete).toBe(false);
 });
 it('formats byte and non-byte progress', () => {
@@ -139,21 +151,21 @@ it('gives first-use empty batch navigation a one-batch skip continuation without
   expect(app.getSnapshot()).toMatchObject({ stage: 'setup', pendingSetupLabel: 'next batch', setupDestination: 'batch' });
   expect(app.skipSetupForCurrentIntake()).toBe(true);
   expect(app.getSnapshot()).toMatchObject({ stage: 'batch', setupComplete: false });
-  expect(batch.setSettings).toHaveBeenLastCalledWith({ useAI: false, modelId: 'granite-r2', checks });
+  expect(batch.setSettings).toHaveBeenLastCalledWith({ useAI: false, modelId: 'bekko-a8m', checks });
   expect(preferences.load()).toBeNull();
   app.beginEvaluation('batch');
   expect(app.getSnapshot().stage).toBe('setup');
-  app.completeSetup('granite-r2');
-  expect(batch.setSettings).toHaveBeenLastCalledWith({ useAI: true, modelId: 'granite-r2', checks });
+  app.completeSetup('bekko-a8m');
+  expect(batch.setSettings).toHaveBeenLastCalledWith({ useAI: true, modelId: 'bekko-a8m', checks });
   expect(app.getSnapshot().stage).toBe('batch');
 });
 it('restores automatic consent on mutable batch navigation while frozen queues retain their exact settings', () => {
   const preferences = createEvaluationPreferences({ storage: storage() });
   const batch = { resetSetup: vi.fn(() => true), setSettings: vi.fn(), setConsent: vi.fn() };
-  const app = createAppController({ preferences }); app.bindServices({ batch }); app.completeSetup('granite-r2');
+  const app = createAppController({ preferences }); app.bindServices({ batch }); app.completeSetup('bekko-a8m');
   batch.setSettings.mockClear(); batch.setConsent.mockClear();
   app.beginEvaluation('batch');
-  expect(batch.setSettings).toHaveBeenLastCalledWith({ useAI: true, modelId: 'granite-r2', checks });
+  expect(batch.setSettings).toHaveBeenLastCalledWith({ useAI: true, modelId: 'bekko-a8m', checks });
   expect(batch.setConsent).toHaveBeenLastCalledWith(true);
   batch.setSettings.mockClear(); batch.setConsent.mockClear(); batch.resetSetup.mockReturnValue(false);
   app.beginEvaluation('batch');
