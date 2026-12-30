@@ -6,7 +6,8 @@ Updates to PDF Signal Check, newest first. Entries use dates rather than release
 
 - AI text checks now use a different on-device model, Bekko a8m. In our tests they ran 4 to 6 times faster on the same computer and matched text far better across the UN languages. The download is larger: 164 MB instead of 123 MB.
 - The app asks for download permission again, because earlier permission covered the previous model.
-- AI text checks now flag unrelated keywords and titles that the previous model let through. They still miss most misplaced headings, and every flag needs a human look.
+- AI text checks now flag unrelated keywords and titles that the previous model let through. Every flag needs a human look.
+- The heading check now asks whether a heading would fit a nearby section better, and names that section. It notices far more swapped headings than before, though it still misses many, especially in very long reports.
 
 ## 2026-12-15
 

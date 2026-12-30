@@ -54,7 +54,7 @@ Author/byline identity, numbered-step order and text visibility remain determini
 
 ## Bounds, provenance and uncertainty
 
-Metadata queries are at most 350 characters; credible titles at most 200 characters/25 words. Opening evidence uses pages 1–2, at most 100 blocks, six excerpts of at most 800 characters, requiring 80 characters. Heading bodies are independently capped at 800 characters; automatic grouping examines the document with at most 400 logical blocks per page, then uses the selected model’s spread section budget (MiniLM 40, Granite and Bekko 20). Transformer batches contain at most four texts, limiting padding and attention cost.
+Metadata queries are at most 350 characters; credible titles at most 200 characters/25 words. Opening evidence uses pages 1–2, at most 100 blocks, six excerpts of at most 800 characters, requiring 80 characters. Heading bodies are independently capped at 800 characters; automatic grouping examines the document with at most 400 logical blocks per page, then uses the selected model’s spread section budget (MiniLM 40, Granite 20, Bekko 60 in unbroken runs of 20). Transformer batches contain at most four texts, limiting padding and attention cost.
 
 The worker explicitly tokenizes with truncation and the selected 256/512-token cap. Every embedded input exports input token count, consumed token count, truncation flag and decoded consumed text. Query and evidence results reference this provenance. Decoded consumed text normalizes tokenizer spacing and excludes special tokens; it is not a byte-exact substring or character-offset guarantee. Original evidence and token-consumption limits remain inspectable separately.
 
@@ -66,7 +66,9 @@ Provisional, **uncalibrated** policies differ by model:
 | --- | --- | --- |
 | MiniLM | below 0.35 / at least 0.75 | below 0.20 / at least 0.45 |
 | Granite R2 | below 0.50 / at least 0.90 | below 0.45 / at least 0.80 |
-| Bekko a8m | below 0.37 / at least 0.58 | headings below 0.13 / at least 0.53; description and keywords below 0.20 / at least 0.38 |
+| Bekko a8m | below 0.37 / at least 0.58 | headings: exchange gain of at least 0.30 (see below) / at least 0.53; description and keywords below 0.20 / at least 0.38 |
+
+**Headings with Bekko** are not judged on their own score, because sections of one report share vocabulary. The app asks whether a heading and one within five sections would fit better if exchanged: how much better the other text fits this heading, plus half of how much better this text fits the other heading. It skips a section and its own subsections, repeated headings, the publication title, and labels such as contents pages. The model receives a tidied heading (split capitals rejoined, numbering removed); the report keeps the printed one. MiniLM and Granite keep their earlier rule. See [the evaluation](../evaluation/heading-placement/README.md).
 
 Bekko's cut-offs and their limits are recorded in [the threshold record](../evaluation/bekko-thresholds/README.md). They are provisional.
 

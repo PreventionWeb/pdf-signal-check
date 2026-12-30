@@ -5,7 +5,7 @@
 | Comparison | Flag below | Call related from |
 | --- | ---: | ---: |
 | Titles, captions, contents entries | 0.37 | 0.58 |
-| Headings and their text | 0.13 | 0.53 |
+| Headings and their text | 0.13, replaced the same day | 0.53 |
 | Saved description and keywords | 0.20 | 0.38 |
 | Sentences with numbers | | 0.86 |
 
@@ -23,7 +23,7 @@
 | Correct headings wrongly flagged | 0 of 159 | 0 of 159 |
 | Wrong section text called related (held-out) | 24% | 7% |
 
-- **Headings remain weak.** About 7% of swapped headings are noticed. A clean result says little.
+- **Headings were weak under this rule.** About 7% of swapped headings were noticed. A [different question](../heading-placement/README.md) replaced it before release; the heading rows here describe the earlier rule.
 - **Descriptions are cautious.** Only 3 of 21 descriptions borrowed from another report were flagged in the held-out half; 2 were called related.
 - **Numbers are no better.** In the one real report with candidates, Granite raised five pairs and Bekko three. Each compared different measures, such as saline against total water, rather than a real conflict. This check stays experimental.
 
