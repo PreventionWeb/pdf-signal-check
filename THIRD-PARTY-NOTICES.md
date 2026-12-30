@@ -19,6 +19,7 @@ PDF Signal Check is independently authored by Ken Hawkins under the Apache Licen
 | ONNX Runtime, included through Transformers.js | MIT | [ONNX Runtime](https://github.com/microsoft/onnxruntime) |
 | xmldom | MIT | [xmldom](https://github.com/xmldom/xmldom) |
 | all-MiniLM-L6-v2 model, optional download | Apache 2.0 | [Original model](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [ONNX export](https://huggingface.co/Xenova/all-MiniLM-L6-v2) |
+| Bekko embedding v1 a8m model, optional download | MIT | [Original model and ONNX file](https://huggingface.co/hotchpotch/bekko-embedding-v1-a8m) |
 | Granite embedding 97M multilingual R2 model, optional download | Apache 2.0 | [IBM original model](https://huggingface.co/ibm-granite/granite-embedding-97m-multilingual-r2), [ONNX export](https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX) |
 
 The build copies dependency license notices into `dist/licenses`. Model files retain the original model terms. Other researched models are not distributed by this application.

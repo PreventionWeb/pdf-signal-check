@@ -26,6 +26,8 @@ Recorded scores permit a descriptive sensitivity table for topic-support cutoffs
 
 A normal browser alternative is to serve the built app, open developer tools, create a module Worker using the built `benchmark.worker-*.js` asset URL, and send `{kind:'evaluation', requestId:1, modelId:'minilm', cases}` where `cases` is the repository JSON. Listen for `evaluation-result` or `error`, then terminate the worker. This is a developer interface, not automatic app behavior; sending the request authorizes the selected model downloads.
 
+Current cut-offs for Bekko a8m are recorded [separately](../evaluation/bekko-thresholds/README.md). The runs below predate it.
+
 Observed browser-WASM run (2026-10-06, installed agent-browser version recorded in each JSON): both models produced zero literal false identity Matches and one false topical-support result among six held-out known mismatches. MiniLM left two of those mismatches unflagged; Granite left five unflagged, including inconclusive outcomes. MiniLM had four inconclusive/unassessed held-out outcomes, Granite six. These counts are case-specific and do not rank general model accuracy. Inspect per-row reasons/methods and the recorded cutoff sensitivity before considering new labels or thresholds. Current policy is unchanged.
 
 The separate Granite resource pilot records a roughly 175 ms two-page parse, 14.28 s combined encoder load/initialization (network/cache unknown), and 3.27 s median of three warm four-input runs (range 3.20–3.29 s) on this development browser. The direct worker pilot did not collect page-visibility conditions, so it is functional evidence rather than a user-device timing guarantee. The app benchmark captures those conditions in its own receipt.
