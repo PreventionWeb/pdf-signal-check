@@ -20,27 +20,7 @@
     "noticed": 8
    }
   },
-  "EU English": {
-   "before": {
-    "headings": 9,
-    "flagged": 0,
-    "swaps": 21,
-    "noticed": 2
-   },
-   "gain 0.25": {
-    "headings": 9,
-    "flagged": 0,
-    "swaps": 21,
-    "noticed": 12
-   },
-   "gain 0.30": {
-    "headings": 9,
-    "flagged": 0,
-    "swaps": 21,
-    "noticed": 9
-   }
-  },
-  "EU other languages": {
+  "not English": {
    "before": {
     "headings": 18,
     "flagged": 2,

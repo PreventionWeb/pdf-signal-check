@@ -27,7 +27,7 @@ On the reports already seen, the final rule flagged 1 of 883 correct headings. T
 - **Hurricane reports are harder.** At 0.30 the unseen ones gave 8 of 63 swaps noticed, against 12 before; the 20 earlier reports gave 21 of 54 against 6.
 - **It cannot reliably see** a heading left over from another report, or unrelated text beneath a heading.
 - **Appendix tables tagged as headings** cause some of the remaining false flags.
-- Most reports are from US or EU institutions. The unseen set has only 18 headings outside English, all French or Spanish; the earlier reports had 194, in seven other languages.
+- Most reports are from US or EU institutions. The unseen set has only 18 headings outside English, all French or Spanish; the earlier reports had 134, in French, Spanish, German, Polish and Greek.
 
 ## Reproduce
 

@@ -20,7 +20,7 @@ const rows = input.docs.flatMap(doc => Object.entries(rules).map(([rule, { use, 
   return row;
 }));
 const total = (rule, match) => rows.filter(row => row.rule === rule && match.test(row.file)).reduce((sum, row) => ({ headings: sum.headings + row.headings, flagged: sum.flagged + row.flagged, swaps: sum.swaps + row.swaps, noticed: sum.noticed + row.noticed }), { headings: 0, flagged: 0, swaps: 0, noticed: 0 });
-const groups = { hurricane: /^nhc/, 'EU English': /^eu.*eng/, 'EU other languages': /^eu.*(?<!eng)\.pdf$/, all: /./ };
+const groups = { hurricane: /^nhc/, 'not English': /-(?:fra|spa|deu|pol|ell|FR|DE)\.pdf$/, all: /./ };
 const summary = Object.fromEntries(Object.entries(groups).map(([name, match]) => [name, Object.fromEntries(Object.keys(rules).map(rule => [rule, total(rule, match)]))]));
 for (const [name, group] of Object.entries(summary)) { console.log(name); console.table(group); }
 for (const row of rows) if (row.rule !== 'before' && row.flagged) console.log(row.rule, row.file, JSON.stringify(row.examples).slice(0, 400));

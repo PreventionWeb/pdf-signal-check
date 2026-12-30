@@ -20,44 +20,24 @@
     "noticed": 21
    }
   },
-  "EU English": {
+  "not English": {
    "before": {
-    "headings": 29,
-    "flagged": 0,
-    "swaps": 72,
-    "noticed": 3
-   },
-   "gain 0.25": {
-    "headings": 29,
-    "flagged": 0,
-    "swaps": 72,
-    "noticed": 21
-   },
-   "gain 0.30": {
-    "headings": 29,
-    "flagged": 0,
-    "swaps": 72,
-    "noticed": 17
-   }
-  },
-  "EU other languages": {
-   "before": {
-    "headings": 190,
+    "headings": 134,
     "flagged": 4,
-    "swaps": 492,
-    "noticed": 41
+    "swaps": 345,
+    "noticed": 38
    },
    "gain 0.25": {
-    "headings": 194,
+    "headings": 134,
     "flagged": 0,
-    "swaps": 492,
-    "noticed": 216
+    "swaps": 345,
+    "noticed": 147
    },
    "gain 0.30": {
-    "headings": 194,
+    "headings": 134,
     "flagged": 0,
-    "swaps": 492,
-    "noticed": 157
+    "swaps": 345,
+    "noticed": 116
    }
   },
   "all": {
