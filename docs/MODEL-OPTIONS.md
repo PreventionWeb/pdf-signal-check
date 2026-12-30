@@ -17,6 +17,37 @@ The approximate decimal MB figures below were recorded from model-host artifact 
 | multilingual E5-small | Established 2023 baseline; about 118M; 512 tokens; 384 dimensions | q8 model 118.3 MB + tokenizer 17.1 MB, about 135.4 MB total | Multilingual control; MIT. [Original](https://huggingface.co/intfloat/multilingual-e5-small), [JS export](https://huggingface.co/Xenova/multilingual-e5-small) |
 | EmbeddingGemma 300M | Released September 2025; about 300M; multilingual; 2,048 tokens; 768 dimensions | q4 graph and external weights about 197.2 MB, plus tokenizer | Higher-capacity comparator; Gemma terms. [Original](https://huggingface.co/google/embeddinggemma-300m), [JS export](https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX) |
 
+## Scouting update, 30 December 2026
+
+**If model work resumes, evaluate Bekko a8m first.** It was faster than Granite R2 both with and without WebGPU, and its published file needs no conversion or hosting by us. The cost is a download about 41 MB larger. Nothing has been switched; Granite R2 remains the shipped choice.
+
+Measured on one Apple M5 in headless Chrome with cached files. "Mix" is 40 synthetic texts, first pass. "One thread" matches what GitHub Pages allows today. Compare rows within this table only; the [backend experiment](experiments/INFERENCE-BACKENDS.md) used a different code path.
+
+| Model and file | Model + tokenizer | Mix, one thread | Mix, WebGPU | Labelled separation | Translated titles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Granite R2 q8 (shipped) | 123.2 MB | 5.49 s | no gain | 0.86 | 38/40, margin 0.08 |
+| Granite R2 q4 | 319.8 MB | not run | 0.36 s | 0.86 | 38/40, margin 0.07 |
+| **Bekko a8m** | **164.5 MB** | **1.73 s** | **0.14 s** | 0.86 | 38/40, **margin 0.28** |
+| Bekko a25m | 233.7 MB | 5.70 s | 0.33 s | 0.86 | 39/40, margin 0.32 |
+| EmbeddingGemma 2 q4, text part | 206.2 MB | fails to load | 1.29 s | 0.83 | 39/40, margin 0.09 |
+
+- **Labelled separation** is the chance that a supported case scores above a mismatched one, from the 12 of 18 cases that reach a model. It is too small to rank these models.
+- **Translated titles** asks whether an English title's closest match in French, Spanish, Russian, Arabic and Chinese is its own translation. The 40 comparisons use eight hand-written titles with unreviewed translations. Margins depend on each model's score range, so they are a clue rather than a quality score.
+- **Author-reported benchmarks** in the [Bekko card](https://huggingface.co/hotchpotch/bekko-embedding-v1-a8m) (MMTEB, ×100): similarity 71.6 for a8m against 65.6 for Granite R2; translation matching 73.1 against 44.2; retrieval 56.2 against 60.3. Similarity and translation are closer to our title checks; retrieval is closer to topic and passage checks. We have not reproduced these.
+
+Why Bekko suits WebGPU: its recommended file compresses only the vocabulary table and keeps the calculation layers at full precision. Granite's q8 file gained nothing on WebGPU here.
+
+| Also checked | Outcome |
+| --- | --- |
+| [EmbeddingGemma 2](https://huggingface.co/onnx-community/embeddinggemma-2-ONNX), September 2026, Apache 2.0 | One model for text and images, so it could in theory replace Granite and CLIP. The q4 vision part adds 109 MB. The q4 text file does not load on WebAssembly in the pinned runtime, so there is no same-file fallback. Watch. |
+| [Granite 311M multilingual R2](https://huggingface.co/onnx-community/granite-embedding-311m-multilingual-r2-ONNX) | 312.6 MB at q8. Too large. |
+| [F2LLM v2 80M](https://huggingface.co/codefuse-ai/F2LLM-v2-80M), [EmbeddingNandi 150M](https://huggingface.co/FrontiersMind/EmbeddingNandi-150M), [BitNet embedding 270M](https://huggingface.co/microsoft/bitnet-embedding-270m) | No browser-ready ONNX file in their repositories. |
+| [Jina v5.1 omni nano](https://huggingface.co/jinaai/jina-embeddings-v5.1-omni-nano) | Non-commercial licence and no ONNX file in the repository. |
+
+Before switching to Bekko: compare it with Granite on real reports in several languages, set new thresholds (its scores have a different range), confirm its language list for the consent screen, check memory, and test a Windows laptop, Safari and Firefox. Pin revision `c721113d59a1d91b447450324f51c4b3332c924a`, mean pooling, no prefixes, `dtype: "fp32"`.
+
+Reproduce with `SPIKE_OUT=evaluation/inference-backends/scout-results.json node evaluation/inference-backends/run.mjs '^scout'`.
+
 ## Configuration differences
 
 - **MiniLM:** mean pooling and normalization; chunk passages to respect its short default context. English results do not establish multilingual suitability.
