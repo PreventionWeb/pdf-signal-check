@@ -1,0 +1,2902 @@
+{
+ "observedAt": "2026-12-30T19:39:01.554Z",
+ "machine": {
+  "cpu": "Apple M5",
+  "cores": 10
+ },
+ "note": "One machine, public synthetic inputs. Timings are observations, not device promises; agreement is not accuracy.",
+ "rows": [
+  {
+   "name": "granite-r2/wasm/q8/1t",
+   "config": {
+    "name": "granite-r2/wasm/q8/1t",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "wasm",
+    "dtype": "q8",
+    "evaluate": true,
+    "threads": 1
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1374.1999998092651,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 1215,
+     "totalBytes": 1215
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 12860,
+     "totalBytes": 12860
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 25301671,
+     "totalBytes": 25301671
+    },
+    {
+     "asset": "onnx/model_quantized.onnx",
+     "reportedBytes": 97858099,
+     "totalBytes": 97858099
+    }
+   ],
+   "firstMs": 1913.1000001430511,
+   "fixedMedianMs": 1712.8999998569489,
+   "fixedRunsMs": [
+    1712.8999998569489,
+    1650.4000000953674,
+    2042.5999999046326
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 9983.200000047684,
+   "mixedSecondMs": 8768.599999904633,
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 16.700000047683716,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "granite-r2/wasm/q8/1t",
+    "minCosine": 0.9999994993493603,
+    "meanCosine": 0.9999999967205444,
+    "maxPairDrift": 0,
+    "meanPairDrift": 0
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9317281392466488
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.9214227309512493
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": 0.8937100965535472
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6668573012280088
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": 0.7354975971254801
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6607631569565076
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8233420171837669
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6967820929270482
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8416139800678766
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6310202015025547
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8565441657051164
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.5806183561956448
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": []
+  },
+  {
+   "name": "granite-r2/wasm/q8/4t",
+   "config": {
+    "name": "granite-r2/wasm/q8/4t",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "wasm",
+    "dtype": "q8",
+    "evaluate": true,
+    "threads": 4,
+    "isolate": true
+   },
+   "crossOriginIsolated": true,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1599.585000038147,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 1215,
+     "totalBytes": 1215
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 12860,
+     "totalBytes": 12860
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 25301671,
+     "totalBytes": 25301671
+    },
+    {
+     "asset": "onnx/model_quantized.onnx",
+     "reportedBytes": 97858099,
+     "totalBytes": 97858099
+    }
+   ],
+   "firstMs": 802.6599998474121,
+   "fixedMedianMs": 683.1900000572205,
+   "fixedRunsMs": [
+    676.664999961853,
+    689.1099998950958,
+    683.1900000572205
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 3317.710000038147,
+   "mixedSecondMs": 3330.3399999141693,
+   "threads": 4,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": true,
+    "longestGapMs": 18.18499994277954,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "granite-r2/wasm/q8/1t",
+    "minCosine": 0.9999994993493603,
+    "meanCosine": 0.9999999967205444,
+    "maxPairDrift": 0,
+    "meanPairDrift": 0
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9317281392466488
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.9214227309512493
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": 0.8937100965535472
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6668573012280088
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": 0.7354975971254801
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6607631569565076
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8233420171837669
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6967820929270482
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8416139800678766
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6310202015025547
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8565441657051164
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.5806183561956448
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": []
+  },
+  {
+   "name": "granite-r2/wasm/q8/8t",
+   "config": {
+    "name": "granite-r2/wasm/q8/8t",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "wasm",
+    "dtype": "q8",
+    "evaluate": true,
+    "threads": 8,
+    "isolate": true
+   },
+   "crossOriginIsolated": true,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1517.6949999332428,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 1215,
+     "totalBytes": 1215
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 12860,
+     "totalBytes": 12860
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 25301671,
+     "totalBytes": 25301671
+    },
+    {
+     "asset": "onnx/model_quantized.onnx",
+     "reportedBytes": 97858099,
+     "totalBytes": 97858099
+    }
+   ],
+   "firstMs": 602.835000038147,
+   "fixedMedianMs": 434.4449999332428,
+   "fixedRunsMs": [
+    472.2550001144409,
+    421.85000014305115,
+    434.4449999332428
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 2070.215000152588,
+   "mixedSecondMs": 2023.8499999046326,
+   "threads": 8,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": true,
+    "longestGapMs": 21.835000038146973,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "granite-r2/wasm/q8/1t",
+    "minCosine": 0.9999994993493603,
+    "meanCosine": 0.9999999967205444,
+    "maxPairDrift": 0,
+    "meanPairDrift": 0
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9317281392466488
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.9214227309512493
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": 0.8937100965535472
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6668573012280088
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": 0.7354975971254801
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6607631569565076
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8233420171837669
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6967820929270482
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8416139800678766
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6310202015025547
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8565441657051164
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.5806183561956448
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": []
+  },
+  {
+   "name": "granite-r2/wasm/q8/auto-threads",
+   "config": {
+    "name": "granite-r2/wasm/q8/auto-threads",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "wasm",
+    "dtype": "q8",
+    "evaluate": true,
+    "isolate": true,
+    "quick": true,
+    "tag": "/auto-threads"
+   },
+   "crossOriginIsolated": true,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1550.5250000953674,
+   "firstMs": 762.0900001525879,
+   "fixedMedianMs": 676.0449998378754,
+   "fixedRunsMs": [
+    684.1349999904633,
+    676.0449998378754,
+    658.8450000286102
+   ],
+   "threads": 4,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": true,
+    "longestGapMs": 15.5,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "granite-r2/webgpu/q8",
+   "config": {
+    "name": "granite-r2/webgpu/q8",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "webgpu",
+    "dtype": "q8",
+    "evaluate": true
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1623,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 1215,
+     "totalBytes": 1215
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 25301671,
+     "totalBytes": 25301671
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 12860,
+     "totalBytes": 12860
+    },
+    {
+     "asset": "onnx/model_quantized.onnx",
+     "reportedBytes": 97858099,
+     "totalBytes": 97858099
+    }
+   ],
+   "firstMs": 2258.5,
+   "fixedMedianMs": 1932.3999998569489,
+   "fixedRunsMs": [
+    1946.7000000476837,
+    1844.4000000953674,
+    1932.3999998569489
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 9626.200000047684,
+   "mixedSecondMs": 10018.899999856949,
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 16.899999856948853,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "granite-r2/wasm/q8/1t",
+    "minCosine": 0.9827447660637868,
+    "meanCosine": 0.9911681487552515,
+    "maxPairDrift": 0.029427741917127825,
+    "meanPairDrift": 0.007072314035714068
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9317281331556938
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.9214227161831956
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": 0.8890596793962223
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6668571517542919
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": 0.735406520274375
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6607631189039266
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8376122582790166
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7226237917706414
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8416139510327297
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6334390865707373
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8565442061811931
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.5806184382087
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": []
+  },
+  {
+   "name": "granite-r2/webgpu/fp16",
+   "config": {
+    "name": "granite-r2/webgpu/fp16",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "webgpu",
+    "dtype": "fp16",
+    "evaluate": true
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "error": "Can't create a session. ERROR_CODE: 1, ERROR_MESSAGE: Type Error: Type (tensor(float16)) of output arg (/layers.0/attn/rotary_emb/Cast_1_output_0) of node (/layers.0/attn/rotary_emb/Cast_1) does not match expected type (tensor(float)).",
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.400000095367432,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "granite-r2/webgpu/q4f16",
+   "config": {
+    "name": "granite-r2/webgpu/q4f16",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "webgpu",
+    "dtype": "q4f16",
+    "evaluate": true
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "error": "Can't create a session. ERROR_CODE: 1, ERROR_MESSAGE: Type Error: Type (tensor(float16)) of output arg (/layers.0/attn/rotary_emb/Cast_1_output_0) of node (/layers.0/attn/rotary_emb/Cast_1) does not match expected type (tensor(float)).",
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 16.100000143051147,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "granite-r2/webgpu/q4",
+   "config": {
+    "name": "granite-r2/webgpu/q4",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "webgpu",
+    "dtype": "q4",
+    "evaluate": true
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 2063.2000000476837,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 1215,
+     "totalBytes": 1215
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 25301671,
+     "totalBytes": 25301671
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 12860,
+     "totalBytes": 12860
+    },
+    {
+     "asset": "onnx/model_q4.onnx",
+     "reportedBytes": 294460363,
+     "totalBytes": 294460363
+    }
+   ],
+   "firstMs": 266.09999990463257,
+   "fixedMedianMs": 81,
+   "fixedRunsMs": [
+    76.60000014305115,
+    81,
+    82.89999985694885
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 532.7000000476837,
+   "mixedSecondMs": 567.7999999523163,
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_q4.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.700000047683716,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "granite-r2/wasm/q8/1t",
+    "minCosine": 0.9361930846620522,
+    "meanCosine": 0.9506262984488633,
+    "maxPairDrift": 0.0705005587349633,
+    "meanPairDrift": 0.021476935814325342
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.952822619129423
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.9281214243231551
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9211865362563091
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7107848289764856
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.801925101394013
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6916146928714451
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8641101216332201
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7408228705615947
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.88323925823089
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6983214746780984
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.891407473684868
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6464835906751762
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": [
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "from": "uncertain",
+     "to": "semantically-related"
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "from": "uncertain",
+     "to": "semantically-related"
+    }
+   ]
+  },
+  {
+   "name": "granite-r2/webgpu/fp32",
+   "config": {
+    "name": "granite-r2/webgpu/fp32",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "webgpu",
+    "dtype": "fp32",
+    "evaluate": true
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1863.2000000476837,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 1215,
+     "totalBytes": 1215
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 25301671,
+     "totalBytes": 25301671
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 12860,
+     "totalBytes": 12860
+    },
+    {
+     "asset": "onnx/model.onnx",
+     "reportedBytes": 390004608,
+     "totalBytes": 390004608
+    }
+   ],
+   "firstMs": 337.89999985694885,
+   "fixedMedianMs": 70.70000004768372,
+   "fixedRunsMs": [
+    68.5,
+    70.70000004768372,
+    72
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 481.7999999523163,
+   "mixedSecondMs": 524.7999999523163,
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 16.300000190734863,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "granite-r2/wasm/q8/1t",
+    "minCosine": 0.9471801978292875,
+    "meanCosine": 0.9585885293972642,
+    "maxPairDrift": 0.07879578083341832,
+    "meanPairDrift": 0.022318437843789108
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9594808652726587
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.9389356791650136
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9246537824283916
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7041963493807193
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8035232890680502
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.682734037186638
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8700054346154705
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7405469987671791
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8864039768215638
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6835763015056011
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8987107667455545
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6460234875400017
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": [
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "from": "uncertain",
+     "to": "semantically-related"
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "from": "uncertain",
+     "to": "semantically-related"
+    }
+   ]
+  },
+  {
+   "name": "granite-r2/webgpu/int8 (4-bit weights, int8 token table)",
+   "config": {
+    "name": "granite-r2/webgpu/int8 (4-bit weights, int8 token table)",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "webgpu",
+    "dtype": "int8",
+    "evaluate": true,
+    "tag": " (4-bit weights, int8 token table)"
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1669.3999998569489,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 1215,
+     "totalBytes": 1215
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 12860,
+     "totalBytes": 12860
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 25301671,
+     "totalBytes": 25301671
+    },
+    {
+     "asset": "onnx/model_int8.onnx",
+     "reportedBytes": 87820459,
+     "totalBytes": 87820459
+    }
+   ],
+   "firstMs": 262.39999985694885,
+   "fixedMedianMs": 79.70000004768372,
+   "fixedRunsMs": [
+    76.79999995231628,
+    79.70000004768372,
+    84.29999995231628
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 558.3999998569489,
+   "mixedSecondMs": 580.7000000476837,
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_int8.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.100000143051147,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "granite-r2/wasm/q8/1t",
+    "minCosine": 0.9361486325310736,
+    "meanCosine": 0.9505130878146135,
+    "maxPairDrift": 0.0709823153006447,
+    "meanPairDrift": 0.021643482092453047
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9520846451212748
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.927625884026959
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9216055924173523
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7101664696891149
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.801515614465268
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6917078865870679
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8639538473503693
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7411069808082321
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8839112764455669
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6997228578083007
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.891631278489862
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.646605833663108
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": [
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "from": "uncertain",
+     "to": "semantically-related"
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "from": "uncertain",
+     "to": "semantically-related"
+    }
+   ]
+  },
+  {
+   "name": "granite-r2/wasm/int8/4t (4-bit weights, int8 token table)",
+   "config": {
+    "name": "granite-r2/wasm/int8/4t (4-bit weights, int8 token table)",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "wasm",
+    "dtype": "int8",
+    "evaluate": true,
+    "threads": 4,
+    "isolate": true,
+    "tag": " (4-bit weights, int8 token table)"
+   },
+   "crossOriginIsolated": true,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1830.1799998283386,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 1215,
+     "totalBytes": 1215
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 25301671,
+     "totalBytes": 25301671
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 12860,
+     "totalBytes": 12860
+    },
+    {
+     "asset": "onnx/model_int8.onnx",
+     "reportedBytes": 87820459,
+     "totalBytes": 87820459
+    }
+   ],
+   "firstMs": 822.4700000286102,
+   "fixedMedianMs": 702.0650000572205,
+   "fixedRunsMs": [
+    735.545000076294,
+    702.0650000572205,
+    684.914999961853
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 3540.2300000190735,
+   "mixedSecondMs": 3538.994999885559,
+   "threads": 4,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_int8.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": true,
+    "longestGapMs": 15.069999933242798,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "granite-r2/wasm/q8/1t",
+    "minCosine": 0.936148523329865,
+    "meanCosine": 0.9505131004220873,
+    "maxPairDrift": 0.0709824863727403,
+    "meanPairDrift": 0.021643506634451342
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9520846256461528
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.9276259457733583
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.9216056391281785
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7101665283150327
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8015157195196133
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6917080469316583
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8639538195371035
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.7411068973806438
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.883911371363151
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6997229915376675
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.891631394660384
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": 0.6466058660878974
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": [
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "from": "uncertain",
+     "to": "semantically-related"
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "from": "uncertain",
+     "to": "semantically-related"
+    }
+   ]
+  },
+  {
+   "name": "minilm/wasm/q8/1t",
+   "config": {
+    "name": "minilm/wasm/q8/1t",
+    "kind": "text",
+    "model": "minilm",
+    "device": "wasm",
+    "dtype": "q8",
+    "evaluate": true,
+    "threads": 1
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 741.7000000476837,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 650,
+     "totalBytes": 650
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 366,
+     "totalBytes": 366
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 711661,
+     "totalBytes": 711661
+    },
+    {
+     "asset": "onnx/model_quantized.onnx",
+     "reportedBytes": 22972370,
+     "totalBytes": 22972370
+    }
+   ],
+   "firstMs": 951.1000001430511,
+   "fixedMedianMs": 796.4000000953674,
+   "fixedRunsMs": [
+    885.5999999046326,
+    796.4000000953674,
+    779.2999999523163
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 3900,
+   "mixedSecondMs": 3739.2000000476837,
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 16.699999809265137,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "minilm/wasm/q8/1t",
+    "minCosine": 0.999999141956706,
+    "meanCosine": 0.999999966554632,
+    "maxPairDrift": 0,
+    "meanPairDrift": 0
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8782415326887452
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.8958696552717729
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": null
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": 0.008784327944812442
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.5405231000067057
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": -0.026107915205356762
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.49700365590010975
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": 0.027445016643468365
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "unassessed",
+     "score": null
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "unassessed",
+     "score": null
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.7174813781232946
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": -0.013915474696976751
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": []
+  },
+  {
+   "name": "minilm/wasm/q8/4t",
+   "config": {
+    "name": "minilm/wasm/q8/4t",
+    "kind": "text",
+    "model": "minilm",
+    "device": "wasm",
+    "dtype": "q8",
+    "evaluate": true,
+    "threads": 4,
+    "isolate": true
+   },
+   "crossOriginIsolated": true,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 832.5499999523163,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 650,
+     "totalBytes": 650
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 711661,
+     "totalBytes": 711661
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 366,
+     "totalBytes": 366
+    },
+    {
+     "asset": "onnx/model_quantized.onnx",
+     "reportedBytes": 22972370,
+     "totalBytes": 22972370
+    }
+   ],
+   "firstMs": 326.875,
+   "fixedMedianMs": 263.5499999523163,
+   "fixedRunsMs": [
+    283.60000014305115,
+    263.5499999523163,
+    247.59500002861023
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 1267.1800000667572,
+   "mixedSecondMs": 1098.2400000095367,
+   "threads": 4,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": true,
+    "longestGapMs": 15.09500002861023,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "minilm/wasm/q8/1t",
+    "minCosine": 0.999999141956706,
+    "meanCosine": 0.999999966554632,
+    "maxPairDrift": 0,
+    "meanPairDrift": 0
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8782415326887452
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.8958696552717729
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": null
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": 0.008784327944812442
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.5405231000067057
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": -0.026107915205356762
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.49700365590010975
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": 0.027445016643468365
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "unassessed",
+     "score": null
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "unassessed",
+     "score": null
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.7174813781232946
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": -0.013915474696976751
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": []
+  },
+  {
+   "name": "minilm/webgpu/q8",
+   "config": {
+    "name": "minilm/webgpu/q8",
+    "kind": "text",
+    "model": "minilm",
+    "device": "webgpu",
+    "dtype": "q8",
+    "evaluate": true
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 794.9000000953674,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 650,
+     "totalBytes": 650
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 711661,
+     "totalBytes": 711661
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 366,
+     "totalBytes": 366
+    },
+    {
+     "asset": "onnx/model_quantized.onnx",
+     "reportedBytes": 22972370,
+     "totalBytes": 22972370
+    }
+   ],
+   "firstMs": 779.5999999046326,
+   "fixedMedianMs": 676.2000000476837,
+   "fixedRunsMs": [
+    657.7000000476837,
+    676.2000000476837,
+    702.5999999046326
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 3542.800000190735,
+   "mixedSecondMs": 3529.199999809265,
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 19.899999856948853,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "minilm/wasm/q8/1t",
+    "minCosine": 0.9933876679286804,
+    "meanCosine": 0.9981851006510137,
+    "maxPairDrift": 0.022520791466809076,
+    "meanPairDrift": 0.004178983132939015
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8782415372782092
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.8958696585028224
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": null
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": 0.008784287808794243
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.5467919804960361
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": -0.026107890408847555
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.49700365586539896
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": 0.038801296429844714
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "unassessed",
+     "score": null
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "unassessed",
+     "score": null
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.7174814148275961
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": -0.013915483568735088
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": []
+  },
+  {
+   "name": "minilm/webgpu/fp16",
+   "config": {
+    "name": "minilm/webgpu/fp16",
+    "kind": "text",
+    "model": "minilm",
+    "device": "webgpu",
+    "dtype": "fp16",
+    "evaluate": true
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 819.5,
+   "assets": [
+    {
+     "asset": "config.json",
+     "reportedBytes": 650,
+     "totalBytes": 650
+    },
+    {
+     "asset": "tokenizer.json",
+     "reportedBytes": 711661,
+     "totalBytes": 711661
+    },
+    {
+     "asset": "tokenizer_config.json",
+     "reportedBytes": 366,
+     "totalBytes": 366
+    },
+    {
+     "asset": "onnx/model_fp16.onnx",
+     "reportedBytes": 45297825,
+     "totalBytes": 45297825
+    }
+   ],
+   "firstMs": 89,
+   "fixedMedianMs": 28.40000009536743,
+   "fixedRunsMs": [
+    30.299999952316284,
+    28.40000009536743,
+    27.899999856948853
+   ],
+   "mixedTexts": 40,
+   "mixedFirstMs": 154.20000004768372,
+   "mixedSecondMs": 157.60000014305115,
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_fp16.onnx",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 19.199999809265137,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "minilm/wasm/q8/1t",
+    "minCosine": 0.9813395643732383,
+    "meanCosine": 0.9904474254171391,
+    "maxPairDrift": 0.08668325288362566,
+    "meanPairDrift": 0.012473262514609323
+   },
+   "evaluation": [
+    {
+     "id": "year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "subtitle",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.8841355419620555
+    },
+    {
+     "id": "generic",
+     "expected": "uncertain",
+     "outcome": "match",
+     "score": null
+    },
+    {
+     "id": "de-year",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "edition-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": null
+    },
+    {
+     "id": "entity-heldout",
+     "expected": "mismatch",
+     "outcome": "semantically-related",
+     "score": 0.9070396845064849
+    },
+    {
+     "id": "translated-heldout",
+     "expected": "support",
+     "outcome": "uncertain",
+     "score": null
+    },
+    {
+     "id": "unrelated-heldout",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": 0.02196642545754233
+    },
+    {
+     "id": "keyword-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.5432023972073919
+    },
+    {
+     "id": "keyword-1",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": -0.028911403857021144
+    },
+    {
+     "id": "keyword-2",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.5116420605541957
+    },
+    {
+     "id": "keyword-3",
+     "expected": "mismatch",
+     "outcome": "suspected-mismatch",
+     "score": 0.04907913109131129
+    },
+    {
+     "id": "keyword-4",
+     "expected": "support",
+     "outcome": "unassessed",
+     "score": null
+    },
+    {
+     "id": "keyword-5",
+     "expected": "mismatch",
+     "outcome": "unassessed",
+     "score": null
+    },
+    {
+     "id": "heading-0",
+     "expected": "support",
+     "outcome": "semantically-related",
+     "score": 0.7205580877881135
+    },
+    {
+     "id": "heading-1",
+     "expected": "mismatch",
+     "outcome": "uncertain",
+     "score": -0.009622120163610087
+    },
+    {
+     "id": "heading-2",
+     "expected": "uncertain",
+     "outcome": "unassessed",
+     "score": null
+    }
+   ],
+   "outcomeChanges": []
+  },
+  {
+   "name": "clip/wasm/q8/1t",
+   "config": {
+    "name": "clip/wasm/q8/1t",
+    "kind": "image",
+    "device": "wasm",
+    "dtype": "q8",
+    "threads": 1
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 632.7000000476837,
+   "firstMs": 457.40000009536743,
+   "perImageMedianMs": 245.29999995231628,
+   "verdicts": [
+    {
+     "label": "a logo",
+     "contentScore": 0.012,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.019,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a bar chart or line graph",
+     "contentScore": 0.991,
+     "verdict": "content"
+    },
+    {
+     "label": "an empty box or border",
+     "contentScore": 0.025,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a plain coloured background or panel",
+     "contentScore": 0.027,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a small icon",
+     "contentScore": 0.017,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.008,
+     "verdict": "decoration"
+    },
+    {
+     "label": "an empty box or border",
+     "contentScore": 0.175,
+     "verdict": "decoration"
+    }
+   ],
+   "threads": 1,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.600000143051147,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "clip/wasm/q8/1t",
+    "minCosine": 0.9999999999999987,
+    "meanCosine": 1,
+    "maxPairDrift": 0,
+    "meanPairDrift": 0
+   },
+   "verdictChanges": 0
+  },
+  {
+   "name": "clip/wasm/q8/4t",
+   "config": {
+    "name": "clip/wasm/q8/4t",
+    "kind": "image",
+    "device": "wasm",
+    "dtype": "q8",
+    "threads": 4,
+    "isolate": true
+   },
+   "crossOriginIsolated": true,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 484.9800000190735,
+   "firstMs": 161.45000004768372,
+   "perImageMedianMs": 112.97000002861023,
+   "verdicts": [
+    {
+     "label": "a logo",
+     "contentScore": 0.012,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.019,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a bar chart or line graph",
+     "contentScore": 0.991,
+     "verdict": "content"
+    },
+    {
+     "label": "an empty box or border",
+     "contentScore": 0.025,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a plain coloured background or panel",
+     "contentScore": 0.027,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a small icon",
+     "contentScore": 0.017,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.008,
+     "verdict": "decoration"
+    },
+    {
+     "label": "an empty box or border",
+     "contentScore": 0.175,
+     "verdict": "decoration"
+    }
+   ],
+   "threads": 4,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": true,
+    "longestGapMs": 15.069999933242798,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "clip/wasm/q8/1t",
+    "minCosine": 0.9999999999999987,
+    "meanCosine": 1,
+    "maxPairDrift": 0,
+    "meanPairDrift": 0
+   },
+   "verdictChanges": 0
+  },
+  {
+   "name": "clip/webgpu/q8",
+   "config": {
+    "name": "clip/webgpu/q8",
+    "kind": "image",
+    "device": "webgpu",
+    "dtype": "q8"
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 567.0999999046326,
+   "firstMs": 466.90000009536743,
+   "perImageMedianMs": 318,
+   "verdicts": [
+    {
+     "label": "a logo",
+     "contentScore": 0.016,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.017,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a bar chart or line graph",
+     "contentScore": 0.988,
+     "verdict": "content"
+    },
+    {
+     "label": "an empty box or border",
+     "contentScore": 0.015,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a plain coloured background or panel",
+     "contentScore": 0.026,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a small icon",
+     "contentScore": 0.019,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.007,
+     "verdict": "decoration"
+    },
+    {
+     "label": "an empty box or border",
+     "contentScore": 0.159,
+     "verdict": "decoration"
+    }
+   ],
+   "threads": 1,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.299999952316284,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "clip/wasm/q8/1t",
+    "minCosine": 0.988854886286442,
+    "meanCosine": 0.9931638561794399,
+    "maxPairDrift": 0.022436725314097683,
+    "meanPairDrift": 0.007883394624783867
+   },
+   "verdictChanges": 0
+  },
+  {
+   "name": "clip/webgpu/fp16",
+   "config": {
+    "name": "clip/webgpu/fp16",
+    "kind": "image",
+    "device": "webgpu",
+    "dtype": "fp16"
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 670.1000001430511,
+   "firstMs": 99.70000004768372,
+   "perImageMedianMs": 33.10000014305115,
+   "verdicts": [
+    {
+     "label": "a logo",
+     "contentScore": 0.026,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.016,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a bar chart or line graph",
+     "contentScore": 0.997,
+     "verdict": "content"
+    },
+    {
+     "label": "an empty box or border",
+     "contentScore": 0.029,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a plain coloured background or panel",
+     "contentScore": 0.145,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a small icon",
+     "contentScore": 0.023,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.009,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a plain coloured background or panel",
+     "contentScore": 0.127,
+     "verdict": "decoration"
+    }
+   ],
+   "threads": 1,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 16.100000143051147,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "clip/wasm/q8/1t",
+    "minCosine": 0.9270222597472642,
+    "meanCosine": 0.9482740473099758,
+    "maxPairDrift": 0.08778948135630593,
+    "meanPairDrift": 0.03117271112759725
+   },
+   "verdictChanges": 0
+  },
+  {
+   "name": "clip/webgpu/q4f16",
+   "config": {
+    "name": "clip/webgpu/q4f16",
+    "kind": "image",
+    "device": "webgpu",
+    "dtype": "q4f16"
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 593.3999998569489,
+   "firstMs": 84.10000014305115,
+   "perImageMedianMs": 30.200000047683716,
+   "verdicts": [
+    {
+     "label": "a logo",
+     "contentScore": 0.024,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a plain coloured background or panel",
+     "contentScore": 0.017,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a bar chart or line graph",
+     "contentScore": 0.991,
+     "verdict": "content"
+    },
+    {
+     "label": "an empty box or border",
+     "contentScore": 0.029,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a plain coloured background or panel",
+     "contentScore": 0.106,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a small icon",
+     "contentScore": 0.036,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a logo",
+     "contentScore": 0.006,
+     "verdict": "decoration"
+    },
+    {
+     "label": "a plain coloured background or panel",
+     "contentScore": 0.17,
+     "verdict": "decoration"
+    }
+   ],
+   "threads": 1,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 20.299999952316284,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   },
+   "agreement": {
+    "baseline": "clip/wasm/q8/1t",
+    "minCosine": 0.9185657439931467,
+    "meanCosine": 0.9346272152543986,
+    "maxPairDrift": 0.09902596858445534,
+    "meanPairDrift": 0.03262365053699989
+   },
+   "verdictChanges": 0
+  },
+  {
+   "name": "granite-r2/wasm/q8/service-worker",
+   "config": {
+    "name": "granite-r2/wasm/q8/service-worker",
+    "kind": "text",
+    "model": "granite-r2",
+    "device": "wasm",
+    "dtype": "q8",
+    "evaluate": true,
+    "serviceWorker": true,
+    "quick": true,
+    "tag": "/service-worker"
+   },
+   "crossOriginIsolated": true,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1495.6000001430511,
+   "firstMs": 792.5699999332428,
+   "fixedMedianMs": 643.0299999713898,
+   "fixedRunsMs": [
+    696.25,
+    643.0299999713898,
+    631.8250000476837
+   ],
+   "threads": 4,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/onnx/model_quantized.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": true,
+    "longestGapMs": 19.039999961853027,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  }
+ ]
+}

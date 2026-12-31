@@ -1,0 +1,533 @@
+{
+ "observedAt": "2026-12-30T20:15:51.327Z",
+ "machine": {
+  "cpu": "Apple M5",
+  "cores": 10
+ },
+ "note": "One machine, public synthetic inputs. Timings are observations, not device promises; agreement is not accuracy.",
+ "rows": [
+  {
+   "name": "scout/granite/wasm/q8",
+   "config": {
+    "name": "scout/granite/wasm/q8",
+    "kind": "scout",
+    "scout": {
+     "id": "onnx-community/granite-embedding-97m-multilingual-r2-ONNX",
+     "revision": "536a9f241cb3f02a9c5995a1e708c784bd274859",
+     "pooling": "cls"
+    },
+    "device": "wasm",
+    "dtype": "q8",
+    "threads": 1
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1489.2000000476837,
+   "firstMs": 1215.7000000476837,
+   "fixedMedianMs": 1196,
+   "mixedFirstMs": 5486.599999904633,
+   "mixedSecondMs": 5670.900000095367,
+   "dimensions": 384,
+   "finite": true,
+   "labelled": {
+    "support": [
+     0.9317281392466488,
+     0.8937100965535472,
+     0.7354975971254801,
+     0.8233420171837669,
+     0.8416139800678766,
+     0.8565441657051164
+    ],
+    "mismatch": [
+     0.9214227309512493,
+     0.6668573012280088,
+     0.6607631569565076,
+     0.6967820929270482,
+     0.6310202015025547,
+     0.5806183561956448
+    ],
+    "separation": 0.8611111111111112
+   },
+   "translated": {
+    "correct": 38,
+    "total": 40,
+    "meanMargin": 0.07660014157517023
+   },
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/536a9f241cb3f02a9c5995a1e708c784bd274859/config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/536a9f241cb3f02a9c5995a1e708c784bd274859/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm",
+     "bytes": 26861777
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.mjs",
+     "bytes": 53057
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.599999904632568,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "scout/granite/webgpu/q4",
+   "config": {
+    "name": "scout/granite/webgpu/q4",
+    "kind": "scout",
+    "scout": {
+     "id": "onnx-community/granite-embedding-97m-multilingual-r2-ONNX",
+     "revision": "536a9f241cb3f02a9c5995a1e708c784bd274859",
+     "pooling": "cls"
+    },
+    "device": "webgpu",
+    "dtype": "q4"
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1051.5,
+   "firstMs": 188.79999995231628,
+   "fixedMedianMs": 69.29999995231628,
+   "mixedFirstMs": 359.7999999523163,
+   "mixedSecondMs": 352,
+   "dimensions": 384,
+   "finite": true,
+   "labelled": {
+    "support": [
+     0.952822619129423,
+     0.9211865362563091,
+     0.801925101394013,
+     0.8641101216332201,
+     0.88323925823089,
+     0.891407473684868
+    ],
+    "mismatch": [
+     0.9281214243231551,
+     0.7107848289764856,
+     0.6916146928714451,
+     0.7408228705615947,
+     0.6983214746780984,
+     0.6464835906751762
+    ],
+    "separation": 0.8611111111111112
+   },
+   "translated": {
+    "correct": 38,
+    "total": 40,
+    "meanMargin": 0.06881835459573894
+   },
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/granite-embedding-97m-multilingual-r2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.300000190734863,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "scout/bekko-a8m/wasm/fp32",
+   "config": {
+    "name": "scout/bekko-a8m/wasm/fp32",
+    "kind": "scout",
+    "scout": {
+     "id": "hotchpotch/bekko-embedding-v1-a8m",
+     "revision": "c721113d59a1d91b447450324f51c4b3332c924a",
+     "pooling": "mean"
+    },
+    "device": "wasm",
+    "dtype": "fp32",
+    "threads": 1
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1323.3000001907349,
+   "firstMs": 363.69999980926514,
+   "fixedMedianMs": 309.09999990463257,
+   "mixedFirstMs": 1734.2999999523163,
+   "mixedSecondMs": 1815,
+   "dimensions": 384,
+   "finite": true,
+   "labelled": {
+    "support": [
+     0.8600874780361841,
+     0.7567788443997325,
+     0.5118309625082945,
+     0.4914723704918743,
+     0.5719012515156198,
+     0.6713387453804845
+    ],
+    "mismatch": [
+     0.8044143583037282,
+     0.18261078793912364,
+     0.03758891395071572,
+     0.0652870290619863,
+     0.08486391804798324,
+     -0.024867643171404243
+    ],
+    "separation": 0.8611111111111112
+   },
+   "translated": {
+    "correct": 38,
+    "total": 40,
+    "meanMargin": 0.2842361343297025
+   },
+   "threads": 1,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.800000190734863,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "scout/bekko-a8m/webgpu/fp32",
+   "config": {
+    "name": "scout/bekko-a8m/webgpu/fp32",
+    "kind": "scout",
+    "scout": {
+     "id": "hotchpotch/bekko-embedding-v1-a8m",
+     "revision": "c721113d59a1d91b447450324f51c4b3332c924a",
+     "pooling": "mean"
+    },
+    "device": "webgpu",
+    "dtype": "fp32"
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 910.5,
+   "firstMs": 234.89999985694885,
+   "fixedMedianMs": 21.700000047683716,
+   "mixedFirstMs": 135.40000009536743,
+   "mixedSecondMs": 133.79999995231628,
+   "dimensions": 384,
+   "finite": true,
+   "labelled": {
+    "support": [
+     0.8600873437404377,
+     0.756778726072353,
+     0.5118311998877664,
+     0.4914723614268028,
+     0.5719015698791978,
+     0.6713386592783951
+    ],
+    "mismatch": [
+     0.8044142600972375,
+     0.18261089973554906,
+     0.037589113190497445,
+     0.06528696998205384,
+     0.08486377438999802,
+     -0.02486756707903398
+    ],
+    "separation": 0.8611111111111112
+   },
+   "translated": {
+    "correct": 38,
+    "total": 40,
+    "meanMargin": 0.28423619094670166
+   },
+   "threads": 1,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.299999952316284,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "scout/bekko-a25m/wasm/fp32",
+   "config": {
+    "name": "scout/bekko-a25m/wasm/fp32",
+    "kind": "scout",
+    "scout": {
+     "id": "hotchpotch/bekko-embedding-v1-a25m",
+     "revision": "44f0b8af0f487acd0ccf1a7cb7ae7a29a6dfc09c",
+     "pooling": "mean"
+    },
+    "device": "wasm",
+    "dtype": "fp32",
+    "threads": 1
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1592.7999999523163,
+   "firstMs": 1189,
+   "fixedMedianMs": 1125.0999999046326,
+   "mixedFirstMs": 5701.400000095367,
+   "mixedSecondMs": 5668.700000047684,
+   "dimensions": 384,
+   "finite": true,
+   "labelled": {
+    "support": [
+     0.8118373158946112,
+     0.7586202272441226,
+     0.4578988642214441,
+     0.5620334480160784,
+     0.5753451263127637,
+     0.6840167086340507
+    ],
+    "mismatch": [
+     0.8019934604141905,
+     0.19658528219987362,
+     0.036803750635553814,
+     0.15074957454586982,
+     0.02074097844553116,
+     0.06662055935451759
+    ],
+    "separation": 0.8611111111111112
+   },
+   "translated": {
+    "correct": 39,
+    "total": 40,
+    "meanMargin": 0.31774755666179616
+   },
+   "threads": 1,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.100000143051147,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "scout/bekko-a25m/webgpu/fp32",
+   "config": {
+    "name": "scout/bekko-a25m/webgpu/fp32",
+    "kind": "scout",
+    "scout": {
+     "id": "hotchpotch/bekko-embedding-v1-a25m",
+     "revision": "44f0b8af0f487acd0ccf1a7cb7ae7a29a6dfc09c",
+     "pooling": "mean"
+    },
+    "device": "webgpu",
+    "dtype": "fp32"
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 1117.0999999046326,
+   "firstMs": 116.5,
+   "fixedMedianMs": 55.299999952316284,
+   "mixedFirstMs": 329.30000019073486,
+   "mixedSecondMs": 326.69999980926514,
+   "dimensions": 384,
+   "finite": true,
+   "labelled": {
+    "support": [
+     0.8118373361031705,
+     0.7586201799422833,
+     0.45789881264949606,
+     0.5620334787317159,
+     0.5753449612161602,
+     0.6840168403429278
+    ],
+    "mismatch": [
+     0.8019933732350993,
+     0.1965851804731269,
+     0.03680373511176977,
+     0.15074967761990277,
+     0.020741064950256453,
+     0.0666204885623142
+    ],
+    "separation": 0.8611111111111112
+   },
+   "translated": {
+    "correct": 39,
+    "total": 40,
+    "meanMargin": 0.3177474918453872
+   },
+   "threads": 1,
+   "runtimeFiles": [],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 14.900000095367432,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "scout/embeddinggemma-2/wasm/q4",
+   "config": {
+    "name": "scout/embeddinggemma-2/wasm/q4",
+    "kind": "scout",
+    "scout": {
+     "id": "onnx-community/embeddinggemma-2-ONNX",
+     "revision": "daa72c51243991dfcaf9f9137d2c573d8f7790c0",
+     "pooling": "mean",
+     "prefix": "task: sentence similarity | query: ",
+     "external": true
+    },
+    "device": "wasm",
+    "dtype": "q4",
+    "threads": 1
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "error": "Can't create a session. ERROR_CODE: 9, ERROR_MESSAGE: Could not find an implementation for GatherBlockQuantized(1) node with name '/model/embed_tokens/Gather_Quant'",
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.100000143051147,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  },
+  {
+   "name": "scout/embeddinggemma-2/webgpu/q4",
+   "config": {
+    "name": "scout/embeddinggemma-2/webgpu/q4",
+    "kind": "scout",
+    "scout": {
+     "id": "onnx-community/embeddinggemma-2-ONNX",
+     "revision": "daa72c51243991dfcaf9f9137d2c573d8f7790c0",
+     "pooling": "mean",
+     "prefix": "task: sentence similarity | query: ",
+     "external": true
+    },
+    "device": "webgpu",
+    "dtype": "q4"
+   },
+   "crossOriginIsolated": false,
+   "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "shaderF16": true
+   },
+   "loadMs": 26863.400000095367,
+   "firstMs": 501.5,
+   "fixedMedianMs": 235.59999990463257,
+   "mixedFirstMs": 1286.2000000476837,
+   "mixedSecondMs": 1246.2999999523163,
+   "dimensions": 768,
+   "finite": true,
+   "labelled": {
+    "support": [
+     0.9584698809729045,
+     0.9544336491997089,
+     0.897536465574903,
+     0.8738598632654683,
+     0.8902466588773451,
+     0.9259420094846665
+    ],
+    "mismatch": [
+     0.9643628987392714,
+     0.8038188867808053,
+     0.7543842793275851,
+     0.7391708541913454,
+     0.7680502753083288,
+     0.7368199887114866
+    ],
+    "separation": 0.8333333333333334
+   },
+   "translated": {
+    "correct": 39,
+    "total": 40,
+    "meanMargin": 0.08764522591125008
+   },
+   "threads": 1,
+   "runtimeFiles": [
+    {
+     "url": "https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/resolve/main/tokenizer_config.json",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/resolve/daa72c51243991dfcaf9f9137d2c573d8f7790c0/onnx/vision_encoder_q4.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/resolve/daa72c51243991dfcaf9f9137d2c573d8f7790c0/onnx/vision_encoder_q4.onnx_data",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/resolve/daa72c51243991dfcaf9f9137d2c573d8f7790c0/onnx/audio_encoder_q4.onnx",
+     "bytes": 0
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/resolve/daa72c51243991dfcaf9f9137d2c573d8f7790c0/onnx/audio_encoder_q4.onnx_data",
+     "bytes": 0
+    }
+   ],
+   "page": {
+    "crossOriginIsolated": false,
+    "longestGapMs": 15.400000095367432,
+    "visibility": "visible",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "cores": 10
+   }
+  }
+ ]
+}
