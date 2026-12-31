@@ -572,6 +572,9 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .heading-review-list .heading-review-pair { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .heading-review-list .heading-review-pair h3 { font-size: 1rem; margin: 0; }
 .heading-review-list .heading-review-pair + .heading-review-pair { margin-top: 12px; padding-top: 12px; }
+.heading-swap-group { padding: 12px 14px; border: 1px solid rgb(var(--mg-color-neutral-300)); border-radius: var(--mg-card-border-radius); background: rgb(var(--mg-color-neutral-50, 250 250 250)); }
+.heading-swap-group + .heading-swap-group, .heading-swap-group + .heading-review-pair { margin-top: 16px; }
+.heading-swap-label { margin: 0 0 10px; font-size: .8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .technical-details > section { margin-block: 24px 32px; }
 
 /* Technical evidence drawer: a native modal dialog docked to the inline end. */
@@ -591,8 +594,8 @@ details.fix-bucket--travel, details.fix-bucket--unknown { border-top: 1px solid 
 .fix-also p { margin: 0 0 4px; font-weight: 600; }
 .fix-also ul { margin: 0; padding-inline-start: 1.25rem; }
 .fix-limits-title { font-size: .9375rem; margin: 16px 0 4px; }
-.heading-review-excerpt { flex-basis: 100%; margin: 4px 0 0; font-size: .9375rem; color: var(--muted); }
-.heading-review-excerpt span { font-weight: 600; }
+.heading-review-excerpt, .heading-review-match { flex-basis: 100%; margin: 4px 0 0; font-size: .9375rem; color: var(--muted); }
+.heading-review-excerpt span, .heading-review-match span { font-weight: 600; color: rgb(var(--mg-color-text)); }
 .semantic-excerpts h3 { font-size: 1rem; margin-block: 16px 6px; }
 .semantic-excerpts blockquote { margin: 0; padding-inline-start: 16px; border-inline-start: 3px solid rgb(var(--mg-color-neutral-200)); }
 .semantic-excerpt-page { font-weight: 600; }

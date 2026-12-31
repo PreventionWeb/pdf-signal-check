@@ -30,6 +30,10 @@ describe('places an issue points at', () => {
   it('has no places for reading order, which shows its own view', () => {
     expect(findingPlaces({ targets: [{ page: 1 }] }, [{ page: 1 }], 'order')).toEqual([]);
   });
+  it('keeps saved keyword and description checks in Document properties rather than highlighting whole pages', () => {
+    expect(findingPlaces({ source: { path: 'semantic.keywordItems[0]' } }, [{ page: 2, quads: [quad] }], null)).toEqual([]);
+    expect(findingPlaces({ source: { path: 'semantic.subject' } }, [{ page: 1, quads: [quad] }], null)).toEqual([]);
+  });
 });
 
 describe('when to mark differences', () => {

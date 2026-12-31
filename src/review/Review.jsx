@@ -5,7 +5,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { AIComparisonOffer } from "../app/AIComparisonOffer.jsx";
 import { Checks } from "../app/Checks.jsx";
 import { ProcessingPanel } from "../app/ProcessingPanel.jsx";
-import { profileReceipt, profileReasons, reviewSummary, reviewTask, reviewLimitEvidence, reviewLimitText, STANDING_LIMITS, reviewGroups, fixCard, fixBucket } from "./workspace.js";
+import { profileReceipt, profileReasons, reviewSummary, reviewTask, reviewLimitEvidence, reviewLimitText, STANDING_LIMITS, reviewGroups, fixCard, fixBucket, headingSwapGroups } from "./workspace.js";
 import { normalizeFindings } from "./findings.js";
 import { aiInvolvement, checkedWith, findingProvenance, screeningProvenance, screeningLanguageNote, groupedFindingProvenance } from "./provenance.js";
 import { Button, Card, Actions, Tag } from "../ui/react.jsx";
@@ -205,26 +205,18 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
       {(task.why || finding.whyItMatters) && <p className="fix-why-caption">{[task.why || finding.whyItMatters].flat()[0]}</p>}
       {/* The one sentence that matters: plain lead text with a thin bucket-coloured rule, not a boxed notice. */}
       <p className={`fix-detail-lead fix-detail-lead--${bucket}`}>{card.summary}</p>
-      {/* Say plainly when on-device AI flagged this or helped, and how. */}
-      {ai && <p className={`fix-ai-note ${ai.decided ? "is-decided" : ""}`}><span className="fix-ai-tag">AI</span>{ai.decided ? " Flagged with on-device AI. " : " "}{ai.text}</p>}
       {card.also?.length > 0 && <div className="fix-also"><p>Doing this should also fix:</p><ul>{card.also.map(text => <li key={text}>{text}</li>)}</ul></div>}
       {finding.figureGroup ? <FigureGroup key={finding.id} finding={finding} index={placeIndex} onGo={index => inspect(places[index])} />
         : /^(heading-|same-image)/.test(finding.comparison?.consistency?.kind || "") && places.length ? <PlaceTextList places={places} index={placeIndex} onGo={index => inspect(places[index])}
             label={{ "heading-split": "Headings split in two", "heading-label": "Labels tagged as headings", "same-image": "The two descriptions" }[finding.comparison.consistency.kind]} />
         : finding.source?.path?.startsWith("consistency.") || finding.consistencyGroup ? <ConsistencyDetail finding={finding} onInspect={inspect} />
-        : finding.members ? <section aria-label="Headings" className="heading-review-list">
-          {finding.members.map(member => <section key={member.id} className="heading-review-pair">
-            <h3>{member.comparison?.query || member.title.replace(/^Heading: /, "")}</h3>
-            {member.comparison?.candidates?.[0]?.text && <p className="heading-review-excerpt"><span>Text below it:</span> {excerpt(member.comparison.candidates[0].text)}</p>}
-            <ShowOnPage target={member.targets?.[0]} onInspect={inspect} />
-          </section>)}
-        </section>
+        : finding.members ? <HeadingMembers members={finding.members} onInspect={inspect} />
         : kind === "title" || kind === "authors" ? <IdentityComparison kind={kind} report={report} onInspect={inspect} />
         : showOrder ? <OrderComparison report={report} onInspect={inspect} />
         : kind === "attachments" ? <AttachmentInventory inventory={report.attachments} compact />
         : finding.source?.path === "hiddenInstructions" ? <HiddenInstructions matches={finding.comparison?.matches || []} onInspect={inspect} />
         : finding.source?.checkId === "coverage" && places.length ? <PlaceTextList places={places} index={placeIndex} onGo={index => inspect(places[index])} label="Text screen readers may skip" />
-        : finding.source?.path?.startsWith("semantic.") ? <SemanticExcerpts finding={finding} />
+        : finding.source?.path?.startsWith("semantic.") ? <SemanticExcerpts finding={finding} showSaved={savedRows.length === 0} />
         : finding.comparison?.figure ? <FigureContext key={finding.id} finding={finding} targets={targets} onInspect={inspect} />
         : kind === "order" ? null
         : null}
@@ -237,6 +229,8 @@ export function Review({ state, controller, exportRef, onReturnBatch, decisions,
         <h3>{bucket === "unknown" ? "To check it yourself" : bucket === "check" ? "What to check" : "What to change"}</h3>
         <p>{card.change}</p>
       </section>}
+      {/* Say plainly when on-device AI flagged this or helped, below the finding and action so it doesn't bury them. */}
+      {ai && <p className={`fix-ai-note ${ai.decided ? "is-decided" : ""}`}><span className="fix-ai-tag">AI</span>{ai.decided ? " Flagged with on-device AI. " : " "}{ai.text}</p>}
       {bucket === "check" && finding.comparison?.consistency?.kind === "same-fact" &&
         <Button variant="primary" onClick={() => {
           setInitialPair(finding.comparison.consistency);
@@ -386,16 +380,48 @@ function HiddenInstructions({ matches, onInspect }) {
   </li>)}</ul>;
 }
 const brief = text => { const value = String(text || "").replace(/\s+/g, " ").trim(); return value.length > 140 ? `“${value.slice(0, 139)}…”` : value ? `“${value}”` : null; };
-const excerpt = text => { const value = String(text || "").replace(/\s+/g, " ").trim(); return value.length > 220 ? `${value.slice(0, 219)}…` : value; };
-/** What the AI compared: the saved value and the first excerpts it read. */
-function SemanticExcerpts({ finding }) {
+const excerpt = text => {
+  const value = String(text || "").replace(/\s+/g, " ").trim();
+  if (value.length <= 220) return value;
+  const cut = value.slice(0, 220), space = cut.lastIndexOf(" ");
+  return `${(space > 140 ? cut.slice(0, space) : cut.slice(0, 219)).trim()}…`;
+};
+/** Each heading with the text below it and the nearby heading it seems to fit, pairing mutual swaps together. */
+function HeadingMembers({ members, onInspect }) {
+  const { pairs, singletons } = headingSwapGroups(members);
+  const renderMember = member => {
+    const page = member.evidence?.[0]?.page ?? member.targets?.[0]?.page ?? null;
+    const better = member.comparison?.betterMatch;
+    return <section key={member.id} className="heading-review-pair">
+      <h3>{member.comparison?.query || member.title.replace(/^Heading: /, "")}</h3>
+      {member.comparison?.candidates?.[0]?.text && <p className="heading-review-excerpt"><span>Text below it:</span> {excerpt(member.comparison.candidates[0].text)}</p>}
+      {better?.heading && <p className="heading-review-match"><span>Seems to fit:</span> “{better.heading}”{better.page && better.page !== page ? ` (page ${better.page})` : ""}</p>}
+      <ShowOnPage target={member.targets?.[0]} onInspect={onInspect} />
+    </section>;
+  };
+  return <section aria-label="Headings" className="heading-review-list">
+    {pairs.map(([first, second]) => {
+      const pageA = first.evidence?.[0]?.page ?? first.targets?.[0]?.page, pageB = second.evidence?.[0]?.page ?? second.targets?.[0]?.page;
+      const where = pageA && pageA === pageB ? `Page ${pageA}` : pageA && pageB ? `Pages ${pageA} and ${pageB}` : null;
+      return <div key={`${first.id}:${second.id}`} className="heading-swap-group">
+        <p className="heading-swap-label">Possible swap{where ? ` · ${where}` : ""}</p>
+        {renderMember(first)}
+        {renderMember(second)}
+      </div>;
+    })}
+    {singletons.map(renderMember)}
+  </section>;
+}
+/** What the AI compared: the saved value (when not already shown) and sample passages in page order. */
+function SemanticExcerpts({ finding, showSaved = true }) {
   const details = finding.comparison || {};
   const value = details.query || details.metadata?.subject || details.metadata?.infoTitle;
-  const excerpts = (details.candidates || []).filter(item => item.text).slice(0, 2);
-  if (!value && !excerpts.length) return null;
+  const excerpts = (details.candidates || []).filter(item => item.text).slice(0, 2)
+    .sort((a, b) => (a.page || 0) - (b.page || 0));
+  if ((!showSaved || !value) && !excerpts.length) return null;
   return <section className="semantic-excerpts">
-    {value && <><h3>Saved in the PDF</h3><blockquote>{excerpt(value)}</blockquote></>}
-    {excerpts.length > 0 && <><h3>Text the AI compared it with</h3>{excerpts.map((item, i) => <p key={i}>{item.page ? <span className="semantic-excerpt-page">Page {item.page}: </span> : null}{excerpt(item.text)}</p>)}</>}
+    {showSaved && value && <><h3>Saved in the PDF</h3><blockquote>{excerpt(value)}</blockquote></>}
+    {excerpts.length > 0 && <><h3>Sample text from the PDF</h3>{excerpts.map((item, i) => <p key={i}>{item.page ? <span className="semantic-excerpt-page">Page {item.page}: </span> : null}{excerpt(item.text)}</p>)}</>}
   </section>;
 }
 function PageLocations({ targets, onInspect }) {

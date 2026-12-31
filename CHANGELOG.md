@@ -5,6 +5,7 @@ Updates to PDF Signal Check, newest first. Entries use dates rather than release
 ## 2026-12-31
 
 - Added a ninth sample report, Wrong summary, swapped headings, so people can try the AI description, keyword and swapped-heading checks directly from the home page.
+- Made the AI keyword, saved description and swapped-heading cards easier to read: plain-language wording, swapped headings paired together in page order, saved properties kept off page highlights and model details tucked into How to check this.
 
 ## 2026-12-30
 

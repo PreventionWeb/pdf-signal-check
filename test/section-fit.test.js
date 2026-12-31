@@ -76,3 +76,17 @@ it('tells the reader which section the heading may belong to', () => {
   expect(card.summary).toContain('“Budget changes” (page 2)'); expect(card.summary).toContain('“Flood warnings” (page 1)');
   expect(card.summary).not.toMatch(/little connection/);
 });
+
+it('pairs mutual heading swaps in document order with a swap headline', () => {
+  const findings = [
+    { id: 'b', title: 'Heading: Water visibility', category: 'advisory-concern', outcome: 'suspected-mismatch', source: { path: 'semantic.sectionItems[2]' },
+      evidence: [{ text: 'Water visibility', page: 2 }], comparison: { query: 'Water visibility', betterMatch: { heading: 'Staffing budget', page: 2 } } },
+    { id: 'a', title: 'Heading: Staffing budget', category: 'advisory-concern', outcome: 'suspected-mismatch', source: { path: 'semantic.sectionItems[0]' },
+      evidence: [{ text: 'Staffing budget', page: 2 }], comparison: { query: 'Staffing budget', betterMatch: { heading: 'Water visibility', page: 2 } } },
+  ];
+  const group = groupHeadingFindings(findingGroups(findings)).problems[0];
+  expect(group.members.map(member => member.id)).toEqual(['a', 'b']);
+  const card = fixCard(group);
+  expect(card.title).toBe('Headings that may be swapped (2)');
+  expect(card.summary).toContain('“Staffing budget” and “Water visibility”');
+});

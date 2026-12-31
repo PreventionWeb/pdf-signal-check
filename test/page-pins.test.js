@@ -16,3 +16,12 @@ it('places one pin per entry per page and never invents a location', () => {
   expect(pages[0].pins[0].quads).toHaveLength(2);
   expect(unlocated.map(entry => entry.number)).toEqual([3, 4]);
 });
+
+it('keeps document-property semantic comparisons off page pins even when compared excerpts sit on pages', () => {
+  const { pages, unlocated } = pagePins([
+    { number: 1, item: { source: { path: 'semantic.keywordItems[0]' }, targets: [{ page: 2, quads: [quad(5, 5)] }] } },
+    { number: 2, item: { source: { path: 'semantic.subject' }, targets: [{ page: 1, quads: [quad(5, 5)] }] } },
+  ], report);
+  expect(pages).toEqual([]);
+  expect(unlocated.map(entry => entry.number)).toEqual([1, 2]);
+});

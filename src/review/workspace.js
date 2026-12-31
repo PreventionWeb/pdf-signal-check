@@ -23,14 +23,38 @@ export function findingGroups(findings) {
   }
   return groups;
 }
+const sectionOrder = item => Number(/semantic\.sectionItems\[(\d+)\]/.exec(item.source?.path || '')?.[1] ?? Number.MAX_SAFE_INTEGER);
+const headingKey = value => String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+const headingName = member => member.comparison?.query || member.evidence?.[0]?.text || member.title?.replace(/^Heading: /, '') || '';
+const headingPage = member => member.evidence?.[0]?.page ?? member.targets?.[0]?.page ?? null;
+
+/** Group mutual heading swaps together in document order; singletons follow after. */
+export function headingSwapGroups(members = []) {
+  const ordered = [...members].sort((a, b) => (headingPage(a) ?? 0) - (headingPage(b) ?? 0) || sectionOrder(a) - sectionOrder(b));
+  const used = new Set(), pairs = [], singletons = [];
+  for (let i = 0; i < ordered.length; i++) {
+    if (used.has(i)) continue;
+    const a = ordered[i], target = a.comparison?.betterMatch;
+    const partnerIndex = target?.heading ? ordered.findIndex((b, j) => j > i && !used.has(j)
+      && headingKey(b.comparison?.betterMatch?.heading) === headingKey(headingName(a))
+      && headingKey(headingName(b)) === headingKey(target.heading)
+      && (!target.page || !headingPage(b) || target.page === headingPage(b))
+      && (!b.comparison?.betterMatch?.page || !headingPage(a) || b.comparison.betterMatch.page === headingPage(a))) : -1;
+    if (partnerIndex >= 0) { used.add(i); used.add(partnerIndex); pairs.push([a, ordered[partnerIndex]]); }
+    else { used.add(i); singletons.push(a); }
+  }
+  return { pairs, singletons };
+}
+
 /** Heading/text pairs become at most two tasks: suspected mismatches to check, and pairs the AI could not judge.
  * Original member outcomes remain available. */
 export function groupHeadingFindings(groups) {
   const headings = [...groups.problems, ...groups.uncertainty].filter(item => item.source?.path?.startsWith('semantic.sectionItems['));
   if (!headings.length) return groups;
   const ids = new Set(headings.map(item => item.id));
+  const byOrder = items => [...items].sort((a, b) => (headingPage(a) ?? 0) - (headingPage(b) ?? 0) || sectionOrder(a) - sectionOrder(b));
   const group = (id, members) => ({ ...members[0], id, title: 'Check that headings describe their sections',
-    source: { path: 'review.headingPairs' }, members, targets: [], evidence: [], comparison: null });
+    source: { path: 'review.headingPairs' }, members: byOrder(members), targets: [], evidence: [], comparison: null });
   const concerns = headings.filter(item => item.category === 'advisory-concern');
   const unresolved = headings.filter(item => item.category !== 'advisory-concern');
   return { ...groups,
@@ -327,13 +351,26 @@ export function fixCard(item, report = {}) {
   }
   if (item.members && !item.figureGroup && !item.consistencyGroup && fixBucket(item) === 'unknown') return { ...card, title: `Headings the AI could not judge (${item.members.length})`,
     summary: 'The AI could not tell whether these headings describe the text below them. This is not a problem found in your PDF.', change: '' };
-  // The model compared each heading with its neighbours, so name the section it seems to belong to.
-  const placed = item.members && !item.figureGroup && !item.consistencyGroup && item.members.find(member => member.comparison?.betterMatch?.heading);
+  // The model compared each heading with its neighbours, so pair mutual swaps or name the section it seems to belong to.
+  const headingMembers = item.members && !item.figureGroup && !item.consistencyGroup ? item.members : null;
+  const swaps = headingMembers ? headingSwapGroups(headingMembers) : null;
+  const placed = headingMembers?.find(member => member.comparison?.betterMatch?.heading);
+  if (swaps && swaps.pairs.length && !swaps.singletons.length) {
+    const [first, second] = swaps.pairs[0], pageA = headingPage(first), pageB = headingPage(second);
+    const samePage = pageA && pageA === pageB;
+    const summary = swaps.pairs.length === 1
+      ? samePage
+        ? `These two headings on page ${pageA} appear to have swapped their text: “${quote(headingName(first))}” and “${quote(headingName(second))}”.`
+        : `These two headings appear to have swapped their text: “${quote(headingName(first))}”${pageA ? ` (page ${pageA})` : ''} and “${quote(headingName(second))}”${pageB ? ` (page ${pageB})` : ''}.`
+      : `${headingMembers.length} headings may sit above the wrong section’s text. Review each pair below on the page.`;
+    return { ...card, title: `Headings that may be swapped (${headingMembers.length})`, summary,
+      change: 'Read both sections on the page. If the headings or paragraphs are swapped, fix them in the source document. If the page looks right to your eyes, ask the designer to fix the reading order and tags, then export again.' };
+  }
   if (placed) {
     const { betterMatch, query } = placed.comparison, page = placed.evidence?.[0]?.page, at = number => number ? ` (page ${number})` : '';
     return { ...card, title: `Headings that may belong to a nearby section (${item.members.length})`,
-      summary: `${item.members.length > 1 ? 'Start with this one: the' : 'The'} text under “${quote(betterMatch.heading)}”${at(betterMatch.page)} seems to fit the heading “${quote(query)}”${at(page)} better than its own text does. The AI compares short excerpts and can be wrong.`,
-      change: 'Read both sections. If the headings or their text are in the wrong place, correct them in the source document. If the source is right, ask the designer to fix the reading order. Then export again.' };
+      summary: `${item.members.length > 1 ? 'Start with this one: the' : 'The'} heading “${quote(query)}”${at(page)} seems to fit the text under “${quote(betterMatch.heading)}”${at(betterMatch.page)} better than the text below it.`,
+      change: 'Read both sections on the page. If the headings or their text are in the wrong place, correct them in the source document. If the page looks right to your eyes, ask the designer to fix the reading order and tags, then export again.' };
   }
   if (item.members && !item.figureGroup && !item.consistencyGroup) return { ...card, title: `Headings that may not match their sections (${item.members.length})`,
     summary: 'The AI found little connection between these headings and the text below them. Read each one and decide.',
@@ -362,25 +399,30 @@ export function reviewTask(finding) {
     summary: `Review the ${finding.members.length} heading${finding.members.length === 1 ? '' : 's'} below against the text that follows each one. The AI results are suggestions for review, not confirmed errors.`,
     action: 'Compare each heading with the text beneath it.',
     detailAction: 'Read each heading and its excerpts below, then check the full section in the PDF. Revise misleading headings in the source document. If the wrong text follows a heading, check the PDF’s structure labels, then export and recheck.',
-    why: 'Clear headings help readers and software understand a document. The AI compares short excerpts and may miss important context.',
+    why: 'Clear headings help readers, screen readers and AI tools find and understand each section.',
   };
   const path = finding.source?.path || '';
   const check = finding.source?.checkId;
   const broaderEvidence = finding.comparison?.retrieval?.mode === 'document-evidence-v1';
-  const comparedText = broaderEvidence ? 'the selected excerpts from across the PDF' : 'the opening text it checked';
+  const comparedText = broaderEvidence ? 'the sample passages this tool checked' : 'the opening text this tool checked';
   if (path.startsWith('semantic.keywordItems[') && finding.method === 'embedding-screening' && finding.category !== 'unassessed') {
     const keyword = finding.comparison?.query || finding.title.replace(/^Keyword: /, '');
+    const titles = {
+      uncertain: `The AI couldn’t judge the keyword “${keyword}”`,
+      'suspected-mismatch': `Keyword may not match this PDF: “${keyword}”`,
+      'semantically-related': `Keyword matches sample text: “${keyword}”`,
+    };
     const summaries = {
-      uncertain: 'The AI could not tell whether this saved keyword describes the opening text it checked. This is a question for you to review, not a confirmed error.',
-      'suspected-mismatch': 'The AI found little connection between this saved keyword and the opening text it checked. The keyword may still describe a topic covered later in the PDF.',
-      'semantically-related': 'The AI found a connection between this saved keyword and the opening text it checked. This does not prove the keyword is accurate for the whole PDF.',
+      uncertain: `The AI could not tell whether the saved keyword “${keyword}” describes ${comparedText}. This is a question for you to review, not a confirmed error.`,
+      'suspected-mismatch': `This PDF’s saved keyword is “${keyword}”, but ${comparedText} don’t appear to be about that topic.`,
+      'semantically-related': `The saved keyword “${keyword}” appears related to ${comparedText}. This does not prove the keyword covers the whole PDF.`,
     };
     return {
-      title: `Does this keyword describe the PDF? “${keyword}”`,
-      summary: (summaries[finding.outcome] || finding.summary).replaceAll('the opening text it checked', comparedText),
-      action: 'Compare this saved topic with the excerpts and the rest of the PDF.',
-      detailAction: 'A keyword is a topic saved in the PDF’s properties to help people and tools find it. Read the excerpts below, then check the rest of the PDF. If this topic belongs in the document, keep the keyword. If it does not, change or remove it in the source document or PDF properties, export again and recheck.',
-      why: broaderEvidence ? 'The AI compares meaning across selected excerpts, while the word-matching baseline looks for literal words. Both searches can miss omitted text and neither verifies facts.' : 'Keywords help people and tools find relevant documents. This AI check compares meaning, rather than searching for the exact words. It uses short excerpts from the beginning of the PDF, so a topic covered later may not appear in its evidence.',
+      title: titles[finding.outcome] || `Keyword may not match this PDF: “${keyword}”`,
+      summary: summaries[finding.outcome] || finding.summary,
+      action: `Check whether this PDF actually covers “${keyword}”. If it does, keep the keyword. If it was left over from another document or template, update or remove it in the source document’s properties and export again.`,
+      detailAction: 'A keyword is a topic saved in the PDF’s properties to help people and tools find it. Read the sample passages below, then check the rest of the PDF. If this topic belongs in the document, keep the keyword. If it does not, change or remove it in the source document or PDF properties, export again and recheck.',
+      why: 'Keywords are saved in the PDF’s properties to help search engines, catalogues and AI tools find the right reports.',
     };
   }
   const failed = finding.outcome === 'fail';
@@ -434,13 +476,20 @@ export function reviewTask(finding) {
     if (subject) {
       const value = String(finding.comparison?.query || finding.comparison?.metadata?.subject || '').trim();
       const quoted = value.length > 240 ? `${value.slice(0, 239)}…` : value;
-      const context = value ? `The description saved in this PDF’s document properties ${value.length > 240 ? 'starts with' : 'is'} “${quoted}”${/[.!?]$/.test(quoted) ? ' ' : '. '}` : 'The saved description (called the subject) is a short summary stored in the PDF’s document properties. ';
-      const result = finding.outcome === 'suspected-mismatch' ? 'The AI found little connection between this description and the opening text it checked. Check whether it describes the whole document.'
-        : finding.outcome === 'semantically-related' ? 'The AI found a connection with the opening text it checked. Check whether the description is accurate for the whole document.'
-          : 'The AI could not tell whether this description matches the opening text it checked. Please compare it with the document yourself; this is not a confirmed error.';
-      return task('Check the PDF’s saved description', context + result.replaceAll('the opening text it checked', comparedText),
-        'Read the saved description and the excerpts below, then check the whole PDF. If the description is inaccurate, edit the Subject field in the source document’s properties or a PDF editor, export again and recheck.',
-        broaderEvidence ? 'The saved description helps people and software understand what the PDF is about. This experimental check compares selected excerpts from across the PDF; omitted text may still change the assessment.' : 'The saved description helps people and software understand what the PDF is about. This AI check uses short excerpts from the beginning, so it may miss topics covered later.');
+      const context = value ? `The description saved in this PDF’s document properties ${value.length > 240 ? 'starts with' : 'is'} “${quoted}”${/[.!?]$/.test(quoted) ? ' ' : '. '}` : '';
+      const result = finding.outcome === 'suspected-mismatch' ? 'The passages this tool checked don’t appear to match that description.'
+        : finding.outcome === 'semantically-related' ? `This description appears related to ${comparedText}. Check whether it covers the whole document.`
+          : `The AI could not tell whether this description matches ${comparedText}. Compare it with the document yourself; this is not a confirmed error.`;
+      const title = finding.outcome === 'suspected-mismatch' ? 'Saved description may not match this PDF'
+        : finding.outcome === 'semantically-related' ? 'Saved description matches sample text'
+          : 'Check the PDF’s saved description';
+      return {
+        title,
+        summary: context + result,
+        action: 'Read the saved description alongside the document. If it doesn’t summarize this PDF, edit the Description (Subject) field in the source document’s properties and export again.',
+        detailAction: 'Read the saved description and the sample passages below, then check the whole PDF. If the description is inaccurate, edit the Subject field in the source document’s properties or a PDF editor, export again and recheck.',
+        why: 'The saved description (Subject) is a short summary stored inside the PDF that search results, catalogues and AI tools may show to readers.',
+      };
     }
     const label = section ? 'heading' : subject ? 'saved subject' : path === 'semantic.keywords' ? 'saved keywords' : 'saved title';
     const material = section ? 'the following text it checked' : 'the opening text it checked';
