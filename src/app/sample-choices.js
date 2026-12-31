@@ -7,4 +7,5 @@ export const samples = [
   { id: 'graphics-and-decoration', title: 'Graphics and decoration', description: 'Charts with and without descriptions, an unlabelled chart and a logo marked as decoration.' },
   { id: 'image-chart-scrambled-text', title: 'Chart as a picture, text out of order', description: 'Looks finished, but the chart is only pixels, a headline number is drawn apart from its label and the columns are drawn out of order.' },
   { id: 'built-to-travel', title: 'Built to travel', description: 'Adds ways to reuse the findings: a described chart, data table, attached data and publication summary, a linked reference and bookmarks.' },
+  { id: 'mismatched-summary-and-headings', title: 'Wrong summary, swapped headings', description: 'Tagged and complete, with a matching title, but the saved description and keywords belong to another topic and two headings are swapped.' },
 ];

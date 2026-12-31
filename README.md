@@ -15,7 +15,7 @@ See the [changelog](CHANGELOG.md) for dated updates.
 - Possible conflicts in reported figures and wording, with passages to compare
 - Optional AI comparisons between saved information and extracted text
 
-Check one PDF or a batch, or try one of the eight sample reports. Results distinguish things to fix, things to check and what the tool could not assess. Downloads include a concise PDF fix list, a full technical PDF and JSON.
+Check one PDF or a batch, or try one of the nine sample reports. Results distinguish things to fix, things to check and what the tool could not assess. Downloads include a concise PDF fix list, a full technical PDF and JSON.
 
 Editors can check a claim against passages in the PDF, record questions for the author and share a designer handoff. Save the decisions file to compare a revised PDF later. A repeated phrase or matching number still needs human review. See the [editorial comparison exercise](evaluation/editorial-blind/README.md) for examples and limitations.
 

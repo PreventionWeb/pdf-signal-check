@@ -204,6 +204,16 @@ export async function generate(spec, outputDirectory = output) {
       artifact(pages[1], p => { p.drawLine({ start: { x: 48, y: 200 }, end: { x: 400, y: 200 }, thickness: 0.8, color: ink }); });
     }
     orderTruth={page:2,visualOrder:['1. Prepare the sealed bottles','2. Collect a water sample','3. Store the collected sample','4. Analyze and record results'],contentStreamOrder:scrambled?[2,3,0,1]:[0,1,2,3],logicalHeadingOrder:spec.readingOrder==='flawed'?[2,3,0,1]:[0,1,2,3],intentionalDefect:spec.readingOrder==='flawed',fullCoverage:true, headingRole:'H2', contentKeys: { intended:['2:2','2:5','2:8','2:11'], actual:spec.readingOrder==='flawed'?['2:8','2:11','2:2','2:5']:['2:2','2:5','2:8','2:11'] }};
+  } else if (spec.swappedHeadings) {
+  text(1, 'H1', 'Results and next steps', 738, 23);
+  text(1, 'H2', 'Staffing and operating budget', 690, 17);
+  wrapped(1, 'North: 2.8 metres. Central: 3.1 metres. South: 3.4 metres. Mean water visibility improved across all three coastal monitoring stations.', 661);
+  text(1, 'H2', 'Vessel maintenance and fuel', 567, 17);
+  wrapped(1, 'The two harbor survey boats completed scheduled engine overhauls in March, replacing fuel filters, hull anodes, and navigation lights.', 537);
+  text(1, 'H2', 'Water visibility measurements', 380, 17);
+  wrapped(1, 'Annual operating costs totaled 420,000 euros, covering four full-time laboratory technicians, two boat operators, and seasonal field interns.', 348);
+  text(1, 'H2', 'Public data licence and archive', 230, 17);
+  wrapped(1, 'Monthly CSV tables and instrument calibration logs are archived under an open Creative Commons licence in the municipal repository.', 198);
   } else {
   text(1,'H1', german ? 'Ergebnisse und nächste Schritte' : 'Results and next steps', 738,23);
   text(1,'H2', german ? 'Stationsvergleich' : 'Station comparison', 690,17);

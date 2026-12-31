@@ -2,6 +2,10 @@
 
 Updates to PDF Signal Check, newest first. Entries use dates rather than release versions and describe changes merged to `main`. The initial entry groups the work delivered with the first preview.
 
+## 2026-12-31
+
+- Added a ninth sample report, Wrong summary, swapped headings, so people can try the AI description, keyword and swapped-heading checks directly from the home page.
+
 ## 2026-12-30
 
 - AI text checks now use a different on-device model, Bekko a8m. In our tests they ran 4 to 6 times faster on the same computer and matched text far better across the UN languages. The download is larger: 164 MB instead of 123 MB.
