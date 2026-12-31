@@ -119,6 +119,9 @@ export function aiInvolvement(finding, report) {
   const members = finding.members || [finding];
   const decided = members.find(member => findingProvenance(member, report).kind === 'ai' && member.category === 'advisory-concern');
   if (decided) {
+    if ((decided.source?.path || '').startsWith('semantic.')) {
+      return { decided: true, text: 'Checked short excerpts with on-device AI. AI can be wrong, so check it yourself.' };
+    }
     const detail = findingProvenance(decided, report).detail;
     return { decided: true, text: /wrong/.test(detail) ? `${detail} Check it yourself.` : `${detail} AI can be wrong, so check it yourself.` };
   }

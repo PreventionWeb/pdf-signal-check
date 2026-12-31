@@ -1,5 +1,6 @@
 import { selectTopicEvidence } from './topic-retrieval.js';
 import { similarPairSelection, factEmbeddingText } from './facts.js';
+import { betterPlace, headingCleaner, placeableHeadings, sectionRuns } from './section-fit.js';
 import { headingEvidenceBlocks, evidenceBoundsByKey } from './heading-evidence.js';
 import { compareTitles, normalizeTitle, publicationCandidates } from './titles.js';
 
@@ -65,7 +66,7 @@ const cosine = (a, b) => {
  * (a heading wrapped over two lines) are one heading, so "at scale" is never compared on its own.
  */
 export function sectionEvidence(pages = []) {
-  const sections = [];
+  const sections = [], clean = headingCleaner(pages);
   let current = null;
   const close = () => { if (current?.body.text.length >= 80) sections.push(current); current = null; };
   for (const page of pages) {
@@ -91,6 +92,7 @@ export function sectionEvidence(pages = []) {
     }
     close();
   }
+  for (const { heading } of sections) { const modelText = clean(heading.text); if (modelText !== heading.text) heading.modelText = modelText; }
   return sections;
 }
 
@@ -172,13 +174,15 @@ export function prepareSemanticWork(input) {
   // Spread across the document, like the sentence budget, so later chapters are compared too.
   const sectionBudget = budget.sections ?? limits.sectionCount;
   const sections = availableSections.length <= sectionBudget ? availableSections
+    : limits.sectionGain ? sectionRuns(availableSections, sectionBudget)
     : Array.from({ length: sectionBudget }, (_, i) => availableSections[Math.floor(i * availableSections.length / sectionBudget)]);
   result.sectionCoverage = { suppliedPairs: availableSections.length, evaluatedPairs: 0, skippedPairs: availableSections.length };
+  const placeable = limits.sectionGain ? placeableHeadings(availableSections, rules.title || '') : () => true;
   if (requested('sections')) for (const section of sections) {
-    const h = section.heading, body = section.body;
-    if (!h || h.headingFragment || !body || typeof h.text !== 'string' || typeof body.text !== 'string' || !/^H[1-6]?$/.test(h.role || '') || h.page !== body.page || !body.keys?.length || body.text?.length < 80 || words(h.text || '').length < 2) continue;
-    if (/^(executive overview|introduction|conclusion|summary|references|results|discussion|methods)$/i.test(h.text.trim())) continue;
-    addTask('section',h.text,[{...body,text:body.text.slice(0,800)}],{heading:h});
+    const h = section.heading, body = section.body, query = (limits.sectionGain && h?.modelText) || h?.text;
+    if (!h || h.headingFragment || !body || typeof h.text !== 'string' || typeof body.text !== 'string' || !/^H[1-6]?$/.test(h.role || '') || h.page !== body.page || !body.keys?.length || body.text?.length < 80 || words(query || '').length < 2) continue;
+    if (/^(executive overview|introduction|conclusion|summary|references|results|discussion|methods)$/i.test(query.trim()) || !placeable(section)) continue;
+    addTask('section',query,[{...body,text:body.text.slice(0,800)}],{heading:h,position:availableSections.indexOf(section)});
   }
   if (!tasks.length && !factIndices.length) {
     const queryReason = (query, evidence, missing) => !query?.trim() ? missing : query.length > limits.metadataCharacters
@@ -218,8 +222,10 @@ export async function assessSemantic(input, embed) {
         modelInput:result.inferenceProvenance[e.embeddingIndex] || null})).sort((a,b)=>b.similarity-a.similarity);
       const best = evidence[0].similarity;
       const titleLike = task.field.startsWith('title') || ['name', 'figure', 'contents'].includes(task.field);
-      const low = titleLike ? limits.titleLow : limits.topicLow;
-      const high = titleLike ? limits.titleHigh : limits.topicHigh;
+      // A wrong heading still shares its report's vocabulary; a wrong keyword usually does not. A model may set cut-offs for each.
+      const saved = ['subject', 'keyword'].includes(task.field);
+      const low = titleLike ? limits.titleLow : (saved && limits.metadataLow) || limits.topicLow;
+      const high = titleLike ? limits.titleHigh : (saved && limits.metadataHigh) || limits.topicHigh;
       const assessment = { status:best>=high?'semantically-related':best<low?'suspected-mismatch':'uncertain',
         retrieval: task.retrieval || undefined, method:'embedding-screening',inferencePerformed:true,evidence, queryInput:result.inferenceProvenance[task.queryIndex] || null,
         reason:best>=high?'The bounded evidence is topically related; identity and factual correctness remain unconfirmed.':best<low?'The query is weakly related to the bounded evidence. Inspect the text; later sections, generic headings or alternate wording may supply missing context.':'Similarity falls in this model’s provisional review range.' };
@@ -230,12 +236,20 @@ export async function assessSemantic(input, embed) {
       else if(task.field==='figure')result.figureItems.push({...assessment,figureId:task.figureId,reason:assessment.status==='suspected-mismatch'?'The description has little in common with the figure’s caption; it may describe a different image.':assessment.reason});
       else if(task.field==='contents')result.contentItems.push({...assessment,contentsId:task.contentsId,reason:assessment.status==='semantically-related'?'A heading on the expected page is closely related; the contents entry is probably worded differently.':assessment.status==='suspected-mismatch'?'No heading on the expected page is related to this contents entry.':assessment.reason});
       else if(task.field==='name')result.nameItems.push({...assessment,nameId:task.nameId,reason:assessment.status==='semantically-related'?'The two titles are closely related in meaning; they likely name the same document.':assessment.status==='suspected-mismatch'?'The two titles have little in common in meaning; one may name a different document.':assessment.reason});
-      else result.sectionItems.push({...assessment,heading:task.heading,queryIndex:task.queryIndex,bodyIndex:task.evidence[0].embeddingIndex});
+      else result.sectionItems.push({...assessment,heading:task.heading,queryIndex:task.queryIndex,bodyIndex:task.evidence[0].embeddingIndex,position:task.position});
     }
     // A low score alone mostly catches short, general headings ("Ways forward"). Keep a mismatch only when a nearby
     // section's text fits the heading clearly better than its own: a heading that seems to belong somewhere else.
     result.sectionItems = result.sectionItems.map((item, index, all) => {
-      const { queryIndex, bodyIndex, ...rest } = item;
+      const { queryIndex, bodyIndex, position, ...rest } = item;
+      const unplaced = { ...rest, status: 'uncertain', reason: 'The heading scores low against its own text, as short or general headings often do; no nearby section fits it better.' };
+      if (limits.sectionGain) {
+        const place = betterPlace(all, index, (a, b) => cosine(vectors[a.queryIndex], vectors[b.bodyIndex]));
+        if (place?.gain >= limits.sectionGain) return { ...rest, status: 'suspected-mismatch',
+          betterMatch: { heading: place.heading.text, page: place.heading.page || null, similarity: place.similarity, gain: place.gain },
+          reason: `The text under “${place.heading.text}” seems to fit this heading better than its own text does. The heading or the text may be in the wrong place.` };
+        return item.status === 'suspected-mismatch' ? unplaced : rest;
+      }
       if (item.status !== 'suspected-mismatch') return rest;
       const own = cosine(vectors[queryIndex], vectors[bodyIndex]);
       const better = all.map((other, j) => ({ other, j })).filter(({ j }) => j !== index && Math.abs(j - index) <= 5)
@@ -244,7 +258,7 @@ export async function assessSemantic(input, embed) {
       if (better && better.similarity >= own + limits.sectionMargin && better.similarity >= limits.topicLow)
         return { ...rest, betterMatch: { heading: better.heading?.text || null, page: better.heading?.page || null, similarity: better.similarity },
           reason: `This heading relates more closely to the text under “${better.heading?.text || 'a nearby heading'}” than to its own section. It may be misplaced or mislabelled.` };
-      return { ...rest, status: 'uncertain', reason: 'The heading scores low against its own text, as short or general headings often do; no nearby section fits it better.' };
+      return unplaced;
     });
   }
   const aggregate = (items, reason, incomplete=false) => ({ status:items.some(i=>i.status==='suspected-mismatch')?'suspected-mismatch':items.length&&!incomplete&&items.every(i=>i.status==='semantically-related')?'semantically-related':'uncertain',

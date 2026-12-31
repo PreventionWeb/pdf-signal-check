@@ -17,7 +17,7 @@ const out = path.join(work, 'site'), profile = path.join(work, 'profile');
 await build({ root, configFile: false, base: './', logLevel: 'error', worker: { format: 'es' }, build: { outDir: out, emptyOutDir: true, rollupOptions: { input: path.join(here, 'index.html') } } });
 await writeFile(path.join(out, 'isolate-sw.js'), await readFile(path.join(here, 'isolate-sw.js')));
 if (process.env.SMALL_GRANITE) await copyFile(process.env.SMALL_GRANITE, path.join(out, 'small-granite.onnx'));
-if (process.env.TRIAL_INPUT) { const input = JSON.parse(await readFile(process.env.TRIAL_INPUT, 'utf8')); await writeFile(path.join(out, 'trial.json'), JSON.stringify({ roles: roles(input), workloads: input.workloads })); }
+if (process.env.TRIAL_INPUT) { const input = JSON.parse(await readFile(process.env.TRIAL_INPUT, 'utf8')); await writeFile(path.join(out, 'trial.json'), JSON.stringify({ roles: input.texts ? { all: input.texts } : roles(input), workloads: input.workloads })); }
 const images = (await readdir(path.join(root, 'public/story/images'))).filter(file => /\.(webp|png)$/.test(file)).slice(0, 8).map(file => `/story/images/${file}`);
 
 const text = (model, device, dtype, extra = {}) => ({ name: `${model}/${device}/${dtype}${extra.threads ? `/${extra.threads}t` : ''}${extra.tag || ''}`, kind: 'text', model, device, dtype, evaluate: true, ...extra });
@@ -38,6 +38,8 @@ const TRIALS = process.env.TRIAL_INPUT ? [
 ] : [];
 const CONFIGS = [
   ...TRIALS,
+  // Cut-off placement (evaluation/bekko-thresholds): the shipped WASM precision of both models; vectors are written beside SPIKE_OUT.
+  ...(process.env.TRIAL_INPUT ? [['granite', 'q8'], ['bekko-a8m', 'fp32']].map(([model, dtype]) => ({ ...trial(model, 'wasm', dtype, { threads: 6, isolate: true }), name: `cutoffs/${model}` })) : []),
   scout('granite', 'wasm', 'q8', { threads: 1 }), scout('granite', 'webgpu', 'q4'),
   ...['bekko-a8m', 'bekko-a25m'].flatMap(model => [scout(model, 'wasm', 'fp32', { threads: 1 }), scout(model, 'webgpu', 'fp32')]),
   scout('embeddinggemma-2', 'wasm', 'q4', { threads: 1 }), scout('embeddinggemma-2', 'webgpu', 'q4'),
@@ -94,7 +96,8 @@ for (const config of CONFIGS) {
   const group = config.kind === 'image' ? 'clip' : config.model;
   const result = await once(config);
   const { vectors, evaluation, trialVectors, ...rest } = result;
-  if (trialVectors) rest.scores = score(JSON.parse(await readFile(process.env.TRIAL_INPUT, 'utf8')), trialVectors);
+  if (trialVectors?.all) await writeFile(`${process.env.SPIKE_OUT}.${config.name.split('/')[1]}.json`, JSON.stringify(trialVectors.all));
+  else if (trialVectors) rest.scores = score(JSON.parse(await readFile(process.env.TRIAL_INPUT, 'utf8')), trialVectors);
   const row = { name: config.name, config: { ...config, images: undefined }, ...rest };
   if (vectors) {
     baselines[group] ||= { name: config.name, vectors, evaluation, verdicts: result.verdicts };

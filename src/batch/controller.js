@@ -1,9 +1,10 @@
+import { DEFAULT_MODEL } from "../engine/models.js";
 import { createSequentialQueue } from "./queue.js";
 import { BatchWorkerClient } from "./client.js";
 
 const defaultSettings = () => ({
   useAI: true,
-  modelId: "granite-r2",
+  modelId: DEFAULT_MODEL,
   checks: ["title", "subject", "keywords", "sections"],
 });
 

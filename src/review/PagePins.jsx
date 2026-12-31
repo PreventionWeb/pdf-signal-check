@@ -494,13 +494,17 @@ function PinnedPage({ page, ratio, pins, order, service, selected, onSelect, pag
           <span className={`page-pins-box page-pins-box--${pin.bucket} ${isSelected ? "is-selected" : ""}`} aria-hidden="true"
             style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.width * 100}%`, height: `${box.height * 100}%` }}
             onMouseEnter={() => setTip(pin.number)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(pin.number)} />
-          {tip === pin.number && <span role="tooltip" id={`pin-tip-${page}-${pin.number}`} className={`page-pins-tooltip ${box.y > 0.7 ? "is-above" : ""}`}
-            style={{ left: `${Math.min(box.x, 0.55) * 100}%`, top: `${(box.y > 0.7 ? box.y : box.y + box.height) * 100}%` }}>
-            <span className="page-pins-tooltip-eyebrow">{pin.number}, {TOOLTIP_BUCKET[pin.bucket] || pin.bucket}</span>
-            <strong>{pin.title}</strong>
-            {describe(pin.number) && <span>{brief(describe(pin.number))}</span>}
-            <span className="page-pins-tooltip-hint">Click for details</span>
-          </span>}
+          {tip === pin.number && (() => {
+            const above = box.y > 0.7 || (box.y + box.height > 0.85 && box.y > 0.2);
+            const top = above ? box.y : Math.min(box.y + box.height, 0.82);
+            return <span role="tooltip" id={`pin-tip-${page}-${pin.number}`} className={`page-pins-tooltip ${above ? "is-above" : ""}`}
+              style={{ left: `${Math.min(box.x, 0.55) * 100}%`, top: `${top * 100}%` }}>
+              <span className="page-pins-tooltip-eyebrow">{pin.number}, {TOOLTIP_BUCKET[pin.bucket] || pin.bucket}</span>
+              <strong>{pin.title}</strong>
+              {describe(pin.number) && <span>{brief(describe(pin.number))}</span>}
+              <span className="page-pins-tooltip-hint">Click for details</span>
+            </span>;
+          })()}
         </React.Fragment>;
       })}
       {boxes && <GutterMarkers pins={pins} boxes={boxes} size={size} page={page} selected={selected} onSelect={onSelect} tip={tip} setTip={setTip} />}

@@ -24,7 +24,7 @@ const HIDDEN = "Hidden text sits here. It can’t be seen on the page.";
 
 /** Ordered places for an issue: one per member of a group, each hidden passage, or the issue's own targets. */
 export function findingPlaces(finding, targets, kind) {
-  if (!finding || kind === "order") return [];
+  if (!finding || kind === "order" || /^semantic\.(subject|keywords|keywordItems)/.test(finding.source?.path || "")) return [];
   let places;
   if (finding.members) places = finding.members.map(figureTarget);
   else if (finding.source?.path === "hiddenInstructions")

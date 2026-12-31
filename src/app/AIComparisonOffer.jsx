@@ -1,10 +1,11 @@
 import React from 'react';
 import { screeningAvailability } from '../runtime/screening-availability.js';
+import { DEFAULT_MODEL } from '../engine/models.js';
 import { Button } from '../ui/react.jsx';
 
 /** Recover a dismissed source-specific language decision for automatic AI checks. */
 export function AIComparisonOffer({ state, controller }) {
-  if (!state.aiEnabled || !state.setupComplete || state.selectedModel !== 'granite-r2'
+  if (!state.aiEnabled || !state.setupComplete || state.selectedModel !== DEFAULT_MODEL
     || state.batchId != null || state.screeningAttempt || !state.report?.analysisComplete
     || state.analysisBusy || state.modelBusy || state.calibrationBusy || state.batchBusy
     || state.awaitingLanguageDecision || state.report.semantic?.inferencePerformed

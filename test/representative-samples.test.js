@@ -51,3 +51,17 @@ it('graphics sample retains the unlabelled chart but excludes the decorative log
   expect(report.decorative.items.every(item => item.kind === 'decoration')).toBe(true);
   expect(report.figureAlternatives.decorativeItems).toEqual([]);
 });
+
+it('mismatched summary and swapped headings sample supplies tagged sections and metadata for AI screening', async () => {
+  const report = await analyzePdf(new Uint8Array(await readFile(new URL('../public/samples/mismatched-summary-and-headings.pdf', import.meta.url))));
+  expect(report.metadata.language).toBe('en-GB');
+  expect(report.metadata.subject).toMatch(/Earthquake mineral exploration/);
+  expect(report.metadata.keywords).toMatch(/earthquake/);
+  expect(report.checks.find(c => c.id === 'structure').status).toBe('pass');
+  expect(report.pages[1].logicalBlocks.filter(block => block.role === 'H2').map(block => block.text)).toEqual([
+    'Staffing and operating budget',
+    'Vessel maintenance and fuel',
+    'Water visibility measurements',
+    'Public data licence and archive',
+  ]);
+});

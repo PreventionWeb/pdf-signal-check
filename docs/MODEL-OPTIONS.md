@@ -19,13 +19,13 @@ The approximate decimal MB figures below were recorded from model-host artifact 
 
 ## Scouting update, 30 December 2026
 
-**If model work resumes, evaluate Bekko a8m first.** It was faster than Granite R2 both with and without WebGPU, and its published file needs no conversion or hosting by us. The cost is a download about 41 MB larger. Nothing has been switched; Granite R2 remains the shipped choice.
+**Bekko a8m replaced Granite R2 as the app's text model.** It was faster than Granite R2 both with and without WebGPU, and its published file needs no conversion or hosting by us. The cost is a download about 41 MB larger. Granite R2 stays registered for earlier reports.
 
 Measured on one Apple M5 in headless Chrome with cached files. "Mix" is 40 synthetic texts, first pass. "One thread" matches what GitHub Pages allows today. Compare rows within this table only; the [backend experiment](experiments/INFERENCE-BACKENDS.md) used a different code path.
 
 | Model and file | Model + tokenizer | Mix, one thread | Mix, WebGPU | Labelled separation | Translated titles |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Granite R2 q8 (shipped) | 123.2 MB | 5.49 s | no gain | 0.86 | 38/40, margin 0.08 |
+| Granite R2 q8 (shipped then) | 123.2 MB | 5.49 s | no gain | 0.86 | 38/40, margin 0.08 |
 | Granite R2 q4 | 319.8 MB | not run | 0.36 s | 0.86 | 38/40, margin 0.07 |
 | **Bekko a8m** | **164.5 MB** | **1.73 s** | **0.14 s** | 0.86 | 38/40, **margin 0.28** |
 | Bekko a25m | 233.7 MB | 5.70 s | 0.33 s | 0.86 | 39/40, margin 0.32 |
@@ -46,7 +46,7 @@ Why Bekko suits WebGPU: its recommended file compresses only the vocabulary tabl
 
 A follow-up [trial on public reports](../evaluation/embedding-trial/README.md) supports Bekko a8m: far better matching across the UN languages, similar results elsewhere, and 4 to 6 times faster on one thread.
 
-Before switching to Bekko: set new thresholds (its scores have a different range), confirm its language list for the consent screen, check memory, and test a Windows laptop, Safari and Firefox. Pin revision `c721113d59a1d91b447450324f51c4b3332c924a`, mean pooling, no prefixes, `dtype: "fp32"`.
+The switch used new [cut-offs](../evaluation/bekko-thresholds/README.md) and was [checked in three browser engines](AI-SETUP-FLOW.md#bekko-switch-30-december-2026). Memory, a Windows laptop and Safari itself are still untested. WebGPU remains a possible later addition.
 
 Reproduce with `SPIKE_OUT=evaluation/inference-backends/scout-results.json node evaluation/inference-backends/run.mjs '^scout'`.
 

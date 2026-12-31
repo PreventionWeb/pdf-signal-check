@@ -18,7 +18,7 @@ it('keeps settings separate from intake consent without starting work', () => {
 });
 
 it('opens explicit consent from settings and resets saved permissions without downloads', () => {
-  const preferences = { load: () => ({ modelId: 'granite-r2', imageAI: true }), clear: vi.fn(() => true) };
+  const preferences = { load: () => ({ modelId: 'bekko-a8m', imageAI: true }), clear: vi.fn(() => true) };
   const devicePreferences = { clear: vi.fn(() => true) }, workerFactory = vi.fn();
   const app = createAppController({ preferences, devicePreferences, workerFactory });
   app.openSettings('review');
@@ -51,7 +51,7 @@ it('applies one-time consent without saving or silently reusing it for another P
   const preferences = { load: () => null, save: vi.fn(() => true), clear: vi.fn(() => true) };
   const workerFactory = vi.fn();
   const app = createAppController({ preferences, workerFactory });
-  app.completeSetup('granite-r2', { imageAI: true, remember: false });
+  app.completeSetup('bekko-a8m', { imageAI: true, remember: false });
   expect(app.getSnapshot()).toMatchObject({ setupComplete: true, reuseSettings: false, settingsSaved: false, aiEnabled: true });
   expect(preferences.save).not.toHaveBeenCalled();
   expect(preferences.clear).toHaveBeenCalledOnce();
@@ -65,7 +65,7 @@ it('applies one-time consent without saving or silently reusing it for another P
 });
 
 it('removes AI permission from settings without discarding benchmarks or report evidence', () => {
-  const preferences = { load: () => ({ modelId: 'granite-r2', imageAI: true }), clear: vi.fn(() => true) };
+  const preferences = { load: () => ({ modelId: 'bekko-a8m', imageAI: true }), clear: vi.fn(() => true) };
   const devicePreferences = { clear: vi.fn() }, workerFactory = vi.fn(), fetcher = vi.fn();
   const app = createAppController({ preferences, devicePreferences, workerFactory, fetcher });
   const report = { analysisComplete: true, checks: [], pages: [], metadata: {} };
@@ -92,7 +92,7 @@ it('removes AI permission from settings without discarding benchmarks or report 
 it('reports failed storage accurately for saving and removing AI permission', () => {
   const preferences = { load: () => null, save: () => false, clear: () => false };
   const app = createAppController({ preferences });
-  app.completeSetup('granite-r2', { remember: true });
+  app.completeSetup('bekko-a8m', { remember: true });
   const html = renderToStaticMarkup(React.createElement(Settings, { controller: app, state: app.getSnapshot(), calibrationRef: { current: null } }));
   expect(html).not.toContain('Settings saved');
   expect(html).toContain('This session only');

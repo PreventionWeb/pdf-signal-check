@@ -43,6 +43,12 @@ const cases = [
     defects: ['chart values exist only as pixels, with no description', 'headline number drawn apart from its label', 'procedure columns drawn right before left; tags in the intended order', 'cross-reference to Map 2 is plain text'] },
   { ...common, id: 'built-to-travel', name: 'Built to travel', keyFigure: 'attached', crossReference: 'linked', dataTable: true, bookmarks: true, richMetadata: true, attachData: true,
     summary: 'A described chart with a tagged data table, the data attached as CSV, schema.org metadata attached as JSON-LD, full document properties, a linked cross-reference and bookmarks.' },
+  { ...common, id: 'mismatched-summary-and-headings', name: 'Wrong summary, swapped headings',
+    metadataSubject: 'Earthquake mineral exploration, volcanic hazard zoning, and commodity market pricing.',
+    metadataKeywords: ['earthquake', 'mining', 'market prices'],
+    readingOrder: false, swappedHeadings: true,
+    summary: 'Complete tags, declared language and matching title, but the saved description and keywords belong to another topic and two headings are swapped.',
+    defects: ['saved description belongs to another topic', 'saved keywords belong to another topic', 'two section headings are swapped'] },
 ];
 const samples = [];
 for (const spec of cases) {

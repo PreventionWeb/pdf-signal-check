@@ -68,8 +68,8 @@ it('explains uncertain keyword meaning without claiming the words are missing or
   const before = structuredClone(finding);
   const task = reviewTask(finding);
   expect(task.summary).toContain('not a confirmed error');
-  expect(task.why).toContain('rather than searching for the exact words');
-  expect(task.why).toContain('topic covered later');
+  expect(task.summary).not.toMatch(/missing/i);
+  expect(task.why).toContain('Keywords are saved in the PDF’s properties');
   expect(finding).toEqual(before);
   expect(reviewTask({ ...finding, method: 'unsupported-language' }).summary).toBeUndefined();
   expect(reviewTask({ ...finding, category: 'unassessed' }).summary).toBeUndefined();
@@ -97,7 +97,7 @@ it('does not turn unavailable AI checks into inferred mismatches', () => {
   expect(reviewTask({ ...base, method: 'embedding-screening' }).summary).toBeUndefined();
   const completed = reviewTask({ ...base, category: 'uncertain', method: 'embedding-screening' });
   expect(completed.summary).toContain('not a confirmed error');
-  expect(completed.why).toContain('topics covered later');
+  expect(completed.why).toContain('saved description');
 });
 
 it('distinguishes missing figure descriptions from uncertain graphic purpose', () => {
@@ -190,6 +190,18 @@ it('explains the saved subject using its actual value without promoting uncertai
   expect(task.summary).toContain('document properties');
   expect(task.summary).toContain('not a confirmed error');
   expect(task.title).toBe('Check the PDF’s saved description');
+});
+
+it('states keyword and description mismatches in plain language without model jargon', () => {
+  const keywordTask = reviewTask({ source: { path: 'semantic.keywordItems[0]' }, method: 'embedding-screening', category: 'advisory-concern', outcome: 'suspected-mismatch',
+    comparison: { query: 'earthquake mining', retrieval: { mode: 'document-evidence-v1' } } });
+  expect(keywordTask.title).toBe('Keyword may not match this PDF: “earthquake mining”');
+  expect(keywordTask.summary).toContain('earthquake mining');
+  expect(keywordTask.why).not.toMatch(/baseline|experimental/i);
+  const subjectTask = reviewTask({ source: { path: 'semantic.subject' }, method: 'embedding-screening', category: 'advisory-concern', outcome: 'suspected-mismatch',
+    comparison: { metadata: { subject: 'Earthquake mining' }, retrieval: { mode: 'document-evidence-v1' } } });
+  expect(subjectTask.title).toBe('Saved description may not match this PDF');
+  expect(subjectTask.why).not.toMatch(/experimental/i);
 });
 
 it('orders review tasks by critical defects, advisory warnings and unresolved manual checks without changing outcomes', async () => {

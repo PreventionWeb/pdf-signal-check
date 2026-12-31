@@ -3,7 +3,7 @@ import { createEvaluationPreferences } from './preferences.js';
 import { hasUnchangedNoInputs } from "../runtime/screening-recovery.js";
 import { screeningAvailability } from "../runtime/screening-availability.js";
 import { buildScreeningRequest } from "../runtime/screening-request.js";
-import { resolveScreeningLanguage } from "../engine/models.js";
+import { DEFAULT_MODEL, resolveScreeningLanguage } from "../engine/models.js";
 import { imageCandidates, descriptionCandidates } from "../engine/image-model.js";
 /** Clean crops of graphics for the image model; needs a canvas, so it is loaded only in the browser and only when used. */
 async function defaultImageCropper(file, report, items, signal) {
@@ -39,10 +39,10 @@ export function createAppController({
   baseUrl = globalThis.document?.baseURI || "http://localhost/",
 } = {}) {
   const loaded = preferences.load();
-  const saved = loaded?.modelId === "granite-r2" ? loaded : null;
+  const saved = loaded?.modelId === DEFAULT_MODEL ? loaded : null;
   const defaultChecks = ["title", "subject", "keywords", "sections"];
   const configureBatch = useAI => {
-    services.batch?.setSettings({ useAI, modelId: "granite-r2", checks: [...defaultChecks] });
+    services.batch?.setSettings({ useAI, modelId: DEFAULT_MODEL, checks: [...defaultChecks] });
     services.batch?.setConsent(useAI);
   };
   const deferIntake = (start, label) => {
@@ -62,12 +62,13 @@ export function createAppController({
     batchId: null,
     sourceKey: 0,
     setupComplete: Boolean(saved),
+    modelChanged: preferences.modelChanged?.() === true,
     settingsSaved: Boolean(saved),
     reuseSettings: Boolean(saved),
     aiEnabled: Boolean(saved && saved.modelId !== null),
     // Separate consent for the optional image model, which only judges graphics marked as decoration.
     imageAI: Boolean(saved?.imageAI && saved.modelId !== null),
-    evaluationModel: saved ? saved.modelId : "granite-r2",
+    evaluationModel: saved ? saved.modelId : DEFAULT_MODEL,
     setupMode: "intake",
     setupDestination: "document",
     pendingSetupLabel: null,
@@ -205,8 +206,8 @@ export function createAppController({
       services.batch?.releaseIdleWorkers();
       configureBatch(false);
       const cleared = preferences.clear?.();
-      emit({ setupComplete: false, settingsSaved: false, reuseSettings: false, aiEnabled: false, imageAI: false,
-        evaluationModel: "granite-r2", selectedModel: null, setupMode: "settings", stage: "setup",
+      emit({ setupComplete: false, modelChanged: false, settingsSaved: false, reuseSettings: false, aiEnabled: false, imageAI: false,
+        evaluationModel: DEFAULT_MODEL, selectedModel: null, setupMode: "settings", stage: "setup",
         message: cleared ? "AI permission removed. Your next PDF will ask again." : "AI is off for this session. Browser storage could not be cleared; saved permission may return after reload." });
       return true;
     },
@@ -219,7 +220,7 @@ export function createAppController({
       const benchmarksCleared = devicePreferences.clear();
       services.batch?.releaseIdleWorkers();
       configureBatch(false);
-      emit({ setupComplete: false, settingsSaved: false, reuseSettings: false, aiEnabled: false, evaluationModel: "granite-r2", selectedModel: null, languageAssumption: null, awaitingLanguageDecision: false,
+      emit({ setupComplete: false, settingsSaved: false, reuseSettings: false, aiEnabled: false, evaluationModel: DEFAULT_MODEL, selectedModel: null, languageAssumption: null, awaitingLanguageDecision: false,
         checks: ["title", "subject", "keywords", "sections"], pendingSetupLabel: null, message: settingsCleared && benchmarksCleared ? "Saved setup and speed tests reset. Choose settings for your next PDF." : "Setup reset for this session. Browser storage could not be cleared; saved settings may return after reload." });
       return true;
     },
@@ -259,9 +260,9 @@ export function createAppController({
       return true;
     },
     completeSetup(modelId, { imageAI = false, remember = true } = {}) {
-      if (modelId !== "granite-r2") throw Error("Fresh Granite download consent is required. Use skipSetupForCurrentIntake for standard checks only.");
+      if (modelId !== DEFAULT_MODEL) throw Error("Fresh AI download consent is required. Use skipSetupForCurrentIntake for standard checks only.");
       configureBatch(true);
-      emit({ setupComplete: true, reuseSettings: remember === true, settingsSaved: false, aiEnabled: true, imageAI: imageAI === true, evaluationModel: modelId, selectedModel: modelId,
+      emit({ setupComplete: true, modelChanged: false, reuseSettings: remember === true, settingsSaved: false, aiEnabled: true, imageAI: imageAI === true, evaluationModel: modelId, selectedModel: modelId,
         checks: [...defaultChecks], stage: state.setupDestination, awaitingLanguageDecision: false });
       if (remember) saveSettings();
       else preferences.clear?.();
@@ -272,7 +273,7 @@ export function createAppController({
       if (["checks", "review"].includes(state.stage) && state.report?.analysisComplete && !state.analysisBusy) controller.requestAIComparisons();
     },
     setModel(modelId) {
-      if (modelId !== "granite-r2") throw Error("New scans use Granite. Confirm setup or skip the current intake.");
+      if (modelId !== DEFAULT_MODEL) throw Error("New scans use the current AI text model. Confirm setup or skip the current intake.");
       services.calibration?.cancel();
       emit({
         selectedModel: modelId,
@@ -292,7 +293,7 @@ export function createAppController({
       resolveScreeningLanguage(state.report.metadata.language, languageAssumption);
       stopModel();
       services.calibration?.cancel();
-      const selectedModel = state.selectedModel || (state.aiEnabled ? "granite-r2" : null);
+      const selectedModel = state.selectedModel || (state.aiEnabled ? DEFAULT_MODEL : null);
       emit({
         languageAssumption,
         selectedModel,
@@ -436,7 +437,7 @@ export function createAppController({
         sourceKey: currentJob,
         report: null,
         reviewCursor: { category: "problems", issueId: null },
-        selectedModel: automaticAI ? "granite-r2" : null,
+        selectedModel: automaticAI ? DEFAULT_MODEL : null,
         checks: [...defaultChecks],
         languageAssumption: null,
         awaitingLanguageDecision: false,
@@ -497,7 +498,7 @@ export function createAppController({
             worker.terminate();
             analysisWorker = null;
             emit({
-              report, selectedModel: automaticAI ? "granite-r2" : null,
+              report, selectedModel: automaticAI ? DEFAULT_MODEL : null,
               analysisBusy: false, error: false, stage: "review", progress: null, awaitingLanguageDecision: false,
               message: report.analysisComplete ? "Standard checks complete." : "The check could not finish.",
             });
@@ -636,7 +637,7 @@ export function createAppController({
       if (
         !available() ||
         !state.aiEnabled ||
-        state.selectedModel !== "granite-r2" ||
+        state.selectedModel !== DEFAULT_MODEL ||
         !state.report ||
         state.modelBusy ||
         state.calibrationBusy ||

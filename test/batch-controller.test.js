@@ -12,21 +12,21 @@ const client = () => ({
   dispose: vi.fn(async () => {}),
 });
 
-it("defaults to Granite but starts no analysis or model work before current consent", async () => {
+it("defaults to the current text model but starts no analysis or model work before current consent", async () => {
   const service = client(), controller = new BatchController({ client: service });
   controller.add([file()]);
-  expect(controller.getSnapshot()).toMatchObject({ settings: { useAI: true, modelId: "granite-r2" }, consent: false });
+  expect(controller.getSnapshot()).toMatchObject({ settings: { useAI: true, modelId: "bekko-a8m" }, consent: false });
   await controller.start();
   expect(service.analyze).not.toHaveBeenCalled();
   expect(service.screen).not.toHaveBeenCalled();
   expect(service.hash).not.toHaveBeenCalled();
   controller.setConsent(true);
   await controller.start();
-  expect(service.screen.mock.calls[0][1].configuration).toMatchObject({ useAI: true, modelId: "granite-r2" });
+  expect(service.screen.mock.calls[0][1].configuration).toMatchObject({ useAI: true, modelId: "bekko-a8m" });
   await controller.dispose();
 });
 
-it("skips AI only for this batch and restores Granite with fresh consent after clear", async () => {
+it("skips AI only for this batch and restores the default model with fresh consent after clear", async () => {
   const service = client(), controller = new BatchController({ client: service });
   const [id] = controller.add([file()]);
   controller.setSettings({ useAI: false });
@@ -37,7 +37,7 @@ it("skips AI only for this batch and restores Granite with fresh consent after c
   expect(controller.state.configuration.useAI).toBe(false);
   await controller.clear();
   controller.add([file()]);
-  expect(controller.getSnapshot()).toMatchObject({ settings: { useAI: true, modelId: "granite-r2" }, consent: false });
+  expect(controller.getSnapshot()).toMatchObject({ settings: { useAI: true, modelId: "bekko-a8m" }, consent: false });
   await controller.start();
   expect(service.analyze).toHaveBeenCalledTimes(1);
   await controller.dispose();
@@ -48,7 +48,7 @@ it("resets admission setup without starting work or retaining a previous skip/co
   controller.setSettings({ useAI: false, modelId: "minilm", checks: ["title"] });
   controller.setConsent(true);
   expect(controller.resetSetup()).toBe(true);
-  expect(controller.getSnapshot()).toMatchObject({ settings: { useAI: true, modelId: "granite-r2", checks: ["title", "subject", "keywords", "sections"] }, consent: false });
+  expect(controller.getSnapshot()).toMatchObject({ settings: { useAI: true, modelId: "bekko-a8m", checks: ["title", "subject", "keywords", "sections"] }, consent: false });
   expect(service.analyze).not.toHaveBeenCalled();
   expect(service.screen).not.toHaveBeenCalled();
   await controller.dispose();
@@ -62,7 +62,7 @@ it("preserves exact historical model identity and frozen settings through retry"
   controller.setConsent(true);
   await controller.start();
   checks.push("keywords");
-  controller.setSettings({ modelId: "granite-r2", useAI: false });
+  controller.setSettings({ modelId: "bekko-a8m", useAI: false });
   controller.setConsent(false);
   expect(controller.resetSetup()).toBe(false);
   expect(controller.queue.getReport(id)).toMatchObject({ semantic: { model: { key: "minilm" } }, screeningSelection: { modelId: "minilm", checks: ["title"] } });
@@ -80,12 +80,12 @@ it("retains standard results after model failure and explicitly skips remaining 
   controller.setConsent(true);
   await controller.start();
   expect(controller.state.modelFailure).toMatchObject({ id: ids[0] });
-  expect(controller.queue.getReport(ids[0])).toMatchObject({ accepted: true, screeningSelection: { modelId: "granite-r2", useAI: true } });
+  expect(controller.queue.getReport(ids[0])).toMatchObject({ accepted: true, screeningSelection: { modelId: "bekko-a8m", useAI: true } });
   await controller.recoverModel("structural-only");
   expect(service.screen).toHaveBeenCalledTimes(1);
   expect(controller.state.items.every(item => item.status === "completed")).toBe(true);
   expect(controller.queue.getReport(ids[1])).toMatchObject({ accepted: true, screeningSelection: { useAI: false } });
   await controller.clear();
-  expect(controller.getSnapshot()).toMatchObject({ settings: { useAI: true, modelId: "granite-r2" }, consent: false });
+  expect(controller.getSnapshot()).toMatchObject({ settings: { useAI: true, modelId: "bekko-a8m" }, consent: false });
   await controller.dispose();
 });

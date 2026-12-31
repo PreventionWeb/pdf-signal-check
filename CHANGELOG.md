@@ -2,6 +2,18 @@
 
 Updates to PDF Signal Check, newest first. Entries use dates rather than release versions and describe changes merged to `main`. The initial entry groups the work delivered with the first preview.
 
+## 2026-12-31
+
+- Added a ninth sample report, Wrong summary, swapped headings, so people can try the AI description, keyword and swapped-heading checks directly from the home page.
+- Made the AI keyword, saved description and swapped-heading cards easier to read: plain-language wording, swapped headings paired together in page order, saved properties kept off page highlights and model details tucked into How to check this.
+
+## 2026-12-30
+
+- AI text checks now use a different on-device model, Bekko a8m. In our tests they ran 4 to 6 times faster on the same computer and matched text far better across the UN languages. The download is larger: 164 MB instead of 123 MB.
+- The app asks for download permission again, because earlier permission covered the previous model.
+- AI text checks now flag unrelated keywords and titles that the previous model let through. Every flag needs a human look.
+- The heading check now asks whether a heading would fit a nearby section better, and names that section. It notices far more swapped headings than before, though it still misses many, especially in very long reports.
+
 ## 2026-12-15
 
 - Removed the preview access PIN gate so the app opens directly for soft launch, including forwarded `story.html` links.

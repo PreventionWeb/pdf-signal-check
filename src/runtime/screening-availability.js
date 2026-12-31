@@ -1,5 +1,5 @@
 import { prepareSemanticWork } from '../engine/semantic.js';
-import { getSemanticModel, supportsLanguage } from '../engine/models.js';
+import { DEFAULT_MODEL, getSemanticModel, supportsLanguage } from '../engine/models.js';
 import { imageCandidates, descriptionCandidates } from '../engine/image-model.js';
 import { buildScreeningRequest } from './screening-request.js';
 
@@ -10,7 +10,7 @@ export function screeningAvailability(report, { modelId = 'minilm', checks = ['t
   const model = getSemanticModel(modelId || 'minilm'), language = languageAssumption || report.metadata?.language;
   // A potential English workload can be described before an explicit language decision; never used to start inference.
   const missing = !String(report.metadata?.language || '').trim();
-  const alternative = !missing && !supportsLanguage(model, language) && supportsLanguage(getSemanticModel('granite-r2'), language) ? getSemanticModel('granite-r2') : null;
+  const alternative = !missing && !supportsLanguage(model, language) && supportsLanguage(getSemanticModel(DEFAULT_MODEL), language) ? getSemanticModel(DEFAULT_MODEL) : null;
   const request = buildScreeningRequest(report, { modelId: alternative?.key || model.key, checks, requireInference, languageAssumption: languageAssumption || (missing ? 'en' : null) });
   const work = prepareSemanticWork(request), actual = supportsLanguage(model, language) ? work : prepareSemanticWork(buildScreeningRequest(report, { modelId: model.key, checks, languageAssumption, requireInference })), tasks = work.tasks || [], facts = work.factIndices?.length || 0;
   const names = { title: 'publication title', 'title-support': 'publication title', name: 'pair of title versions', subject: 'saved description', keyword: 'keyword', section: 'heading and following text', figure: 'image description and caption', contents: 'contents entry and heading' };

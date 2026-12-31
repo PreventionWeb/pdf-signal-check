@@ -51,21 +51,23 @@ export class EmbeddingRunner {
       const vectors = [], provenance = [];
       // Small batches limit padded transformer attention/memory. Record what each encoder actually consumed.
       emit({type:'progress',message:`Preparing ${texts.length} bounded text inputs.`,progress:{stage:'inference',state:'started',completed:0,total:Math.ceil(texts.length/4),unit:'batches',completedTexts:0,totalTexts:texts.length}});
+      // Texts of similar length share a batch, so short headings are not padded to the length of a long passage.
+      const order=texts.map((_,i)=>i).sort((a,b)=>texts[a].length-texts[b].length||a-b);
       for (let offset=0;offset<texts.length;offset+=4) {
-        const batch=texts.slice(offset,offset+4).map(text=>`${model.prefix}${text}`);
+        const places=order.slice(offset,offset+4), batch=places.map(i=>`${model.prefix}${texts[i]}`);
         const inputs=this.extractor.tokenizer(batch,{padding:true,truncation:true,max_length:model.maxTokens});
         const masks=inputs.attention_mask.tolist(), ids=inputs.input_ids.tolist();
         for(let i=0;i<batch.length;i++) {
           const fullTokens=this.extractor.tokenizer.encode(batch[i]).length;
           const consumed=ids[i].filter((_,j)=>Number(masks[i][j])!==0);
-          provenance.push({index:offset+i,inputTokens:fullTokens,consumedTokens:consumed.length,
-            truncated:fullTokens>consumed.length,consumedText:this.extractor.tokenizer.decode(consumed,{skip_special_tokens:true})});
+          provenance[places[i]]={index:places[i],inputTokens:fullTokens,consumedTokens:consumed.length,
+            truncated:fullTokens>consumed.length,consumedText:this.extractor.tokenizer.decode(consumed,{skip_special_tokens:true})};
         }
         const output=await this.extractor.model(inputs);
         const pooled=model.pooling==='cls'?output.last_hidden_state.slice(null,0):this.runtime.mean_pooling(output.last_hidden_state,inputs.attention_mask);
         const rows=pooled.normalize(2,-1).tolist();
         if(rows.length!==batch.length||rows.some(v=>v.length!==model.dimensions||v.some(n=>!Number.isFinite(n))))throw new Error('The selected model returned invalid embedding values or dimensions.');
-        vectors.push(...rows);
+        rows.forEach((row,i)=>{vectors[places[i]]=row;});
         const done=Math.min(offset+4,texts.length);
         emit({type:'progress',message:`Completed ${Math.ceil(done/4)} of ${Math.ceil(texts.length/4)} inference batches.`,progress:{stage:'inference',state:done===texts.length?'completed':'progress',completed:Math.ceil(done/4),total:Math.ceil(texts.length/4),unit:'batches',completedTexts:done,totalTexts:texts.length}});
       }

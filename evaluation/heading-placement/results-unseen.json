@@ -1,0 +1,450 @@
+{
+ "summary": {
+  "hurricane": {
+   "before": {
+    "headings": 27,
+    "flagged": 0,
+    "swaps": 63,
+    "noticed": 12
+   },
+   "gain 0.25": {
+    "headings": 27,
+    "flagged": 0,
+    "swaps": 63,
+    "noticed": 14
+   },
+   "gain 0.30": {
+    "headings": 27,
+    "flagged": 0,
+    "swaps": 63,
+    "noticed": 8
+   }
+  },
+  "not English": {
+   "before": {
+    "headings": 18,
+    "flagged": 2,
+    "swaps": 42,
+    "noticed": 4
+   },
+   "gain 0.25": {
+    "headings": 18,
+    "flagged": 0,
+    "swaps": 42,
+    "noticed": 14
+   },
+   "gain 0.30": {
+    "headings": 18,
+    "flagged": 0,
+    "swaps": 42,
+    "noticed": 10
+   }
+  },
+  "all": {
+   "before": {
+    "headings": 182,
+    "flagged": 4,
+    "swaps": 1284,
+    "noticed": 73
+   },
+   "gain 0.25": {
+    "headings": 421,
+    "flagged": 6,
+    "swaps": 1284,
+    "noticed": 612
+   },
+   "gain 0.30": {
+    "headings": 421,
+    "flagged": 2,
+    "swaps": 1284,
+    "noticed": 511
+   }
+  }
+ },
+ "documents": [
+  {
+   "file": "nhc-Beryl.pdf",
+   "rule": "before",
+   "headings": 6,
+   "flagged": 0,
+   "swaps": 12,
+   "noticed": 2
+  },
+  {
+   "file": "nhc-Beryl.pdf",
+   "rule": "gain 0.25",
+   "headings": 6,
+   "flagged": 0,
+   "swaps": 12,
+   "noticed": 2
+  },
+  {
+   "file": "nhc-Beryl.pdf",
+   "rule": "gain 0.30",
+   "headings": 6,
+   "flagged": 0,
+   "swaps": 12,
+   "noticed": 0
+  },
+  {
+   "file": "nist-800-221.pdf",
+   "rule": "before",
+   "headings": 6,
+   "flagged": 0,
+   "swaps": 12,
+   "noticed": 6
+  },
+  {
+   "file": "nist-800-221.pdf",
+   "rule": "gain 0.25",
+   "headings": 6,
+   "flagged": 0,
+   "swaps": 12,
+   "noticed": 8
+  },
+  {
+   "file": "nist-800-221.pdf",
+   "rule": "gain 0.30",
+   "headings": 6,
+   "flagged": 0,
+   "swaps": 12,
+   "noticed": 7
+  },
+  {
+   "file": "nist-800-55v1.pdf",
+   "rule": "before",
+   "headings": 14,
+   "flagged": 0,
+   "swaps": 126,
+   "noticed": 4
+  },
+  {
+   "file": "nist-800-55v1.pdf",
+   "rule": "gain 0.25",
+   "headings": 44,
+   "flagged": 0,
+   "swaps": 126,
+   "noticed": 68
+  },
+  {
+   "file": "nist-800-55v1.pdf",
+   "rule": "gain 0.30",
+   "headings": 44,
+   "flagged": 0,
+   "swaps": 126,
+   "noticed": 57
+  },
+  {
+   "file": "nhc-Zeta.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Zeta.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Zeta.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ies-2.pdf",
+   "rule": "before",
+   "headings": 13,
+   "flagged": 1,
+   "swaps": 132,
+   "noticed": 8
+  },
+  {
+   "file": "ies-2.pdf",
+   "rule": "gain 0.25",
+   "headings": 42,
+   "flagged": 0,
+   "swaps": 132,
+   "noticed": 42
+  },
+  {
+   "file": "ies-2.pdf",
+   "rule": "gain 0.30",
+   "headings": 42,
+   "flagged": 0,
+   "swaps": 132,
+   "noticed": 31
+  },
+  {
+   "file": "eu-industry-fra.pdf",
+   "rule": "before",
+   "headings": 9,
+   "flagged": 1,
+   "swaps": 21,
+   "noticed": 2
+  },
+  {
+   "file": "eu-industry-fra.pdf",
+   "rule": "gain 0.25",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 4
+  },
+  {
+   "file": "eu-industry-fra.pdf",
+   "rule": "gain 0.30",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 3
+  },
+  {
+   "file": "ies-3.pdf",
+   "rule": "before",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 156,
+   "noticed": 9
+  },
+  {
+   "file": "ies-3.pdf",
+   "rule": "gain 0.25",
+   "headings": 50,
+   "flagged": 5,
+   "swaps": 156,
+   "noticed": 68
+  },
+  {
+   "file": "ies-3.pdf",
+   "rule": "gain 0.30",
+   "headings": 50,
+   "flagged": 2,
+   "swaps": 156,
+   "noticed": 54
+  },
+  {
+   "file": "irs-970.pdf",
+   "rule": "before",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 132,
+   "noticed": 6
+  },
+  {
+   "file": "irs-970.pdf",
+   "rule": "gain 0.25",
+   "headings": 40,
+   "flagged": 0,
+   "swaps": 132,
+   "noticed": 51
+  },
+  {
+   "file": "irs-970.pdf",
+   "rule": "gain 0.30",
+   "headings": 40,
+   "flagged": 0,
+   "swaps": 132,
+   "noticed": 44
+  },
+  {
+   "file": "eu-industry-eng.pdf",
+   "rule": "before",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 2
+  },
+  {
+   "file": "eu-industry-eng.pdf",
+   "rule": "gain 0.25",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 12
+  },
+  {
+   "file": "eu-industry-eng.pdf",
+   "rule": "gain 0.30",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 9
+  },
+  {
+   "file": "nist-800-82r3.pdf",
+   "rule": "before",
+   "headings": 18,
+   "flagged": 0,
+   "swaps": 201,
+   "noticed": 8
+  },
+  {
+   "file": "nist-800-82r3.pdf",
+   "rule": "gain 0.25",
+   "headings": 54,
+   "flagged": 0,
+   "swaps": 201,
+   "noticed": 94
+  },
+  {
+   "file": "nist-800-82r3.pdf",
+   "rule": "gain 0.30",
+   "headings": 54,
+   "flagged": 0,
+   "swaps": 201,
+   "noticed": 73
+  },
+  {
+   "file": "irs-525.pdf",
+   "rule": "before",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 144,
+   "noticed": 3
+  },
+  {
+   "file": "irs-525.pdf",
+   "rule": "gain 0.25",
+   "headings": 50,
+   "flagged": 0,
+   "swaps": 144,
+   "noticed": 111
+  },
+  {
+   "file": "irs-525.pdf",
+   "rule": "gain 0.30",
+   "headings": 50,
+   "flagged": 0,
+   "swaps": 144,
+   "noticed": 102
+  },
+  {
+   "file": "eu-industry-spa.pdf",
+   "rule": "before",
+   "headings": 9,
+   "flagged": 1,
+   "swaps": 21,
+   "noticed": 2
+  },
+  {
+   "file": "eu-industry-spa.pdf",
+   "rule": "gain 0.25",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 10
+  },
+  {
+   "file": "eu-industry-spa.pdf",
+   "rule": "gain 0.30",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 7
+  },
+  {
+   "file": "nhc-Debby.pdf",
+   "rule": "before",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 8
+  },
+  {
+   "file": "nhc-Debby.pdf",
+   "rule": "gain 0.25",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 7
+  },
+  {
+   "file": "nhc-Debby.pdf",
+   "rule": "gain 0.30",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 5
+  },
+  {
+   "file": "irs-547.pdf",
+   "rule": "before",
+   "headings": 17,
+   "flagged": 1,
+   "swaps": 108,
+   "noticed": 3
+  },
+  {
+   "file": "irs-547.pdf",
+   "rule": "gain 0.25",
+   "headings": 38,
+   "flagged": 1,
+   "swaps": 108,
+   "noticed": 58
+  },
+  {
+   "file": "irs-547.pdf",
+   "rule": "gain 0.30",
+   "headings": 38,
+   "flagged": 0,
+   "swaps": 108,
+   "noticed": 50
+  },
+  {
+   "file": "nhc-Francine.pdf",
+   "rule": "before",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 2
+  },
+  {
+   "file": "nhc-Francine.pdf",
+   "rule": "gain 0.25",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 5
+  },
+  {
+   "file": "nhc-Francine.pdf",
+   "rule": "gain 0.30",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 3
+  },
+  {
+   "file": "irs-502.pdf",
+   "rule": "before",
+   "headings": 17,
+   "flagged": 0,
+   "swaps": 147,
+   "noticed": 8
+  },
+  {
+   "file": "irs-502.pdf",
+   "rule": "gain 0.25",
+   "headings": 43,
+   "flagged": 0,
+   "swaps": 147,
+   "noticed": 72
+  },
+  {
+   "file": "irs-502.pdf",
+   "rule": "gain 0.30",
+   "headings": 43,
+   "flagged": 0,
+   "swaps": 147,
+   "noticed": 66
+  }
+ ]
+}

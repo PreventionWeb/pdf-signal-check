@@ -1,0 +1,2058 @@
+{
+ "summary": {
+  "hurricane": {
+   "before": {
+    "headings": 24,
+    "flagged": 0,
+    "swaps": 54,
+    "noticed": 6
+   },
+   "gain 0.25": {
+    "headings": 24,
+    "flagged": 0,
+    "swaps": 54,
+    "noticed": 25
+   },
+   "gain 0.30": {
+    "headings": 24,
+    "flagged": 0,
+    "swaps": 54,
+    "noticed": 21
+   }
+  },
+  "not English": {
+   "before": {
+    "headings": 134,
+    "flagged": 4,
+    "swaps": 345,
+    "noticed": 38
+   },
+   "gain 0.25": {
+    "headings": 134,
+    "flagged": 0,
+    "swaps": 345,
+    "noticed": 147
+   },
+   "gain 0.30": {
+    "headings": 134,
+    "flagged": 0,
+    "swaps": 345,
+    "noticed": 116
+   }
+  },
+  "all": {
+   "before": {
+    "headings": 577,
+    "flagged": 5,
+    "swaps": 2556,
+    "noticed": 186
+   },
+   "gain 0.25": {
+    "headings": 883,
+    "flagged": 2,
+    "swaps": 2556,
+    "noticed": 1255
+   },
+   "gain 0.30": {
+    "headings": 883,
+    "flagged": 1,
+    "swaps": 2556,
+    "noticed": 1029
+   }
+  }
+ },
+ "documents": [
+  {
+   "file": "dietary.pdf",
+   "rule": "before",
+   "headings": 14,
+   "flagged": 0,
+   "swaps": 141,
+   "noticed": 9
+  },
+  {
+   "file": "dietary.pdf",
+   "rule": "gain 0.25",
+   "headings": 40,
+   "flagged": 0,
+   "swaps": 141,
+   "noticed": 50
+  },
+  {
+   "file": "dietary.pdf",
+   "rule": "gain 0.30",
+   "headings": 40,
+   "flagged": 0,
+   "swaps": 141,
+   "noticed": 44
+  },
+  {
+   "file": "nhc-Ida.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Ida.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Ida.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "old-7.pdf",
+   "rule": "before",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 2
+  },
+  {
+   "file": "old-7.pdf",
+   "rule": "gain 0.25",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 18
+  },
+  {
+   "file": "old-7.pdf",
+   "rule": "gain 0.30",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 16
+  },
+  {
+   "file": "iesread.pdf",
+   "rule": "before",
+   "headings": 18,
+   "flagged": 0,
+   "swaps": 147,
+   "noticed": 3
+  },
+  {
+   "file": "iesread.pdf",
+   "rule": "gain 0.25",
+   "headings": 51,
+   "flagged": 0,
+   "swaps": 147,
+   "noticed": 78
+  },
+  {
+   "file": "iesread.pdf",
+   "rule": "gain 0.30",
+   "headings": 51,
+   "flagged": 0,
+   "swaps": 147,
+   "noticed": 65
+  },
+  {
+   "file": "irs-463.pdf",
+   "rule": "before",
+   "headings": 15,
+   "flagged": 0,
+   "swaps": 162,
+   "noticed": 3
+  },
+  {
+   "file": "irs-463.pdf",
+   "rule": "gain 0.25",
+   "headings": 51,
+   "flagged": 0,
+   "swaps": 162,
+   "noticed": 81
+  },
+  {
+   "file": "irs-463.pdf",
+   "rule": "gain 0.30",
+   "headings": 51,
+   "flagged": 0,
+   "swaps": 162,
+   "noticed": 77
+  },
+  {
+   "file": "eu-gender.pdf",
+   "rule": "before",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-gender.pdf",
+   "rule": "gain 0.25",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-gender.pdf",
+   "rule": "gain 0.30",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-floods-fra.pdf",
+   "rule": "before",
+   "headings": 15,
+   "flagged": 1,
+   "swaps": 39,
+   "noticed": 10
+  },
+  {
+   "file": "eu-floods-fra.pdf",
+   "rule": "gain 0.25",
+   "headings": 15,
+   "flagged": 0,
+   "swaps": 39,
+   "noticed": 18
+  },
+  {
+   "file": "eu-floods-fra.pdf",
+   "rule": "gain 0.30",
+   "headings": 15,
+   "flagged": 0,
+   "swaps": 39,
+   "noticed": 15
+  },
+  {
+   "file": "nist-privacy.pdf",
+   "rule": "before",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 7
+  },
+  {
+   "file": "nist-privacy.pdf",
+   "rule": "gain 0.25",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 20
+  },
+  {
+   "file": "nist-privacy.pdf",
+   "rule": "gain 0.30",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 12
+  },
+  {
+   "file": "eu-floods-eng.pdf",
+   "rule": "before",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 3
+  },
+  {
+   "file": "eu-floods-eng.pdf",
+   "rule": "gain 0.25",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 17
+  },
+  {
+   "file": "eu-floods-eng.pdf",
+   "rule": "gain 0.30",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 13
+  },
+  {
+   "file": "nij.pdf",
+   "rule": "before",
+   "headings": 16,
+   "flagged": 1,
+   "swaps": 42,
+   "noticed": 21
+  },
+  {
+   "file": "nij.pdf",
+   "rule": "gain 0.25",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 28
+  },
+  {
+   "file": "nij.pdf",
+   "rule": "gain 0.30",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 22
+  },
+  {
+   "file": "imls.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "imls.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "imls.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-3990.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-3990.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-3990.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cfpb2.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cfpb2.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cfpb2.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ssa-dis.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ssa-dis.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ssa-dis.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Florence.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Florence.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Florence.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Milton.pdf",
+   "rule": "before",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 4
+  },
+  {
+   "file": "nhc-Milton.pdf",
+   "rule": "gain 0.25",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 18
+  },
+  {
+   "file": "nhc-Milton.pdf",
+   "rule": "gain 0.30",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 14
+  },
+  {
+   "file": "iesdropout.pdf",
+   "rule": "before",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 90,
+   "noticed": 4
+  },
+  {
+   "file": "iesdropout.pdf",
+   "rule": "gain 0.25",
+   "headings": 27,
+   "flagged": 0,
+   "swaps": 90,
+   "noticed": 34
+  },
+  {
+   "file": "iesdropout.pdf",
+   "rule": "gain 0.30",
+   "headings": 27,
+   "flagged": 0,
+   "swaps": 90,
+   "noticed": 25
+  },
+  {
+   "file": "census.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "census.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "census.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-80063.pdf",
+   "rule": "before",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-80063.pdf",
+   "rule": "gain 0.25",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-80063.pdf",
+   "rule": "gain 0.30",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-goals-fra.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-goals-fra.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-goals-fra.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-207.pdf",
+   "rule": "before",
+   "headings": 19,
+   "flagged": 0,
+   "swaps": 156,
+   "noticed": 1
+  },
+  {
+   "file": "nist-207.pdf",
+   "rule": "gain 0.25",
+   "headings": 54,
+   "flagged": 0,
+   "swaps": 156,
+   "noticed": 71
+  },
+  {
+   "file": "nist-207.pdf",
+   "rule": "gain 0.30",
+   "headings": 54,
+   "flagged": 0,
+   "swaps": 156,
+   "noticed": 55
+  },
+  {
+   "file": "eu-mobility.pdf",
+   "rule": "before",
+   "headings": 18,
+   "flagged": 0,
+   "swaps": 48,
+   "noticed": 1
+  },
+  {
+   "file": "eu-mobility.pdf",
+   "rule": "gain 0.25",
+   "headings": 18,
+   "flagged": 0,
+   "swaps": 48,
+   "noticed": 10
+  },
+  {
+   "file": "eu-mobility.pdf",
+   "rule": "gain 0.30",
+   "headings": 18,
+   "flagged": 0,
+   "swaps": 48,
+   "noticed": 4
+  },
+  {
+   "file": "eu-skills.pdf",
+   "rule": "before",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 2
+  },
+  {
+   "file": "eu-skills.pdf",
+   "rule": "gain 0.25",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 19
+  },
+  {
+   "file": "eu-skills.pdf",
+   "rule": "gain 0.30",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 17
+  },
+  {
+   "file": "eu-risks-fra.pdf",
+   "rule": "before",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 3
+  },
+  {
+   "file": "eu-risks-fra.pdf",
+   "rule": "gain 0.25",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 12
+  },
+  {
+   "file": "eu-risks-fra.pdf",
+   "rule": "gain 0.30",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 8
+  },
+  {
+   "file": "nps.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nps.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nps.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-lab.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-lab.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-lab.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cdc-mmwr.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cdc-mmwr.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cdc-mmwr.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ssa-ret.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ssa-ret.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ssa-ret.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Dorian.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Dorian.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Dorian.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "old-4.pdf",
+   "rule": "before",
+   "headings": 15,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 12
+  },
+  {
+   "file": "old-4.pdf",
+   "rule": "gain 0.25",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 7
+  },
+  {
+   "file": "old-4.pdf",
+   "rule": "gain 0.30",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 3
+  },
+  {
+   "file": "old-nhc-idalia.pdf",
+   "rule": "before",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 7
+  },
+  {
+   "file": "old-nhc-idalia.pdf",
+   "rule": "gain 0.25",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 9
+  },
+  {
+   "file": "old-nhc-idalia.pdf",
+   "rule": "gain 0.30",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 2
+  },
+  {
+   "file": "fed-shed.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "fed-shed.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "fed-shed.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-171.pdf",
+   "rule": "before",
+   "headings": 18,
+   "flagged": 0,
+   "swaps": 180,
+   "noticed": 6
+  },
+  {
+   "file": "nist-171.pdf",
+   "rule": "gain 0.25",
+   "headings": 52,
+   "flagged": 1,
+   "swaps": 180,
+   "noticed": 112
+  },
+  {
+   "file": "nist-171.pdf",
+   "rule": "gain 0.30",
+   "headings": 52,
+   "flagged": 0,
+   "swaps": 180,
+   "noticed": 102
+  },
+  {
+   "file": "eu-risks-eng.pdf",
+   "rule": "before",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 0
+  },
+  {
+   "file": "eu-risks-eng.pdf",
+   "rule": "gain 0.25",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 4
+  },
+  {
+   "file": "eu-risks-eng.pdf",
+   "rule": "gain 0.30",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 4
+  },
+  {
+   "file": "eu-goals-eng.pdf",
+   "rule": "before",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-goals-eng.pdf",
+   "rule": "gain 0.25",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-goals-eng.pdf",
+   "rule": "gain 0.30",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-cancer.pdf",
+   "rule": "before",
+   "headings": 19,
+   "flagged": 0,
+   "swaps": 63,
+   "noticed": 2
+  },
+  {
+   "file": "eu-cancer.pdf",
+   "rule": "gain 0.25",
+   "headings": 23,
+   "flagged": 0,
+   "swaps": 63,
+   "noticed": 47
+  },
+  {
+   "file": "eu-cancer.pdf",
+   "rule": "gain 0.30",
+   "headings": 23,
+   "flagged": 0,
+   "swaps": 63,
+   "noticed": 34
+  },
+  {
+   "file": "eu-space.pdf",
+   "rule": "before",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 0
+  },
+  {
+   "file": "eu-space.pdf",
+   "rule": "gain 0.25",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 20
+  },
+  {
+   "file": "eu-space.pdf",
+   "rule": "gain 0.30",
+   "headings": 10,
+   "flagged": 0,
+   "swaps": 24,
+   "noticed": 16
+  },
+  {
+   "file": "eu-risks-spa.pdf",
+   "rule": "before",
+   "headings": 13,
+   "flagged": 1,
+   "swaps": 33,
+   "noticed": 6
+  },
+  {
+   "file": "eu-risks-spa.pdf",
+   "rule": "gain 0.25",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 8
+  },
+  {
+   "file": "eu-risks-spa.pdf",
+   "rule": "gain 0.30",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 7
+  },
+  {
+   "file": "crs.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "crs.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "crs.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-small.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-small.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "osha-small.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "niosh.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "niosh.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "niosh.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ers.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ers.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ers.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Laura.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Laura.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Laura.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Michael.pdf",
+   "rule": "before",
+   "headings": 5,
+   "flagged": 0,
+   "swaps": 9,
+   "noticed": 2
+  },
+  {
+   "file": "nhc-Michael.pdf",
+   "rule": "gain 0.25",
+   "headings": 5,
+   "flagged": 0,
+   "swaps": 9,
+   "noticed": 1
+  },
+  {
+   "file": "nhc-Michael.pdf",
+   "rule": "gain 0.30",
+   "headings": 5,
+   "flagged": 0,
+   "swaps": 9,
+   "noticed": 1
+  },
+  {
+   "file": "medicare.pdf",
+   "rule": "before",
+   "headings": 14,
+   "flagged": 0,
+   "swaps": 144,
+   "noticed": 2
+  },
+  {
+   "file": "medicare.pdf",
+   "rule": "gain 0.25",
+   "headings": 38,
+   "flagged": 1,
+   "swaps": 144,
+   "noticed": 70
+  },
+  {
+   "file": "medicare.pdf",
+   "rule": "gain 0.30",
+   "headings": 38,
+   "flagged": 1,
+   "swaps": 144,
+   "noticed": 59
+  },
+  {
+   "file": "nces.pdf",
+   "rule": "before",
+   "headings": 17,
+   "flagged": 0,
+   "swaps": 93,
+   "noticed": 12
+  },
+  {
+   "file": "nces.pdf",
+   "rule": "gain 0.25",
+   "headings": 33,
+   "flagged": 0,
+   "swaps": 93,
+   "noticed": 56
+  },
+  {
+   "file": "nces.pdf",
+   "rule": "gain 0.30",
+   "headings": 33,
+   "flagged": 0,
+   "swaps": 93,
+   "noticed": 45
+  },
+  {
+   "file": "irs-501.pdf",
+   "rule": "before",
+   "headings": 19,
+   "flagged": 0,
+   "swaps": 129,
+   "noticed": 5
+  },
+  {
+   "file": "irs-501.pdf",
+   "rule": "gain 0.25",
+   "headings": 45,
+   "flagged": 0,
+   "swaps": 129,
+   "noticed": 70
+  },
+  {
+   "file": "irs-501.pdf",
+   "rule": "gain 0.30",
+   "headings": 45,
+   "flagged": 0,
+   "swaps": 129,
+   "noticed": 60
+  },
+  {
+   "file": "old-eu-adapt-FR.pdf",
+   "rule": "before",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 0
+  },
+  {
+   "file": "old-eu-adapt-FR.pdf",
+   "rule": "gain 0.25",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 28
+  },
+  {
+   "file": "old-eu-adapt-FR.pdf",
+   "rule": "gain 0.30",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 21
+  },
+  {
+   "file": "old-eu-adapt-DE.pdf",
+   "rule": "before",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 5
+  },
+  {
+   "file": "old-eu-adapt-DE.pdf",
+   "rule": "gain 0.25",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 30
+  },
+  {
+   "file": "old-eu-adapt-DE.pdf",
+   "rule": "gain 0.30",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 28
+  },
+  {
+   "file": "eu-digital.pdf",
+   "rule": "before",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 0
+  },
+  {
+   "file": "eu-digital.pdf",
+   "rule": "gain 0.25",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 5
+  },
+  {
+   "file": "eu-digital.pdf",
+   "rule": "gain 0.30",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 0
+  },
+  {
+   "file": "eu-risks-pol.pdf",
+   "rule": "before",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 1
+  },
+  {
+   "file": "eu-risks-pol.pdf",
+   "rule": "gain 0.25",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 11
+  },
+  {
+   "file": "eu-risks-pol.pdf",
+   "rule": "gain 0.30",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 8
+  },
+  {
+   "file": "eu-farm.pdf",
+   "rule": "before",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 2
+  },
+  {
+   "file": "eu-farm.pdf",
+   "rule": "gain 0.25",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 15
+  },
+  {
+   "file": "eu-farm.pdf",
+   "rule": "gain 0.30",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 12
+  },
+  {
+   "file": "bls.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "bls.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "bls.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cbo.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cbo.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cbo.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eia.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eia.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eia.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ukhc.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ukhc.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ukhc.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Helene.pdf",
+   "rule": "before",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Helene.pdf",
+   "rule": "gain 0.25",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 6
+  },
+  {
+   "file": "nhc-Helene.pdf",
+   "rule": "gain 0.30",
+   "headings": 9,
+   "flagged": 0,
+   "swaps": 21,
+   "noticed": 6
+  },
+  {
+   "file": "ntsb.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ntsb.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ntsb.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "uk-ai.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "uk-ai.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "uk-ai.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-ai.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-ai.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-ai.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nist-csf.pdf",
+   "rule": "before",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 4
+  },
+  {
+   "file": "nist-csf.pdf",
+   "rule": "gain 0.25",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 21
+  },
+  {
+   "file": "nist-csf.pdf",
+   "rule": "gain 0.30",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 16
+  },
+  {
+   "file": "nist-80061.pdf",
+   "rule": "before",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 51,
+   "noticed": 8
+  },
+  {
+   "file": "nist-80061.pdf",
+   "rule": "gain 0.25",
+   "headings": 19,
+   "flagged": 0,
+   "swaps": 51,
+   "noticed": 22
+  },
+  {
+   "file": "nist-80061.pdf",
+   "rule": "gain 0.30",
+   "headings": 19,
+   "flagged": 0,
+   "swaps": 51,
+   "noticed": 14
+  },
+  {
+   "file": "old-eu-adapt-EN.pdf",
+   "rule": "before",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 1
+  },
+  {
+   "file": "old-eu-adapt-EN.pdf",
+   "rule": "gain 0.25",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 27
+  },
+  {
+   "file": "old-eu-adapt-EN.pdf",
+   "rule": "gain 0.30",
+   "headings": 20,
+   "flagged": 0,
+   "swaps": 54,
+   "noticed": 23
+  },
+  {
+   "file": "eu-pharma.pdf",
+   "rule": "before",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 1
+  },
+  {
+   "file": "eu-pharma.pdf",
+   "rule": "gain 0.25",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 11
+  },
+  {
+   "file": "eu-pharma.pdf",
+   "rule": "gain 0.30",
+   "headings": 12,
+   "flagged": 0,
+   "swaps": 30,
+   "noticed": 7
+  },
+  {
+   "file": "eu-risks-deu.pdf",
+   "rule": "before",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 2
+  },
+  {
+   "file": "eu-risks-deu.pdf",
+   "rule": "gain 0.25",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 12
+  },
+  {
+   "file": "eu-risks-deu.pdf",
+   "rule": "gain 0.30",
+   "headings": 13,
+   "flagged": 0,
+   "swaps": 33,
+   "noticed": 9
+  },
+  {
+   "file": "bjs.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "bjs.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "bjs.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ftc.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ftc.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ftc.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "who.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "who.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "who.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "gao-a.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "gao-a.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "gao-a.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nasa.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nasa.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nasa.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "hhs-pa.pdf",
+   "rule": "before",
+   "headings": 17,
+   "flagged": 0,
+   "swaps": 156,
+   "noticed": 18
+  },
+  {
+   "file": "hhs-pa.pdf",
+   "rule": "gain 0.25",
+   "headings": 40,
+   "flagged": 0,
+   "swaps": 156,
+   "noticed": 71
+  },
+  {
+   "file": "hhs-pa.pdf",
+   "rule": "gain 0.30",
+   "headings": 40,
+   "flagged": 0,
+   "swaps": 156,
+   "noticed": 67
+  },
+  {
+   "file": "nhc-Otis.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Otis.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "nhc-Otis.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "uk-loneliness.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "uk-loneliness.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "uk-loneliness.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "usgs.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "usgs.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "usgs.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "irs-583.pdf",
+   "rule": "before",
+   "headings": 17,
+   "flagged": 0,
+   "swaps": 126,
+   "noticed": 6
+  },
+  {
+   "file": "irs-583.pdf",
+   "rule": "gain 0.25",
+   "headings": 44,
+   "flagged": 0,
+   "swaps": 126,
+   "noticed": 90
+  },
+  {
+   "file": "irs-583.pdf",
+   "rule": "gain 0.30",
+   "headings": 44,
+   "flagged": 0,
+   "swaps": 126,
+   "noticed": 78
+  },
+  {
+   "file": "eu-goals-spa.pdf",
+   "rule": "before",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-goals-spa.pdf",
+   "rule": "gain 0.25",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-goals-spa.pdf",
+   "rule": "gain 0.30",
+   "headings": 1,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "eu-floods-spa.pdf",
+   "rule": "before",
+   "headings": 16,
+   "flagged": 2,
+   "swaps": 42,
+   "noticed": 11
+  },
+  {
+   "file": "eu-floods-spa.pdf",
+   "rule": "gain 0.25",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 18
+  },
+  {
+   "file": "eu-floods-spa.pdf",
+   "rule": "gain 0.30",
+   "headings": 16,
+   "flagged": 0,
+   "swaps": 42,
+   "noticed": 13
+  },
+  {
+   "file": "nist-218.pdf",
+   "rule": "before",
+   "headings": 3,
+   "flagged": 0,
+   "swaps": 3,
+   "noticed": 0
+  },
+  {
+   "file": "nist-218.pdf",
+   "rule": "gain 0.25",
+   "headings": 3,
+   "flagged": 0,
+   "swaps": 3,
+   "noticed": 0
+  },
+  {
+   "file": "nist-218.pdf",
+   "rule": "gain 0.30",
+   "headings": 3,
+   "flagged": 0,
+   "swaps": 3,
+   "noticed": 0
+  },
+  {
+   "file": "eu-risks-ell.pdf",
+   "rule": "before",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 0
+  },
+  {
+   "file": "eu-risks-ell.pdf",
+   "rule": "gain 0.25",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 10
+  },
+  {
+   "file": "eu-risks-ell.pdf",
+   "rule": "gain 0.30",
+   "headings": 11,
+   "flagged": 0,
+   "swaps": 27,
+   "noticed": 7
+  },
+  {
+   "file": "ada.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ada.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "ada.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "faa.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "faa.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "faa.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cfpb.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cfpb.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "cfpb.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "gao-b.pdf",
+   "rule": "before",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "gao-b.pdf",
+   "rule": "gain 0.25",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  },
+  {
+   "file": "gao-b.pdf",
+   "rule": "gain 0.30",
+   "headings": 0,
+   "flagged": 0,
+   "swaps": 0,
+   "noticed": 0
+  }
+ ]
+}

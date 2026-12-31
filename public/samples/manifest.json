@@ -566,6 +566,50 @@
       "defects": [],
       "supportedScope": "Text, structure and metadata exercise. Meaningful figures and overall reading order still require manual review.",
       "bytes": 18730
+    },
+    {
+      "id": "mismatched-summary-and-headings",
+      "file": "mismatched-summary-and-headings.pdf",
+      "title": "Wrong summary, swapped headings",
+      "description": "Complete tags, declared language and matching title, but the saved description and keywords belong to another topic and two headings are swapped.",
+      "language": "en-GB",
+      "visibleTitle": "Harbor Observatory Annual Report 2025",
+      "expectedProperties": {
+        "pageCount": 2,
+        "extractableText": true,
+        "infoTitle": "Harbor Observatory Annual Report 2025",
+        "xmpTitle": "Harbor Observatory Annual Report 2025",
+        "structure": "complete",
+        "titleRelationship": "match",
+        "graphics": "meaningful figure",
+        "figureAlt": true,
+        "declaredLanguage": "en-GB"
+      },
+      "groundTruth": {
+        "taggedPublicationTitle": "Harbor Observatory Annual Report 2025",
+        "taggedByline": [
+          "Maya Chen",
+          "Leo Martin"
+        ],
+        "metadataAuthors": [
+          "Maya Chen",
+          "Leo Martin"
+        ],
+        "authorRelationship": "match",
+        "readingOrder": null,
+        "currentChecks": {
+          "authorIdentity": "bounded advisory: explicit first-page byline vs Info Author and XMP creators; not authenticated identity",
+          "readingOrderCorrectness": "bounded advisory: numbered tagged steps checked for repeats/decreases; global order correctness not established",
+          "title": "matching publication title"
+        }
+      },
+      "defects": [
+        "saved description belongs to another topic",
+        "saved keywords belong to another topic",
+        "two section headings are swapped"
+      ],
+      "supportedScope": "Text, structure and metadata exercise. Meaningful figures and overall reading order still require manual review.",
+      "bytes": 9913
     }
   ]
 }

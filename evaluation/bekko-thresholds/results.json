@@ -1,0 +1,918 @@
+{
+ "proposed": {
+  "titleLow": 0.37,
+  "titleHigh": 0.58,
+  "topicLow": 0.13,
+  "topicHigh": 0.53,
+  "metadataLow": 0.2,
+  "metadataHigh": 0.38,
+  "factHigh": 0.86
+ },
+ "quantiles": {
+  "at": [
+   0.02,
+   0.1,
+   0.5,
+   0.9,
+   0.98
+  ],
+  "granite": {
+   "title/support": [
+    0.778,
+    0.856,
+    0.898,
+    0.935,
+    0.946
+   ],
+   "title/mismatch": [
+    0.644,
+    0.671,
+    0.722,
+    0.775,
+    0.83
+   ],
+   "section/support": [
+    0.69,
+    0.727,
+    0.827,
+    0.885,
+    0.907
+   ],
+   "section/mismatch": [
+    0.655,
+    0.701,
+    0.77,
+    0.831,
+    0.856
+   ],
+   "subject/support": [
+    0.84,
+    0.845,
+    0.884,
+    0.909,
+    0.923
+   ],
+   "subject/mismatch": [
+    0.705,
+    0.719,
+    0.756,
+    0.796,
+    0.828
+   ],
+   "keyword/support": [
+    0.7,
+    0.759,
+    0.809,
+    0.865,
+    0.878
+   ],
+   "keyword/mismatch": [
+    0.649,
+    0.667,
+    0.693,
+    0.728,
+    0.761
+   ]
+  },
+  "bekko": {
+   "title/support": [
+    0.45,
+    0.55,
+    0.729,
+    0.856,
+    0.893
+   ],
+   "title/mismatch": [
+    0.02,
+    0.093,
+    0.196,
+    0.325,
+    0.437
+   ],
+   "section/support": [
+    0.164,
+    0.269,
+    0.49,
+    0.616,
+    0.693
+   ],
+   "section/mismatch": [
+    0.1,
+    0.182,
+    0.328,
+    0.455,
+    0.534
+   ],
+   "subject/support": [
+    0.612,
+    0.636,
+    0.672,
+    0.713,
+    0.732
+   ],
+   "subject/mismatch": [
+    0.153,
+    0.176,
+    0.272,
+    0.359,
+    0.395
+   ],
+   "keyword/support": [
+    0.207,
+    0.311,
+    0.429,
+    0.589,
+    0.666
+   ],
+   "keyword/mismatch": [
+    0.025,
+    0.04,
+    0.099,
+    0.189,
+    0.303
+   ]
+  }
+ },
+ "granite": {
+  "thresholds": {
+   "titleLow": 0.5,
+   "titleHigh": 0.9,
+   "topicLow": 0.45,
+   "topicHigh": 0.8,
+   "factHigh": 0.95,
+   "metadataLow": 0.45,
+   "metadataHigh": 0.8
+  },
+  "rates": {
+   "title/development": {
+    "right": 13,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.615,
+    "wrong": 92,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0
+   },
+   "title/held-out": {
+    "right": 13,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.538,
+    "wrong": 92,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0
+   },
+   "title/fresh": {
+    "right": 18,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.389,
+    "wrong": 66,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0
+   },
+   "section/development": {
+    "right": 140,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.686,
+    "wrong": 2680,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0.296
+   },
+   "section/held-out": {
+    "right": 19,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.737,
+    "wrong": 166,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0.241
+   },
+   "subject/development": {
+    "right": 4,
+    "rightFlagged": 0,
+    "rightConfirmed": 1,
+    "wrong": 15,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0.067
+   },
+   "subject/held-out": {
+    "right": 8,
+    "rightFlagged": 0,
+    "rightConfirmed": 1,
+    "wrong": 21,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0.143
+   },
+   "keyword/development": {
+    "right": 22,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.773,
+    "wrong": 15,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0
+   },
+   "keyword/held-out": {
+    "right": 39,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.615,
+    "wrong": 28,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0
+   },
+   "keyword/fresh": {
+    "right": 34,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.471,
+    "wrong": 31,
+    "wrongFlagged": 0,
+    "wrongConfirmed": 0
+   }
+  },
+  "factPairsReached": {
+   "development": 0,
+   "heldOut": 40
+  },
+  "challenge": {
+   "development/contradiction": {
+    "cases": 4,
+    "reached": 4,
+    "shown": 4
+   },
+   "development/clean": {
+    "cases": 10,
+    "reached": 10,
+    "shown": 0
+   },
+   "development/ambiguous": {
+    "cases": 2,
+    "reached": 2,
+    "shown": 2
+   },
+   "held-out/contradiction": {
+    "cases": 8,
+    "reached": 8,
+    "shown": 7
+   },
+   "held-out/clean": {
+    "cases": 13,
+    "reached": 9,
+    "shown": 0
+   },
+   "held-out/ambiguous": {
+    "cases": 3,
+    "reached": 2,
+    "shown": 2
+   }
+  },
+  "realFacts": [
+   {
+    "file": "tagged/eu-adapt-EN.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-FR.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "public/4.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "public/9.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "public/7.pdf",
+    "split": "held-out",
+    "shown": 0
+   },
+   {
+    "file": "public/1.pdf",
+    "split": "held-out",
+    "shown": 5
+   },
+   {
+    "file": "tagged/nhc-idalia.pdf",
+    "split": "held-out",
+    "shown": 0
+   },
+   {
+    "file": "sendai/en.pdf",
+    "split": "held-out",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-ES.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-DE.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-PT.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-IT.pdf",
+    "split": "development",
+    "shown": 0
+   }
+  ],
+  "misplacedHeadings": {
+   "headings": 159,
+   "correctFlagged": 0,
+   "swaps": 423,
+   "swapsNoticed": 0
+  },
+  "reports": [
+   {
+    "file": "tagged/eu-adapt-EN.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "semantically-related": 18,
+     "uncertain": 2
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-FR.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "semantically-related": 17,
+     "uncertain": 3
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "public/4.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 10,
+     "semantically-related": 5
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "public/9.pdf",
+    "title": "semantically-related",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "public/7.pdf",
+    "title": "semantically-related",
+    "subject": "semantically-related",
+    "keywords": {
+     "uncertain": 8,
+     "semantically-related": 4
+    },
+    "sections": {
+     "semantically-related": 11
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "public/1.pdf",
+    "title": "semantically-related",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {
+     "uncertain": 2,
+     "semantically-related": 1
+    },
+    "factPairs": 2
+   },
+   {
+    "file": "tagged/nhc-idalia.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 5,
+     "semantically-related": 4
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/en.pdf",
+    "title": "semantically-related",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/fr.pdf",
+    "title": "match",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/es.pdf",
+    "title": "match",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/ru.pdf",
+    "title": "match",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/zh.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-ES.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "semantically-related": 15,
+     "uncertain": 5
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-DE.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 7,
+     "semantically-related": 13
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-PT.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "semantically-related": 15,
+     "uncertain": 5
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-IT.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "semantically-related": 13,
+     "uncertain": 7
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   }
+  ]
+ },
+ "bekko": {
+  "thresholds": {
+   "titleLow": 0.37,
+   "titleHigh": 0.58,
+   "topicLow": 0.13,
+   "topicHigh": 0.53,
+   "metadataLow": 0.2,
+   "metadataHigh": 0.38,
+   "factHigh": 0.86
+  },
+  "rates": {
+   "title/development": {
+    "right": 13,
+    "rightFlagged": 0,
+    "rightConfirmed": 1,
+    "wrong": 92,
+    "wrongFlagged": 0.891,
+    "wrongConfirmed": 0
+   },
+   "title/held-out": {
+    "right": 13,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.846,
+    "wrong": 92,
+    "wrongFlagged": 0.957,
+    "wrongConfirmed": 0
+   },
+   "title/fresh": {
+    "right": 18,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.778,
+    "wrong": 66,
+    "wrongFlagged": 1,
+    "wrongConfirmed": 0
+   },
+   "section/development": {
+    "right": 140,
+    "rightFlagged": 0.014,
+    "rightConfirmed": 0.357,
+    "wrong": 2680,
+    "wrongFlagged": 0.032,
+    "wrongConfirmed": 0.018
+   },
+   "section/held-out": {
+    "right": 19,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.526,
+    "wrong": 166,
+    "wrongFlagged": 0.108,
+    "wrongConfirmed": 0.072
+   },
+   "subject/development": {
+    "right": 4,
+    "rightFlagged": 0,
+    "rightConfirmed": 1,
+    "wrong": 15,
+    "wrongFlagged": 0.2,
+    "wrongConfirmed": 0
+   },
+   "subject/held-out": {
+    "right": 8,
+    "rightFlagged": 0,
+    "rightConfirmed": 1,
+    "wrong": 21,
+    "wrongFlagged": 0.143,
+    "wrongConfirmed": 0.095
+   },
+   "keyword/development": {
+    "right": 22,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.864,
+    "wrong": 15,
+    "wrongFlagged": 1,
+    "wrongConfirmed": 0
+   },
+   "keyword/held-out": {
+    "right": 39,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.744,
+    "wrong": 28,
+    "wrongFlagged": 0.929,
+    "wrongConfirmed": 0
+   },
+   "keyword/fresh": {
+    "right": 34,
+    "rightFlagged": 0,
+    "rightConfirmed": 0.588,
+    "wrong": 31,
+    "wrongFlagged": 0.839,
+    "wrongConfirmed": 0
+   }
+  },
+  "factPairsReached": {
+   "development": 0,
+   "heldOut": 38
+  },
+  "challenge": {
+   "development/contradiction": {
+    "cases": 4,
+    "reached": 3,
+    "shown": 3
+   },
+   "development/clean": {
+    "cases": 10,
+    "reached": 5,
+    "shown": 0
+   },
+   "development/ambiguous": {
+    "cases": 2,
+    "reached": 0,
+    "shown": 0
+   },
+   "held-out/contradiction": {
+    "cases": 8,
+    "reached": 8,
+    "shown": 7
+   },
+   "held-out/clean": {
+    "cases": 13,
+    "reached": 8,
+    "shown": 0
+   },
+   "held-out/ambiguous": {
+    "cases": 3,
+    "reached": 2,
+    "shown": 2
+   }
+  },
+  "realFacts": [
+   {
+    "file": "tagged/eu-adapt-EN.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-FR.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "public/4.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "public/9.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "public/7.pdf",
+    "split": "held-out",
+    "shown": 0
+   },
+   {
+    "file": "public/1.pdf",
+    "split": "held-out",
+    "shown": 3
+   },
+   {
+    "file": "tagged/nhc-idalia.pdf",
+    "split": "held-out",
+    "shown": 0
+   },
+   {
+    "file": "sendai/en.pdf",
+    "split": "held-out",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-ES.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-DE.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-PT.pdf",
+    "split": "development",
+    "shown": 0
+   },
+   {
+    "file": "tagged/eu-adapt-IT.pdf",
+    "split": "development",
+    "shown": 0
+   }
+  ],
+  "misplacedHeadings": {
+   "headings": 159,
+   "correctFlagged": 0,
+   "swaps": 423,
+   "swapsNoticed": 29
+  },
+  "reports": [
+   {
+    "file": "tagged/eu-adapt-EN.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 13,
+     "semantically-related": 7
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-FR.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 13,
+     "semantically-related": 7
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "public/4.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 13,
+     "semantically-related": 2
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "public/9.pdf",
+    "title": "semantically-related",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "public/7.pdf",
+    "title": "semantically-related",
+    "subject": "semantically-related",
+    "keywords": {
+     "uncertain": 9,
+     "semantically-related": 3
+    },
+    "sections": {
+     "semantically-related": 10,
+     "uncertain": 1
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "public/1.pdf",
+    "title": "semantically-related",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {
+     "uncertain": 2,
+     "semantically-related": 1
+    },
+    "factPairs": 2
+   },
+   {
+    "file": "tagged/nhc-idalia.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 9
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/en.pdf",
+    "title": "semantically-related",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/fr.pdf",
+    "title": "match",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/es.pdf",
+    "title": "match",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/ru.pdf",
+    "title": "match",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "sendai/zh.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {},
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-ES.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 11,
+     "semantically-related": 9
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-DE.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 13,
+     "semantically-related": 7
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-PT.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 10,
+     "semantically-related": 10
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   },
+   {
+    "file": "tagged/eu-adapt-IT.pdf",
+    "title": "uncertain",
+    "subject": "uncertain",
+    "keywords": {},
+    "sections": {
+     "uncertain": 12,
+     "semantically-related": 8
+    },
+    "names": {},
+    "contents": {},
+    "factPairs": 0
+   }
+  ]
+ }
+}

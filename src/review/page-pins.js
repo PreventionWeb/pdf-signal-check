@@ -1,6 +1,9 @@
 import { targetQuads } from '../evidence/geometry.js';
 
-const targetsOf = item => item.members ? item.members.flatMap(member => member.targets || []) : item.targets || [];
+const targetsOf = item => {
+  if (/^semantic\.(subject|keywords|keywordItems)/.test(item?.source?.path || '')) return [];
+  return item.members ? item.members.flatMap(member => member.targets || []) : item.targets || [];
+};
 
 /**
  * Presentation only: place numbered fix-list entries on pages, one pin per entry per page at the union of its

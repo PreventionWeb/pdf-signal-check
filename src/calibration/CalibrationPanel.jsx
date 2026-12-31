@@ -8,14 +8,14 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { Button, ProgressBar } from "../ui/react.jsx";
-import { getSemanticModel } from "../engine/models.js";
+import { DEFAULT_MODEL, getSemanticModel } from "../engine/models.js";
 import { timingGuide, observedDuration } from './timing-guide.js';
 import { rateDevice } from "./preferences.js";
 import { CalibrationController } from "./controller.js";
 
 export const CalibrationPanel = forwardRef(function CalibrationPanel(
   {
-    modelId = "granite-r2",
+    modelId = DEFAULT_MODEL,
     onResult = () => {},
     showStartAction = true,
     showHeading = true,
@@ -42,7 +42,7 @@ export const CalibrationPanel = forwardRef(function CalibrationPanel(
       controller.getSnapshot,
       controller.getSnapshot,
     ),
-    model = getSemanticModel(modelId || "granite-r2");
+    model = getSemanticModel(modelId || DEFAULT_MODEL);
   useEffect(() => () => controller.dispose(), [controller]);
   useEffect(() => {
     controller.selectModel(modelId);

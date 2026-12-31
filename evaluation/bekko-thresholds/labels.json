@@ -1,0 +1,577 @@
+{
+ "note": "Assistant-written and not reviewed by a person. Same-meaning titles in one language, and descriptions/keywords for the public reports. Used to place provisional cut-offs, not to measure accuracy. The fresh items were written after the first scoring round exposed two faulty selection rules, and were scored once, after the rules were repaired.",
+ "titles": [
+  [
+   "development",
+   "en",
+   "Annual report on flood losses",
+   "Flood damage: yearly review"
+  ],
+  [
+   "development",
+   "en",
+   "Drought early warning guidelines",
+   "Guidance on warning people early about drought"
+  ],
+  [
+   "development",
+   "en",
+   "Earthquake safety in schools",
+   "Keeping schools safe during earthquakes"
+  ],
+  [
+   "development",
+   "en",
+   "Financing disaster risk reduction",
+   "How to pay for reducing disaster risk"
+  ],
+  [
+   "development",
+   "en",
+   "Heatwave response plan for cities",
+   "City plan for responding to extreme heat"
+  ],
+  [
+   "development",
+   "en",
+   "Women's leadership in disaster recovery",
+   "How women lead recovery after disasters"
+  ],
+  [
+   "development",
+   "en",
+   "Map of wildfire risk by district",
+   "District map showing the risk of wildfires"
+  ],
+  [
+   "development",
+   "en",
+   "Number of people displaced by floods, 2010 to 2020",
+   "Flood displacement by year, 2010-2020"
+  ],
+  [
+   "development",
+   "fr",
+   "Rapport annuel sur les pertes dues aux inondations",
+   "Bilan annuel des dommages causés par les crues"
+  ],
+  [
+   "development",
+   "es",
+   "Seguridad sísmica en las escuelas",
+   "Escuelas seguras ante terremotos"
+  ],
+  [
+   "development",
+   "ru",
+   "Руководство по раннему предупреждению о засухе",
+   "Как заранее предупреждать население о засухе"
+  ],
+  [
+   "development",
+   "zh",
+   "城市热浪应对计划",
+   "城市应对极端高温的方案"
+  ],
+  [
+   "development",
+   "ar",
+   "تمويل الحد من مخاطر الكوارث",
+   "كيفية تمويل جهود تقليل مخاطر الكوارث"
+  ],
+  [
+   "held-out",
+   "en",
+   "Landslide hazard assessment handbook",
+   "Handbook for assessing the danger of landslides"
+  ],
+  [
+   "held-out",
+   "en",
+   "Community preparedness for tsunamis",
+   "Helping communities prepare for tsunamis"
+  ],
+  [
+   "held-out",
+   "en",
+   "Resilient infrastructure investment",
+   "Investing in infrastructure that withstands shocks"
+  ],
+  [
+   "held-out",
+   "en",
+   "Volcanic ash and public health",
+   "Health effects of ash from volcanoes"
+  ],
+  [
+   "held-out",
+   "en",
+   "Insurance coverage for smallholder farmers",
+   "Small farmers and access to insurance"
+  ],
+  [
+   "held-out",
+   "en",
+   "Photo of volunteers filling sandbags beside a river",
+   "Volunteers build a sandbag wall on the riverbank"
+  ],
+  [
+   "held-out",
+   "en",
+   "Global temperature change since 1880",
+   "Chart of warming worldwide from 1880 onwards"
+  ],
+  [
+   "held-out",
+   "en",
+   "Coastal erosion preparedness",
+   "Preparing coastal communities for erosion"
+  ],
+  [
+   "held-out",
+   "fr",
+   "Préparation des communautés aux tsunamis",
+   "Aider les populations à se préparer aux tsunamis"
+  ],
+  [
+   "held-out",
+   "es",
+   "Manual de evaluación de deslizamientos",
+   "Guía para evaluar el peligro de derrumbes"
+  ],
+  [
+   "held-out",
+   "ru",
+   "Инвестиции в устойчивую инфраструктуру",
+   "Вложения в инфраструктуру, способную выдержать бедствия"
+  ],
+  [
+   "held-out",
+   "zh",
+   "火山灰与公众健康",
+   "火山灰对居民健康的影响"
+  ],
+  [
+   "held-out",
+   "ar",
+   "استعداد المجتمعات لأمواج تسونامي",
+   "مساعدة السكان على الاستعداد للتسونامي"
+  ],
+  [
+   "fresh",
+   "en",
+   "Rebuilding homes after a cyclone",
+   "Post-cyclone housing reconstruction"
+  ],
+  [
+   "fresh",
+   "en",
+   "Early action before a famine",
+   "Acting ahead of severe food shortages"
+  ],
+  [
+   "fresh",
+   "en",
+   "Dam safety inspection guide",
+   "How to inspect dams for safety"
+  ],
+  [
+   "fresh",
+   "en",
+   "Children and climate anxiety",
+   "Young people's worries about climate change"
+  ],
+  [
+   "fresh",
+   "en",
+   "Bar chart of deaths by hazard type",
+   "Mortality for each kind of hazard"
+  ],
+  [
+   "fresh",
+   "en",
+   "A nurse treats a patient in a field hospital",
+   "Medical care at a temporary hospital"
+  ],
+  [
+   "fresh",
+   "en",
+   "Water supply after an earthquake",
+   "Restoring drinking water following a quake"
+  ],
+  [
+   "fresh",
+   "en",
+   "Gender and evacuation decisions",
+   "How men and women decide whether to evacuate"
+  ],
+  [
+   "fresh",
+   "fr",
+   "Reconstruction des logements après un cyclone",
+   "Rebâtir les habitations après le passage d'un cyclone"
+  ],
+  [
+   "fresh",
+   "fr",
+   "Guide d'inspection des barrages",
+   "Comment contrôler la sécurité des barrages"
+  ],
+  [
+   "fresh",
+   "es",
+   "Suministro de agua después de un terremoto",
+   "Restablecer el agua potable tras un sismo"
+  ],
+  [
+   "fresh",
+   "es",
+   "Acción temprana ante la hambruna",
+   "Actuar antes de una crisis alimentaria grave"
+  ],
+  [
+   "fresh",
+   "ru",
+   "Безопасность плотин",
+   "Как проверять надёжность плотин"
+  ],
+  [
+   "fresh",
+   "ru",
+   "Восстановление жилья после циклона",
+   "Строительство домов после урагана"
+  ],
+  [
+   "fresh",
+   "zh",
+   "地震后的供水",
+   "震后恢复饮用水"
+  ],
+  [
+   "fresh",
+   "zh",
+   "大坝安全检查指南",
+   "如何检查水坝的安全"
+  ],
+  [
+   "fresh",
+   "ar",
+   "إعادة بناء المنازل بعد الإعصار",
+   "إعمار المساكن عقب الأعاصير"
+  ],
+  [
+   "fresh",
+   "ar",
+   "دليل فحص سلامة السدود",
+   "كيفية التحقق من أمان السدود"
+  ]
+ ],
+ "documents": [
+  {
+   "file": "tagged/eu-adapt-EN.pdf",
+   "split": "development",
+   "family": "climate policy",
+   "subject": "The European Union's strategy for adapting to climate change, covering knowledge, finance and local action.",
+   "keywords": [
+    "climate adaptation",
+    "climate resilience",
+    "nature-based solutions",
+    "water resources",
+    "insurance",
+    "local authorities"
+   ]
+  },
+  {
+   "file": "tagged/eu-adapt-FR.pdf",
+   "split": "development",
+   "family": "climate policy",
+   "subject": "Stratégie de l'Union européenne pour l'adaptation au changement climatique, y compris les connaissances, le financement et l'action locale.",
+   "keywords": [
+    "adaptation au changement climatique",
+    "résilience climatique",
+    "solutions fondées sur la nature",
+    "ressources en eau",
+    "assurance"
+   ]
+  },
+  {
+   "file": "public/4.pdf",
+   "split": "development",
+   "family": "hurricane",
+   "subject": "Report on Hurricane Ian in 2022, with its track, winds, storm surge, rainfall and damage.",
+   "keywords": [
+    "hurricane",
+    "storm surge",
+    "rainfall",
+    "wind speed",
+    "casualties",
+    "forecast verification"
+   ]
+  },
+  {
+   "file": "public/9.pdf",
+   "split": "development",
+   "family": "water use",
+   "subject": "Short summary of how much water was used in the United States in 2015.",
+   "keywords": [
+    "water use",
+    "irrigation",
+    "thermoelectric power",
+    "public supply",
+    "groundwater"
+   ]
+  },
+  {
+   "file": "public/7.pdf",
+   "split": "held-out",
+   "family": "waste",
+   "subject": "Facts and figures on waste generation, recycling, composting and landfill in the United States in 2018.",
+   "keywords": [
+    "municipal solid waste",
+    "recycling",
+    "composting",
+    "landfilling",
+    "energy recovery",
+    "construction and demolition"
+   ]
+  },
+  {
+   "file": "public/1.pdf",
+   "split": "held-out",
+   "family": "water use",
+   "subject": "National estimates of water withdrawals by state and category in 2015.",
+   "keywords": [
+    "water withdrawals",
+    "irrigation",
+    "public supply",
+    "aquaculture",
+    "groundwater",
+    "thermoelectric power"
+   ]
+  },
+  {
+   "file": "tagged/nhc-idalia.pdf",
+   "split": "held-out",
+   "family": "hurricane",
+   "subject": "Report on Hurricane Idalia in 2023, including its formation, landfall in Florida, flooding and damage.",
+   "keywords": [
+    "hurricane",
+    "storm surge",
+    "tornadoes",
+    "rainfall",
+    "forecast",
+    "evacuation"
+   ]
+  },
+  {
+   "file": "sendai/en.pdf",
+   "split": "held-out",
+   "family": "disaster policy",
+   "subject": "International agreement on reducing disaster risk and losses between 2015 and 2030.",
+   "keywords": [
+    "disaster risk reduction",
+    "preparedness",
+    "build back better",
+    "international cooperation",
+    "risk governance"
+   ]
+  },
+  {
+   "file": "sendai/fr.pdf",
+   "split": "held-out",
+   "family": "disaster policy",
+   "subject": "Accord international sur la réduction des risques et des pertes dus aux catastrophes entre 2015 et 2030.",
+   "keywords": [
+    "réduction des risques de catastrophe",
+    "préparation",
+    "coopération internationale",
+    "gouvernance des risques"
+   ]
+  },
+  {
+   "file": "sendai/es.pdf",
+   "split": "held-out",
+   "family": "disaster policy",
+   "subject": "Acuerdo internacional para reducir el riesgo y las pérdidas por desastres entre 2015 y 2030.",
+   "keywords": [
+    "reducción del riesgo de desastres",
+    "preparación",
+    "cooperación internacional",
+    "gobernanza del riesgo"
+   ]
+  },
+  {
+   "file": "sendai/ru.pdf",
+   "split": "held-out",
+   "family": "disaster policy",
+   "subject": "Международное соглашение о снижении риска бедствий и потерь на период с 2015 по 2030 год.",
+   "keywords": [
+    "снижение риска бедствий",
+    "готовность",
+    "международное сотрудничество",
+    "управление рисками"
+   ]
+  },
+  {
+   "file": "sendai/zh.pdf",
+   "split": "held-out",
+   "family": "disaster policy",
+   "subject": "关于2015年至2030年减少灾害风险和损失的国际协议。",
+   "keywords": [
+    "减少灾害风险",
+    "备灾",
+    "国际合作",
+    "风险治理"
+   ]
+  }
+ ],
+ "unrelatedKeywords": {
+  "en": [
+   "football league",
+   "wedding photography",
+   "classical piano",
+   "tax law"
+  ],
+  "fr": [
+   "championnat de football",
+   "photographie de mariage",
+   "piano classique"
+  ],
+  "es": [
+   "liga de fútbol",
+   "fotografía de bodas",
+   "piano clásico"
+  ],
+  "ru": [
+   "футбольная лига",
+   "свадебная фотография",
+   "классическое фортепиано"
+  ],
+  "zh": [
+   "足球联赛",
+   "婚礼摄影",
+   "古典钢琴"
+  ]
+ },
+ "freshKeywords": {
+  "tagged/eu-adapt-EN.pdf": [
+   [
+    "biodiversity",
+    "climate risk data",
+    "heatwaves",
+    "international climate finance"
+   ],
+   [
+    "semiconductor exports",
+    "cricket results",
+    "opera",
+    "dental care"
+   ]
+  ],
+  "tagged/eu-adapt-ES.pdf": [
+   [
+    "biodiversidad",
+    "olas de calor",
+    "financiación climática",
+    "agricultura"
+   ],
+   [
+    "exportación de semiconductores",
+    "ópera",
+    "cuidado dental"
+   ]
+  ],
+  "tagged/eu-adapt-DE.pdf": [
+   [
+    "Biodiversität",
+    "Hitzewellen",
+    "Klimafinanzierung",
+    "Landwirtschaft"
+   ],
+   [
+    "Halbleiterexporte",
+    "Oper",
+    "Zahnpflege"
+   ]
+  ],
+  "public/4.pdf": [
+   [
+    "landfall",
+    "tornadoes",
+    "Florida",
+    "power outages"
+   ],
+   [
+    "semiconductor exports",
+    "cricket results",
+    "opera",
+    "dental care"
+   ]
+  ],
+  "public/7.pdf": [
+   [
+    "plastics",
+    "food waste",
+    "tipping fees",
+    "paper and paperboard"
+   ],
+   [
+    "semiconductor exports",
+    "cricket results",
+    "opera",
+    "dental care"
+   ]
+  ],
+  "public/1.pdf": [
+   [
+    "livestock",
+    "domestic water use",
+    "population served",
+    "mining"
+   ],
+   [
+    "semiconductor exports",
+    "cricket results",
+    "opera",
+    "dental care"
+   ]
+  ],
+  "sendai/fr.pdf": [
+   [
+    "alerte rapide",
+    "infrastructures critiques",
+    "pays en développement",
+    "reconstruire en mieux"
+   ],
+   [
+    "exportation de semi-conducteurs",
+    "opéra",
+    "soins dentaires"
+   ]
+  ],
+  "sendai/ru.pdf": [
+   [
+    "раннее предупреждение",
+    "критически важная инфраструктура",
+    "развивающиеся страны"
+   ],
+   [
+    "экспорт полупроводников",
+    "опера",
+    "стоматология"
+   ]
+  ],
+  "sendai/zh.pdf": [
+   [
+    "早期预警",
+    "关键基础设施",
+    "发展中国家"
+   ],
+   [
+    "半导体出口",
+    "歌剧",
+    "牙科护理"
+   ]
+  ]
+ }
+}
